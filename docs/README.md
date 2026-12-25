@@ -13,6 +13,7 @@ reload the game.
 | change who chases you, sneaking, running away | `content/tempers.js`, `content/stealth.js` | [Tempers and sneaking](TEMPERS.md) |
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
+| change how rare each tier is, see which item is which tier | `content/loot-boxes.js`, `content/fan-box.js` | [Loot odds](LOOT-ODDS.md) |
 | change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
 | change the fight screen: Run, Magic and Bag, sizes, words | `content/fight-screen.js` | [Fight screen](FIGHT-SCREEN.md) |
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |

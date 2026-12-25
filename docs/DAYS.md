@@ -19,7 +19,7 @@ Every word is explained in the file. Leave out what stays normal (`usual`).
 | I want to… | Do |
 |---|---|
 | make a late day more tempting | raise its `viewers`, `drops` or the `box` of its `request` |
-| have more or fewer better boxes late | **`boxLift`**, one number at the top: .12 = on the last day about one box in eight comes one tier better. The normal odds are `fights.boxTiers` in `content/settings.js` |
+| have more or fewer better boxes late | **`boxLift`**, one number at the top: .06 = on the last day about one box in sixteen comes one tier better. The normal odds are `dropped` in `content/loot-boxes.js` |
 | make it more dangerous | `hits`, `holds`, `dare`, `quick`, `hunted`. `danger` is only the skulls people see |
 | bring creatures from another floor | `guests: { kobold: 9 }` |
 | have a boss that only comes out late | in the floor file: `{ use: 'roamers', fromDay: 6, list: ['my_boss'], … }`. `fromDay` works on any rule block |

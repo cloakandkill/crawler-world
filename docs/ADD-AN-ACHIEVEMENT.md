@@ -14,6 +14,8 @@ Copy one in `content/achievements.js`:
 - `about` shows in the list before you have it, so say plainly what to do.
 - `say` is the Showrunner's line. Under 130 letters, deadpan, and about what you *did*,
   never about how somebody looks.
+- `box` is nearly always Bronze: Silver takes a plan or a lot of nerve, Gold hardly anybody gets ([Loot odds](LOOT-ODDS.md)).
+  For a joke instead of a box, write `reward: 'Your reward is stairs.'` in its place. The books do that a lot.
 - `icon` is a name from `js/ui/icons.js`.
 
 Reward nerve and silliness, not danger: nothing for speed, for distance in a rush, for playing at
