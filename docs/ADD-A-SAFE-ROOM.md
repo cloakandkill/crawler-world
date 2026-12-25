@@ -31,7 +31,7 @@ There is: `counter` `kiosk` `booth` `jukebox` `washer` `basket` `seats` `cot` `s
 and two made in code (`js/view/stall.js`): `trolley`, a snack trolley, and `vending`, a machine that shows today's menu behind its glass.
 
 A `job` makes a thing do something: `exit`, `boxes` (the only place Loot Boxes open), `rest` (full health),
-`screens` (the show), `bag`, `board` (notices), `door` (the spare door, for a guild hall one day).
+`screens` (the show), `bag`, `wardrobe` (change your look), `board` (notices), `door` (the spare door, for a guild hall one day).
 Every room needs `exit`, `boxes`, `rest` and `board`.
 
 ## A new room

@@ -22,7 +22,7 @@
             (0, 0 is the middle, z grows towards you), `turn` in quarter
             turns, `size`, and colours main / accent / accent2. A `job`
             makes it do something:
-              exit  boxes  rest  screens  bag  board  door
+              exit  boxes  rest  screens  bag  wardrobe  board  door
             Every room needs exit, boxes, rest and board (the checker looks).
    ===================================================================== */
 export const HOBS = 'Hobs are small, hairy and house-proud. Nobody hired them. They came with the buildings.';
@@ -35,7 +35,7 @@ export default {
     guide: [1.3, -2.7], start: [3.2, 4.4],
     things: [
       { use: 'counter', at: [-1.7, -4.5], main: '#23a5b8', accent: '#ff2b84' }, { use: 'screens', job: 'screens', at: [3.3, -5.4], turn: -.25, main: '#8a5a34' }, { use: 'booth', job: 'rest', at: [-2.7, -.7], accent: '#ff2b84', main: '#23a5b8' }, { use: 'jukebox', at: [4.35, -2.2], turn: -.9, main: '#7a3ad8' },
-      { use: 'box_bench', job: 'boxes', at: [2.7, 1.1], turn: -.12, accent: '#ffb71a' }, { use: 'lockers', job: 'bag', at: [-4.4, 2.2], turn: 1, main: '#23a5b8', accent: '#ff6d1f' }, { use: 'board', job: 'board', at: [-3.1, 4.6], turn: .75 }, { use: 'exit', job: 'exit', at: [4.75, 4.4], turn: -1, main: '#d8433c' }, { use: 'door', job: 'door', at: [-4.8, -3.0], turn: 1 }, { use: 'plant', at: [4.2, 6.0] },
+      { use: 'box_bench', job: 'boxes', at: [2.7, 1.1], turn: -.12, accent: '#ffb71a' }, { use: 'lockers', job: 'wardrobe', at: [-4.4, 2.2], turn: 1, main: '#23a5b8', accent: '#ff6d1f' }, { use: 'board', job: 'board', at: [-3.1, 4.6], turn: .75 }, { use: 'exit', job: 'exit', at: [4.75, 4.4], turn: -1, main: '#d8433c' }, { use: 'door', job: 'door', at: [-4.8, -3.0], turn: 1 }, { use: 'plant', at: [4.2, 6.0] },
     ],
   },
   spin_cycle: {
@@ -47,7 +47,7 @@ export default {
     things: [
       { use: 'washer', at: [-4.1, -5.6] }, { use: 'washer', at: [-2.65, -5.6], accent: '#ff2b84' }, { use: 'washer', at: [-1.2, -5.6] }, { use: 'washer', at: [.25, -5.6], accent: '#ffb71a' }, { use: 'washer', at: [-4.3, -3.6], turn: 1 }, { use: 'washer', at: [-4.3, -2.1], turn: 1, accent: '#ff2b84' },
       { use: 'screens', job: 'screens', at: [3.6, -5.5], turn: -.25, main: '#fff2d2' }, { use: 'basket', at: [1.6, -3.9], main: '#ff2b84' }, { use: 'vending', at: [1.72, -5.75], main: '#ff2b84', accent: '#23e5e8' }, { use: 'trolley', at: [2.9, -2.72], main: '#fff2d2', accent: '#23a5b8' }, { use: 'seats', job: 'rest', at: [-1.9, .6], main: '#23a5b8', accent: '#ff2b84' }, { use: 'box_bench', job: 'boxes', at: [3.2, .9], turn: -.4, accent: '#23e5e8' },
-      { use: 'lockers', job: 'bag', at: [-4.4, 2.6], turn: 1, main: '#ff2b84', accent: '#23a5b8' }, { use: 'board', job: 'board', at: [-2.9, 4.6], turn: .7 }, { use: 'exit', job: 'exit', at: [4.75, 4.2], turn: -1, main: '#23a5b8' }, { use: 'door', job: 'door', at: [4.8, -2.0], turn: -1 }, { use: 'plant', at: [.4, 5.4], accent: '#a464ff' },
+      { use: 'lockers', job: 'wardrobe', at: [-4.4, 2.6], turn: 1, main: '#ff2b84', accent: '#23a5b8' }, { use: 'board', job: 'board', at: [-2.9, 4.6], turn: .7 }, { use: 'exit', job: 'exit', at: [4.75, 4.2], turn: -1, main: '#23a5b8' }, { use: 'door', job: 'door', at: [4.8, -2.0], turn: -1 }, { use: 'plant', at: [.4, 5.4], accent: '#a464ff' },
     ],
   },
   bay_nine: {
@@ -58,7 +58,7 @@ export default {
     guide: [2.2, -3.4], start: [3.1, 4.6],
     things: [
       { use: 'kiosk', at: [-2.2, -4.8], main: '#3a5aa8', accent: '#ffb71a' }, { use: 'screens', job: 'screens', at: [2.9, -5.8], main: '#3a5aa8' }, { use: 'seats', at: [-2.5, -1.7], main: '#ffb71a', accent: '#3a5aa8' }, { use: 'seats', job: 'rest', at: [-2.5, .5], main: '#ffb71a', accent: '#3a5aa8' }, { use: 'suitcases', at: [4.1, -4.5], turn: -.9, size: .9, main: '#8a5a34', accent: '#ff2b84', accent2: '#23a5b8' },
-      { use: 'box_bench', job: 'boxes', at: [3.1, 1.2], turn: -.35, accent: '#ecff2e' }, { use: 'lockers', job: 'bag', at: [-4.4, 3.0], turn: 1, main: '#3a5aa8', accent: '#ffb71a' }, { use: 'board', job: 'board', at: [-2.4, 5.1], turn: .55 }, { use: 'exit', job: 'exit', at: [4.75, 4.6], turn: -1, main: '#3a5aa8' }, { use: 'door', job: 'door', at: [4.8, -2.4], turn: -1 }, { use: 'plant', at: [4.2, 6.2] },
+      { use: 'box_bench', job: 'boxes', at: [3.1, 1.2], turn: -.35, accent: '#ecff2e' }, { use: 'lockers', job: 'wardrobe', at: [-4.4, 3.0], turn: 1, main: '#3a5aa8', accent: '#ffb71a' }, { use: 'board', job: 'board', at: [-2.4, 5.1], turn: .55 }, { use: 'exit', job: 'exit', at: [4.75, 4.6], turn: -1, main: '#3a5aa8' }, { use: 'door', job: 'door', at: [4.8, -2.4], turn: -1 }, { use: 'plant', at: [4.2, 6.2] },
     ],
   },
   shelter_b: {
@@ -69,7 +69,7 @@ export default {
     guide: [-.6, -2.0], start: [3.1, 4.2],
     things: [
       { use: 'shelf', at: [-3.4, -5.9], main: '#d8433c', accent: '#ffb71a', accent2: '#23a5b8' }, { use: 'shelf', at: [-.9, -5.9], main: '#7a8f4a', accent: '#ff6d1f', accent2: '#fff2d2' }, { use: 'stove', at: [2.2, -4.0] }, { use: 'trolley', at: [1.0, -3.22], size: .8, main: '#d8a86a', accent: '#7a8f4a' }, { use: 'screens', job: 'screens', at: [3.7, -5.5], turn: -.25, main: '#7a8f4a' }, { use: 'cot', job: 'rest', at: [-4.0, -2.4], main: '#7a8f4a' }, { use: 'cot', at: [-4.0, .5], main: '#a83246' },
-      { use: 'box_bench', job: 'boxes', at: [3.1, .6], turn: -.3, accent: '#3dff8a' }, { use: 'lockers', job: 'bag', at: [-4.4, 3.2], turn: 1, main: '#5c6a7a', accent: '#7a8f4a' }, { use: 'board', job: 'board', at: [-2.4, 5.0], turn: .6 }, { use: 'exit', job: 'exit', at: [4.75, 4.2], turn: -1, main: '#7a8f4a' }, { use: 'door', job: 'door', at: [4.8, -2.2], turn: -1 },
+      { use: 'box_bench', job: 'boxes', at: [3.1, .6], turn: -.3, accent: '#3dff8a' }, { use: 'lockers', job: 'wardrobe', at: [-4.4, 3.2], turn: 1, main: '#5c6a7a', accent: '#7a8f4a' }, { use: 'board', job: 'board', at: [-2.4, 5.0], turn: .6 }, { use: 'exit', job: 'exit', at: [4.75, 4.2], turn: -1, main: '#7a8f4a' }, { use: 'door', job: 'door', at: [4.8, -2.2], turn: -1 },
     ],
   },
   gutter_lanes: {
@@ -80,7 +80,7 @@ export default {
     guide: [-1.2, .1], start: [3.4, 5.4],
     things: [
       { use: 'lane', at: [-3.4, -2.6], main: '#7a3ad8' }, { use: 'lane', at: [-.6, -3.4], main: '#ff2b84', accent: '#23e5e8' }, { use: 'ballrack', at: [2.6, -.6], turn: -.2 }, { use: 'trolley', at: [3.3, -1.97], main: '#ecff2e', accent: '#ff2b84' }, { use: 'screens', job: 'screens', at: [3.6, -6.2], turn: -.25, main: '#7a3ad8' }, { use: 'booth', job: 'rest', at: [-2.7, 3.0], accent: '#a464ff', main: '#ecff2e' },
-      { use: 'box_bench', job: 'boxes', at: [3.3, 2.0], turn: -.3, accent: '#ff2b84' }, { use: 'lockers', job: 'bag', at: [4.55, .2], turn: -1, main: '#7a3ad8', accent: '#23e5e8' }, { use: 'board', job: 'board', at: [-3.6, 5.6], turn: .7 }, { use: 'exit', job: 'exit', at: [4.95, 5.4], turn: -1, main: '#7a3ad8' }, { use: 'door', job: 'door', at: [5.0, -4.6], turn: -1 },
+      { use: 'box_bench', job: 'boxes', at: [3.3, 2.0], turn: -.3, accent: '#ff2b84' }, { use: 'lockers', job: 'wardrobe', at: [4.55, .2], turn: -1, main: '#7a3ad8', accent: '#23e5e8' }, { use: 'board', job: 'board', at: [-3.6, 5.6], turn: .7 }, { use: 'exit', job: 'exit', at: [4.95, 5.4], turn: -1, main: '#7a3ad8' }, { use: 'door', job: 'door', at: [5.0, -4.6], turn: -1 },
     ],
   },
   careers_day: {
@@ -91,7 +91,7 @@ export default {
     guide: [.6, -2.3], start: [3.3, 4.6],
     things: [
       { use: 'kiosk', at: [-3.0, -4.4], main: '#ff2b84', accent: '#fff2d2' }, { use: 'trolley', at: [-.8, -3.6], main: '#fff2d2', accent: '#ff6d1f' }, { use: 'screens', job: 'screens', at: [3.6, -5.6], turn: -.25, main: '#3a7a8a' }, { use: 'shelf', at: [1.2, -6.2], main: '#ff2b84', accent: '#ecff2e', accent2: '#3a7a8a' }, { use: 'seats', job: 'rest', at: [-2.6, -.6], main: '#ff6d1f', accent: '#3a7a8a' }, { use: 'seats', at: [-2.6, 1.6], main: '#3a7a8a', accent: '#ff6d1f' },
-      { use: 'box_bench', job: 'boxes', at: [3.3, 1.0], turn: -.35, accent: '#ff2b84' }, { use: 'lockers', job: 'bag', at: [-4.5, 3.8], turn: 1, main: '#3a7a8a', accent: '#ff2b84' }, { use: 'board', job: 'board', at: [-2.2, 5.3], turn: .5 }, { use: 'exit', job: 'exit', at: [4.95, 4.6], turn: -1, main: '#ff2b84' }, { use: 'door', job: 'door', at: [5.0, -2.2], turn: -1 }, { use: 'plant', at: [4.4, 6.2], accent: '#ecff2e' },
+      { use: 'box_bench', job: 'boxes', at: [3.3, 1.0], turn: -.35, accent: '#ff2b84' }, { use: 'lockers', job: 'wardrobe', at: [-4.5, 3.8], turn: 1, main: '#3a7a8a', accent: '#ff2b84' }, { use: 'board', job: 'board', at: [-2.2, 5.3], turn: .5 }, { use: 'exit', job: 'exit', at: [4.95, 4.6], turn: -1, main: '#ff2b84' }, { use: 'door', job: 'door', at: [5.0, -2.2], turn: -1 }, { use: 'plant', at: [4.4, 6.2], accent: '#ecff2e' },
     ],
   },
   last_orders: {
@@ -102,7 +102,7 @@ export default {
     guide: [1.5, -2.6], start: [3.3, 4.8],
     things: [
       { use: 'counter', at: [-1.6, -4.7], main: '#8a5a34', accent: '#ffb71a' }, { use: 'jukebox', at: [4.5, -2.4], turn: -.9, main: '#a83246' }, { use: 'screens', job: 'screens', at: [3.5, -5.8], turn: -.25, main: '#8a5a34' }, { use: 'booth', job: 'rest', at: [-2.8, -.7], accent: '#a83246', main: '#ffb71a' }, { use: 'booth', at: [-2.8, 2.3], accent: '#2f6f4a', main: '#ffb71a' },
-      { use: 'box_bench', job: 'boxes', at: [3.0, 1.1], turn: -.2, accent: '#ffb71a' }, { use: 'lockers', job: 'bag', at: [-4.5, 4.9], turn: 1, main: '#8a5a34', accent: '#a83246' }, { use: 'board', job: 'board', at: [-1.2, 5.9], turn: .35 }, { use: 'exit', job: 'exit', at: [4.95, 4.7], turn: -1, main: '#2f6f4a' }, { use: 'door', job: 'door', at: [-5.0, -3.4], turn: 1 }, { use: 'plant', at: [4.4, 6.3], accent: '#a83246' },
+      { use: 'box_bench', job: 'boxes', at: [3.0, 1.1], turn: -.2, accent: '#ffb71a' }, { use: 'lockers', job: 'wardrobe', at: [-4.5, 4.9], turn: 1, main: '#8a5a34', accent: '#a83246' }, { use: 'board', job: 'board', at: [-1.2, 5.9], turn: .35 }, { use: 'exit', job: 'exit', at: [4.95, 4.7], turn: -1, main: '#2f6f4a' }, { use: 'door', job: 'door', at: [-5.0, -3.4], turn: 1 }, { use: 'plant', at: [4.4, 6.3], accent: '#a83246' },
     ],
   },
 };

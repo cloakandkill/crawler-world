@@ -33,6 +33,8 @@ We looked at the feel of the *Dungeon Crawler Carl* covers, licensed art and fan
 5. **One tilt.** Titles lean `print.tilt` degrees. Body text never leans.
 6. **The normal world is the clean one.** Sunny, tidy, a little too nice. It makes the collapse land.
 7. **Characters are ours.** New heroes and monsters get their own idea first; if one reminds you of a book character, change it.
+8. **Crawlers are grown-ups.** Comic-cover proportions, black outline, flat shadows, one hot and one cold edge of light. Everyday clothes that
+   look slept in, then found gear on top. [Heroes](HEROES.md) has the rest.
 
 ## Quick changes
 - **Another floor colour:** add or edit a line in `pairs`, with two ink names.

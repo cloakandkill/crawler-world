@@ -39,7 +39,7 @@ export const MODEL_LOOK = {
   outlineTint: 0.16,                                 // 0 = plain ink, 1 = the Uni's own colour
 };
 let URAMP = null, UMAT = null, UINK = null;
-function uniRamp() {
+export function uniRamp() {
   if (URAMP) return URAMP;
   const n = 64, d = new Uint8Array(n * 4), c = MODEL_LOOK.shade.map((h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255]), st = MODEL_LOOK.steps, w = MODEL_LOOK.soft;
   for (let i = 0; i < n; i++) {
@@ -50,7 +50,7 @@ function uniRamp() {
   URAMP = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); URAMP.minFilter = URAMP.magFilter = THREE.LinearFilter; URAMP.colorSpace = THREE.SRGBColorSpace; URAMP.needsUpdate = true; URAMP.userData.keep = true; return URAMP;
 }
 const UNI_VERT_HEAD = 'attribute vec4 aC2; attribute vec3 aSurf; varying vec4 vC2; varying vec3 vSurf; varying vec3 vRest; varying vec3 vRestN; varying vec3 uUp;\n';
-const UNI_FRAG_HEAD = `varying vec3 uUp; varying vec4 vC2; varying vec3 vSurf; varying vec3 vRest; varying vec3 vRestN;
+export const UNI_FRAG_HEAD = `varying vec3 uUp; varying vec4 vC2; varying vec3 vSurf; varying vec3 vRest; varying vec3 vRestN;
 float uH(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float uN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(uH(i), uH(i + vec2(1., 0.)), f.x), mix(uH(i + vec2(0., 1.)), uH(i + vec2(1., 1.)), f.x), f.y); }
 /* the surface laid flat, seen from its strongest side: x across, y down the body */

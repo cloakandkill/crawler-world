@@ -24,8 +24,8 @@ Food and drink that keepers sell is in `content/food.js`: [Food and drink](ADD-F
 from a Gold box is one of these, so they feel special).
 
 **If it sits badly on the hero:** `hold: [[x, y, z], [turn, turn, turn], size]` for a weapon, `wear:` with the same
-three for armour. See it without starting the game: `node tools/preview.mjs --wear goblin_club+cone_helm`
-writes `preview.png`.
+three for armour ([where they're measured from](HEROES.md#gear-hold-and-wear-in-contentitemsjs)). See it without starting the game:
+`node tools/hero/shot.mjs --gear goblin_club+cone_helm` writes `hero.png`.
 
 `model` is a file in `models/props`. No model yet? Use an existing one with another `main` colour.
 New ones are recipes in `tools/models/gear.py`: one short function of boxes, balls, rods and rings per item,

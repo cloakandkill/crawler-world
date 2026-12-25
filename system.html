@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: the System AI</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/system-ai.css"><style>html, body { background: #4a4a63; } #bar { position: fixed; z-index: 99; left: 8px; right: 8px; top: 6px; display: flex; gap: 6px; } #bar select, #bar button { font-size: 15px; padding: 5px; flex: 1; min-width: 0; background: #fff; color: #000; } #ui { position: fixed; inset: 46px 0 0; max-width: 460px; margin: auto; overflow: hidden; transform: translateZ(0); }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head><body>
+<!-- Look at the System AI's menu, patch notes and announcements without playing. Nothing here is saved.
+     Words: content/system-ai.js · updates: content/patch-notes/ · guide: docs/SYSTEM-AI.md -->
+<div id="bar"><select id="what"><option value="menu">The menu</option><option value="notes">Patch notes</option><option value="said">Past announcements</option><option value="1">After 1 update</option><option value="3">After 3 updates</option><option value="12">After 12 updates</option><option value="hud">The button</option></select><button id="again">Again</button></div><div id="ui"></div>
+<script type="module">
+/* a pretend save, so your own isn't touched */
+Storage.prototype.setItem = () => {};
+const { S } = await import('./js/core/save.js'); Object.assign(S, { sceneDone: true, ext: {} });
+const { applyTheme, applyPair } = await import('./js/ui/theme.js'); applyTheme(); applyPair('stone_labyrinth');
+const UI = await import('./js/ui/ui.js'), A = await import('./js/systems/system-ai.js'), SY = await import('./js/ui/system-ai.js'), what = document.getElementById('what'), stop = () => {};
+UI.makeGrit(); UI.makeHud((id) => { if (id === 'system') SY.open(); }); UI.hudOn(true); UI.setGoal({ text: 'Reach level 5', metres: 45, angle: 1 }); UI.setDay('Day 3 of 7');
+SY.start({ quiet: () => false, show: stop, settings: stop, lookAtGoal: stop, where: () => ({ number: 1, name: 'The Tutorial', day: 3, days: 7, level: 4, health: 80, goal: 'Reach level 5' }) }); await A.load();
+const now = Date.now(); S.ext.system.said = [[now - 6e4, 'say', 'That’s the clip. That’s the one we’re using.'], [now - 5e5, 'level', 'Level 4. +11 health, +2 power and 3 points to spend.'], [now - 9e7, 'award', 'Loot! It’s been in a box for nine hundred years. It suits you.']];
+const look = () => {
+  document.querySelectorAll('.sheet, #sysnews').forEach((n) => n.remove()); const v = what.value, all = A.notes(), n = +v || 3, m = S.ext.system; m.met = true; m.notes = Object.fromEntries(all.slice(n).map((x) => [x.id, 2]));
+  UI.dockBadge('system', A.unread().length); UI.hudTick(); if (v === 'menu') SY.open(); else if (v === 'notes') SY.patchNotes(); else if (v === 'said') SY.past(); else if (+v) SY.announce(A.untold());
+};
+const q = new URLSearchParams(location.search).get('show'); if (q) what.value = q; what.onchange = document.getElementById('again').onclick = look; look();
+</script></body></html>

@@ -31,6 +31,7 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `boss.beaten` | `monster`, `turns`, `tier` (`neighbourhood`, `borough` ...), `lair` (which corner; empty at a Stairwell), `roams` |
 | `species.chosen`, `class.chosen` | `species` or `class`, `name`, `was`, `changed` (true when it wasn't the first time) |
 | `settlement.entered` | `name`, `fresh` (first time in this one) |
+| `map.found` | `map` (`neighbourhood`, `borough` ...), `boss`, `again` (you had it already) |
 | `level.up` | `level` |
 | `achievement.earned` | `id`, `name` |
 | `loot.earned` | `box`, `tier`, `why` |
@@ -44,6 +45,8 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `snack.eaten` | `snack` |
 | `food.bought` | `item`, `id`, `n`, `gold` (what it cost), `room`, `here` (eaten at the counter), `special` ([ADD-FOOD.md](ADD-FOOD.md)) |
 | `viewers.changed`, `viewers.mark` | `by`, `viewers` · `viewers`, `mark` (a Patron Box is due) |
+| `look.changed` | `first` (true for a new crawler) |
+| `wardrobe.gained` | `id`, `name`, `slot`: something new to wear |
 | `saferoom.entered`, `saferoom.left`, `saferoom.moved` | `key`, `room` (which kind), `fresh` (first time in this kind) |
 | `room.rested`, `keeper.met` | `room`, `healed` (false while the healing is on its wait) · `room`, `gave` |
 | `visible.changed` | `visible` |
@@ -69,6 +72,7 @@ mine.friends.push('abc'); save();
 | Field | What |
 |---|---|
 | `id` | a random name for this save |
+| `wardrobe` | `own`, `fresh` (ids of earned things to wear), `looks` (saved looks). See [Customize](CUSTOMIZE.md) |
 | `hero` | `look`, `name`, `level`, `xp`, `health`, `stamina`, `mana` (null = full), `points` (put into each stat), `healAt` (when a rest heals again), `boosts`, `species`, `class` (ids, missing until chosen) |
 | `bag` | items: `{ id, kind, item, tier, level, floor }`, and the marks `isNew`, `loved`, `junk` ([BAG.md](BAG.md)) |
 | `quick`, `bagView` | quick slots (null = they fill themselves) · the open tab and sorting |
@@ -102,7 +106,7 @@ asked (counts as hidden), `true` or `false`; changing it announces `visible.chan
 
 ## Menus and popups
 `js/ui/ui.js`: `sheet({ title, body, foot })` opens a screen, `banner({ kick, name, say })` a poster,
-`toast(text)` a small note, `remark(text)` the Showrunner. Colours come from CSS variables such as
+`toast(text)` a small white note near the top (its height is `--notes-top` in `css/ui.css`), `remark(text)` the Showrunner (players know it as the System AI). `HEARD` gets a copy of every remark and banner ([SYSTEM-AI.md](SYSTEM-AI.md)). Colours come from CSS variables such as
 `var(--loud)` and `var(--ink-pink)`; see [STYLE-GUIDE.md](STYLE-GUIDE.md).
 
 ## A loading spot
