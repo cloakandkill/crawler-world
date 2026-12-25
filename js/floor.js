@@ -24,7 +24,7 @@ export function goalNow() { const l = FL.def?.goals; if (!l) return null; while 
 export function target(point) { if (!point) return null; if (point === 'practice') return FL.monsters.find((m) => m.practice) || null; if (point === 'monster') return FL.monsters.filter((m) => !m.boss && m.level <= S.hero.level + 2).sort((a, b) => dist(a.x, a.z, ME.x, ME.z) - dist(b.x, b.z, ME.x, ME.z))[0] || null; const kind = { stairwell: 'stairwell', safeRoom: 'safeRoom', entrance: 'entrance', hall: 'hall' }[point]; return FL.places.filter((p) => p.kind === kind).sort((a, b) => a.d - b.d)[0] || null; }
 /* once a second */
 export function tick() {
-  const d = FL.def; if (!d) return; for (const r of FL.rules) r.hooks?.tick?.(G, r); if (d.number === 0) return;
+  const d = FL.def; if (!d) return; for (const r of FL.rules) r.hooks?.tick?.(G, r); if (d.number === 0) return places();
   if (d.timerDays && SET.timer !== 'shared') { const k = todayKey(); if (!S.floor.playDays.includes(k)) { S.floor.playDays.push(k); save(); if (S.floor.playDays.length > d.timerDays) return timeout(); } } else if (d.timerDays) { const day = sharedDay(d); if (S.floor.lastDay && day < S.floor.lastDay) { S.floor.lastDay = day; return timeout(); } S.floor.lastDay = day; }
   if (health()) places(); if (d.monsters && G.playing()) spawn(d);
 }
@@ -46,7 +46,7 @@ export function movePlace(p) { if (p.key === 'first') { S.floor.seed += 1; S.flo
 /* ---------- monsters ---------- */
 function spawn(d) {
   const s = d.spawns, mine = FL.monsters.filter((m) => !m.boss && !m.practice); for (const m of mine) if (dist(m.x, m.z, ME.x, ME.z) > s.leaveAfterMetres) { G.world.drop(m.id); FL.monsters.splice(FL.monsters.indexOf(m), 1); }
-  if (LESSON.on === 'fighting' || mine.length >= s.max || G.time - FL.spawnAt < (mine.length < 3 ? .8 : s.everySeconds) || WM.readiness(ME.x, ME.z) < .4) return; const p = WM.streetSpot(ME.x, ME.z, s.ring[0], s.ring[1]); if (!p || FL.monsters.some((m) => dist(m.x, m.z, p[0], p[1]) < 14) || FL.places.some((q) => dist(q.x, q.z, p[0], p[1]) < 16)) return; FL.spawnAt = G.time;
+  if (LESSON.hold || LESSON.on === 'fighting' || mine.length >= s.max || G.time - FL.spawnAt < (mine.length < 3 ? .8 : s.everySeconds) || WM.readiness(ME.x, ME.z) < .4) return; const p = WM.streetSpot(ME.x, ME.z, s.ring[0], s.ring[1]); if (!p || FL.monsters.some((m) => dist(m.x, m.z, p[0], p[1]) < 14) || FL.places.some((q) => dist(q.x, q.z, p[0], p[1]) < 16)) return; FL.spawnAt = G.time;
   const L = S.hero.level, dare = Math.random() < s.dareChance && S.stats.won > 3, level = dare ? L + Math.round(rand(...s.dareGap)) : clamp(L + Math.floor(rand(-1.4, 1.5)), d.levels[0], d.levels[1]); FL.monsters.push({ id: 'm' + uid++, type: weighted(d.monsters), level, x: p[0], z: p[1], hx: p[0], hz: p[1], born: G.time, dare });
 }
 export function practice(type, level, easy) { dropPractice(); const a = G.world.yaw + Math.PI - 1, x = ME.x + Math.sin(a) * 13, z = ME.z + Math.cos(a) * 13; FL.monsters.push({ id: 'm' + uid++, type, level, easy, practice: true, x, z, hx: x, hz: z, born: G.time }); }
