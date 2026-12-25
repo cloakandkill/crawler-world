@@ -12,6 +12,8 @@ Everything social in Crawler World, how to change it, and how it plugs into the 
 | Chat stickers | `content/stickers.js` |
 | How gold is earned | `content/gold.js` |
 | What earns a Fan Box, and its tiers | `content/fan-box.js` |
+| Duels: length, fairness, speed, prizes | `content/social.js`, `duel` |
+| Party bosses: how much tougher per helper, their XP | `content/social.js`, `raid` |
 | Achievements and Showrunner lines about friends | `content/social-show.js` |
 | How rough the map square is, how long you stay on the map | `content/social.js`, `nearby` |
 | Which Firebase project the game uses | `firebase-config.js` (empty = everyone plays alone) |
@@ -34,6 +36,8 @@ After any change, run `node tools/check_social.mjs`. It lists misspelled rewards
 - **Party:** up to six. Health bars, level, weapon, a chat, and titles that only the leader gives. When one of you beats a boss, clears a floor or earns an achievement, the others get a cut, also if they were away.
 - **Going to each other:** through Backstage, the curtain in every Safe Room, to the Safe Room nearest a party member. Its own page: [PARTY-TELEPORT.md](PARTY-TELEPORT.md).
 - **Trades:** offer, answer, yes. Up to three things and gold on each side, at any distance.
+- **Duel:** on a friend's page. Both pick a move at the same moment, then dodge each other's. At any distance; nobody loses health, stamina or gear.
+- **Party boss:** when somebody in a party fights a boss, the others on that floor get a Join button for a minute, wherever they are. The boss's health is shared and grows with each one who joins, and everybody still standing gets the full loot.
 - **Fan Box vote:** friends pick one of three prizes for an hour. Then the box is sealed and waits with your other boxes, to be opened in a Safe Room. A tie, or no votes, and the show picks. About one in 40 lets you choose yourself (`youPick` in `content/fan-box.js`).
 - **Top Ten:** players this week, your friends, guilds, and deepest floor. The Top Ten get a Patron Box on their next visit after the week ends.
 - **Other players on the map:** everyone close by who said yes to being seen, as a hero with a pink name tag. Tap the tag to see them, bump fists or block.
@@ -56,6 +60,10 @@ After any change, run `node tools/check_social.mjs`. It lists misspelled rewards
 "did.quest.done": "finished {a}",                   // in the notice about your cut
 ```
 **A friendship level:** add a line to `friends.levels`, in order of points.
+
+**A fairer or wilder duel:** `duel.even` goes from 0 (levels and gear count fully) to 1 (nobody has an advantage). `duel.health` makes it longer or shorter: 2.2 is about ten rounds. `perfectFakes: false` stops Perfect hits from faking the other one out. Weapons, class moves and spells work by themselves, also new ones; snacks are left out.
+
+**A gentler party boss:** lower `raid.healthPerHelper`. At 0 every helper only makes it easier; at 1 each one adds a whole boss.
 
 ### Rewards
 Anywhere a file says `reward`, you can use one or more of these:
@@ -104,11 +112,15 @@ The last line of `js/game.js` loads `js/social/start.js`. That reads `firebase-c
 | `js/social/host.js` | what the game offers the social part (the table below) |
 | `js/social/onmap.js` | draws other players and their name tags |
 | `js/social/fans.js` | Fan Boxes |
+| `js/social/duel.js` | duels: `duels/{pair}` holds both sides' last blow, and each phone only decides what happens to its own hero |
+| `js/social/raid.js` | party bosses: wraps the game's own fight around one shared health bar, `raids/{party}` |
+| `js/social/call.js` | the small card with two buttons that both use: `call(id, { text, note, until, yes, no, late })` |
 | `js/systems/gold.js` | the purse: `gold()`, `addGold(n)` |
 | `js/core/visible.js` | seen or hidden (next part) |
 
 **Hooks in the game's own files** (please keep these when changing them):
 - `js/game.js`: `g.beforeStart` (waited for after "Walk"), `g.covered` (true while a full screen hides the map, so it isn't drawn), and the last line
+- `js/game.js` too: `g.onStage(open, play)` puts something of its own on the fight stage, and `g.fight`, when set, is used instead of `fight()` in `startFight`
 - `js/ui/ui.js`: `holdBanners` can be called more than once, and `anyOpen` counts the social screen
 - `js/ui/screens.js`: `MENU_ROWS`, `BAG_PANELS` and `ROOM_PANELS`
 - `js/systems/loot.js`: `addItem` can take an `id` · `js/systems/show.js`: `S.viewers.fans` · `js/core/save.js`: `replaceSave(text)`

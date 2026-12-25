@@ -26,6 +26,8 @@ const fill = {
   'party.titleTotal': whole(S.party.titleLetters, 'party.titleLetters', 5, 40) * S.party.most,
   'trade.mostGold': whole(S.trade.mostGold, 'trade.mostGold', 0, 1000000),
   'trade.mostItems': whole(S.trade.mostItems, 'trade.mostItems', 1, 3),
+  'duel.staleSeconds': whole(S.duel.staleSeconds, 'duel.staleSeconds', 45, 600),
+  'raid.staleSeconds': whole(S.raid.staleSeconds, 'raid.staleSeconds', 45, 600),
   'votes.options': whole(S.votes.options, 'votes.options', 2, 5),
   'guild.nameLeast': whole(G.nameLetters[0], 'guild nameLetters', 1, 10),
   'guild.nameMost': whole(G.nameLetters[1], 'guild nameLetters', 5, 40),
