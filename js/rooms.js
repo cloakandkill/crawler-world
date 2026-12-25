@@ -22,7 +22,7 @@ export const today = () => new Date().toDateString();
 const face = () => snap('hob:' + RM.id, () => sculpt('models/rooms/hob.glb', RM.def.keeper.colours), { yaw: .25, face: true, zoom: .8 });
 const DO = {
   exit: () => G.leaveRoom(), boxes: () => SC.boxes(G.openBox), screens: () => SC.show(), bag: () => SC.bag(), wardrobe: () => G.customize(), wardrobe: () => G.customize(), wardrobe: () => G.customize(), wardrobe: () => G.customize(),
-  rest: () => SC.rest({ done: (r) => { UI.hudTick(); UI.toast(r.healed ? 'Good as new' : r.hurt ? `Rested. A rest heals you again in ${SC.mins(r.wait)}` : 'Rested. Nice chair, that', 2.8); emit('room.rested', { room: RM.id, healed: r.healed }); } }),
+  rest: () => SC.rest({ extra: G.sleepRow, done: (r) => { UI.hudTick(); UI.toast(r.healed ? 'Good as new' : r.hurt ? `Rested. A rest heals you again in ${SC.mins(r.wait)}` : 'Rested. Nice chair, that', 2.8); emit('room.rested', { room: RM.id, healed: r.healed }); } }),
   board: () => SC.board(RM.place, { move: G.moveRoom }), backstage: () => BS.open(), door: () => (SC.ROOM_DOORS.length ? SC.ROOM_DOORS[0].act(RM.place) : UI.toast('Boarded up. Something is being built back there', 2.8)),
   /* the keeper: the day's free drink, then the counter (js/ui/shop.js) */
   keeper() {

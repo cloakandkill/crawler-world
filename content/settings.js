@@ -92,6 +92,7 @@ export default {
     wildness: .1,               // hits vary by this share
     boxChance: .2,              // how often an ordinary monster drops an Adventurer Box
     xpPerLevelGap: .22,         // stronger monsters give this much more XP per level above you
+    outgrown: { from: 1, each: .25, least: .02 },   // more than `from` levels under you: XP, box chance and viewers shrink by `each` per level, down to `least`
   },
 
   /* ---------- species and classes (content/species.js, classes.js) ---------- */
