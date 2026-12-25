@@ -1,0 +1,52 @@
+# Add a floor
+
+1. Copy `content/floors/01-tutorial.js` to `content/floors/03-over-city.js`.
+2. Change `id`, `number`, `name` and `look`.
+3. Add it to the list in `content/floors/index.js`, in order.
+4. On the floor before it, set `next: 'your_id'`. If that floor still has `comingSoon`, delete
+   that line and give it a `boss` and `stairwells`, or nobody can get past it.
+5. Run `node tools/check.mjs`.
+
+| Line | What it does |
+|---|---|
+| `intro` | what the Showrunner says on arrival |
+| `levels: [1, 6]` | monster levels; they follow yours inside these limits |
+| `timerDays` | days you *play* before the floor closes. Leave out for no timer |
+| `monsters` | who lives here; a bigger number = more often |
+| `spawns` | how many at once, how far away, how often a far too strong one (`dareChance`) |
+| `boss` | stands at every Stairwell |
+| `stairwells`, `safeRooms` | about how many metres apart. `openBesideAfterMetres`: if there's none nearby, one opens next to you after this much walking |
+| `goals` | the to-do line at the top. `done` is an event from [EVENTS.md](EVENTS.md) |
+| `comingSoon` | the floor is only a look for now; this text shows, with a way back up |
+
+## A look of its own
+Copy a look in `content/looks.js` (sky, light, fog, a colour for every kind of ground), then
+give it two inks in `content/theme.js` under `pairs`: the loud one and the accent. Menus,
+buttons and the fight stage follow by themselves. See it at once in [`looks.html`](../looks.html).
+`build: 'town'` draws houses, `build: 'maze'` draws walls.
+
+## Rules of its own
+What makes a floor *play* differently is a rule block in `js/rules/`. A floor lists the ones it
+uses, each with its own numbers:
+
+```js
+rules: [{ use: 'maze', corridorExtraMetres: 4, wallHurts: 3, wallEverySeconds: 25 }]
+```
+
+A new one is one small file with any of five hooks, added to the list in `js/rules/index.js`:
+
+```js
+export default {
+  start(g, o) {},            // the floor begins
+  tick(g, o) {},             // once a second
+  event(g, o, name, facts) {}, // anything from EVENTS.md happened
+  draw(g, o, dt) {},         // every frame
+  end(g, o) {},              // you leave the floor
+};
+```
+`o` is that line from the floor file, and a good place to keep things while the floor runs.
+
+## Safety, on every floor
+These live in `content/settings.js` and `js/walk.js`, and no floor can switch them off: the map
+pauses above walking speed, walls are only drawings, rooms and Stairwells sit on safe public
+spots you can touch from 40 m, every one can be moved, and no timer counts down the last minutes.

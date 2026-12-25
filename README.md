@@ -1,4 +1,19 @@
 # Crawler World
 
-A location-based dungeon crawl for your phone, played on the real map around you.
-A personal project, made for fun. The game is being built; guides will be in `docs/`.
+A dungeon crawl on the real streets around you, for your phone. One nice day the
+world goes flat, the streets turn into corridors, and somebody starts filming.
+
+Play: https://cloakandkill.github.io/crawler-world/ (Android Chrome or iPhone Safari)
+
+**This version:** the collapse opening, Maude's tutorial hall and Floor 1 from start
+to Stairwell. Floor 2 shows only its new look.
+
+- Want to change something? Start at [docs/README.md](docs/README.md). Nearly everything
+  is a plain list in `content/`: change it, save, reload.
+- There is no build step. The files in this folder are the game.
+- A personal project, made for fun, not for sale. All characters, names of monsters and
+  gear, lines, models, sounds and pictures were made for it.
+
+Map data © OpenStreetMap contributors, © OpenMapTiles, served by OpenFreeMap. 3D by
+three.js (MIT). Letters: Rubik Dirt, Protest Strike, Barlow (SIL Open Font License, see
+`vendor/fonts`). The map engine, walking and modelling kit come from EPIC (commit 1651905).

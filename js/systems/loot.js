@@ -21,4 +21,6 @@ export function takeOff(slot) { S.worn[slot] = null; save(); emit('gear.removed'
 export function toss(id) { const it = byId(id); if (!it) return; for (const s of Object.keys(S.worn)) if (S.worn[s] === id) S.worn[s] = null; S.bag = S.bag.filter((x) => x.id !== id); save(); emit('gear.tossed', { item: defOf(it).name, tier: it.tier }); }
 export const wornItems = () => Object.fromEntries(Object.entries(S.worn).map(([k, v]) => [k, v ? byId(v) : null]));
 /* how much better than what you're wearing: + or - */
+/* put an item in the bag, e.g. from a trade: addItem({ item: 'duvet_cape', tier: 'gold', level: 3 }) */
+export function addItem({ item, tier = 'bronze', level = S.hero.level }) { const it = { id: uid(), kind: ITEMS.weapons[item] ? 'weapon' : 'armour', item, tier, level, floor: S.floor.number, isNew: true }; S.bag.push(it); save(); emit('gear.gained', { item: defOf(it).name, id: item, tier }); return it; }
 export const gain = (it) => Math.round((worthOf(it) - worthOf(byId(S.worn[slotOf(it)]))) * 10) / 10;

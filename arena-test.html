@@ -1,9 +1,0 @@
-<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000}canvas{width:100%;height:100%;display:block}img{width:90px;background:#2f1f3a}#i{position:fixed;left:0;top:0}</style><canvas id="c"></canvas><div id="i"></div>
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
-<script type="module">
-import * as THREE from 'three'; import { Arena } from './js/view/arena.js'; import { tickAnims } from './js/view/models.js'; import * as SN from './js/view/snap.js';
-const q = new URLSearchParams(location.search), c = document.querySelector('#c'), r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); r.shadowMap.enabled = true; const a = new Arena(); a.scene.isScene; const T = q.get('tier') || 'gold', w = (i) => ({ item: i, tier: T });
-await a.open({ look: q.get('look') || 'dressing_gown', worn: { weapon: q.get('w') ? w(q.get('w')) : null, ...(q.get('arm') ? { head: w('cone_helm'), body: w('stop_plate'), back: w('duvet_cape'), hands: w('oven_mitts') } : {}) }, foe: q.get('foe') || 'grout_rat' });
-SN.useRenderer(r); if (q.get('pics')) for (const p of [SN.guidePic('maude'), SN.monsterPic('rent_collector'), SN.itemPic(w('kerbstone_maul')), SN.itemPic(w('duvet_cape')), SN.boxPic('gold')]) { const i = new Image(); i.src = await p; document.querySelector('#i').append(i); }
-await new Promise((r) => setTimeout(r, 500)); let n = 0; const f = () => { const W = innerWidth, H = innerHeight; r.setSize(W, H, false); a.frame(.05, W, H); tickAnims(.05); r.render(a.scene, a.cam); if (n++ === 26) { if (q.get('hit')) a.foeHurt(true); } if (n > (q.get('hit') ? 29 : 27)) { window.ready = true; if (n > 27) return; } requestAnimationFrame(f); }; f();
-</script>
