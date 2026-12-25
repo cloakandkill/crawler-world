@@ -33,7 +33,9 @@ export const inRoom = (v) => root.classList.toggle('inroom', !!v);
 export const gpsButton = (v, words = 'Back to me') => { H.gps.classList.toggle('off', !v); if (H.gps.lastChild.textContent !== words) H.gps.lastChild.textContent = words; };
 /* ---------- tags over things ---------- */
 const TAG = new Map();
-export function tags(list) { const seen = new Set(); for (const t of list) { seen.add(t.id); let n = TAG.get(t.id); if (!n) { n = el('div.tag'); TAG.set(t.id, n); H.tags.append(n); } const k = t.html + t.cls + t.colour; if (n._k !== k) { n._k = k; n.className = 'tag ' + (t.cls || ''); n.replaceChildren(...t.html); if (t.colour) n.style.setProperty('--tc', t.colour); } n.style.transform = `translate(${Math.round(t.x)}px, ${Math.round(t.y)}px) translate(-50%, -100%)`; } for (const [id, n] of TAG) if (!seen.has(id)) { n.remove(); TAG.delete(id); } }
+/* the name tag under a finger: gives the id of its thing */
+export function tagAt(x, y) { for (const [id, n] of TAG) { const r = n.getBoundingClientRect(); if (x > r.left - 4 && x < r.right + 4 && y > r.top - 6 && y < r.bottom + 6) return id; } return null; }
+export function tags(list) { const seen = new Set(); for (const t of list) { seen.add(t.id); let n = TAG.get(t.id); if (!n) { n = el('div.tag'); TAG.set(t.id, n); H.tags.append(n); } const k = t.html + t.cls + t.colour; if (n._k !== k) { n._k = k; n.className = 'tag ' + (t.cls || ''); n.replaceChildren(...t.html); if (t.colour) n.style.setProperty('--tc', t.colour); } n.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`; } for (const [id, n] of TAG) if (!seen.has(id)) { n.remove(); TAG.delete(id); } }
 /* ---------- speech: the Showrunner and the guide share one box, one at a time ---------- */
 let sp = null, line = Promise.resolve(), spToken = 0;
 function bubble(cls, who, face, text) { sp?.remove(); sp = add(el('div' + cls, { id: 'speech', role: 'status' }, el('div.face', {}, face), el('div.label.who', {}, who), el('div.txt', {}, text))); return sp; }

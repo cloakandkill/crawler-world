@@ -54,13 +54,23 @@ export class WorldView {
   look({ tilt, zoom, turn, ease }) { const C = SET.camera, g = this.goal; if (tilt != null) g.pitch = tilt; if (zoom != null) g.dist = zoom; if (turn != null) g.yaw = turn; if (ease) g.ease = ease; return C; }
   drag(dx, dy) { const C = SET.camera; this.goal.yaw -= dx * .0062; this.goal.pitch = clamp(this.goal.pitch + dy * .0045, C.tiltMin, C.tiltMax); this.goal.ease = C.ease; }
   zoomBy(k) { const C = SET.camera; this.goal.dist = clamp(this.goal.dist * k, C.zoomMin, C.zoomMax); this.goal.ease = C.ease; }
-  shift(dx, dz) { this.target.x += dx * S; this.target.z += dz * S; this.fx.shift(dx * S, dz * S); if (this.flat) { this.flat.x += dx; this.flat.z += dz; } FLAT.uCtr.value.x += dx * S; FLAT.uCtr.value.z += dz * S; }
+  shift(dx, dz) { this.target.x += dx * S; this.target.z += dz * S; this.fx.shift(dx * S, dz * S); if (this.was) { this.was[0] += dx * S; this.was[1] += dz * S; } if (this.flat) { this.flat.x += dx; this.flat.z += dz; } FLAT.uCtr.value.x += dx * S; FLAT.uCtr.value.z += dz * S; }
   /* where on the ground a finger points, in metres */
   ground(nx, ny) { const r = this._r ||= new THREE.Raycaster(); r.setFromCamera({ x: nx, y: ny }, this.cam); const d = r.ray.direction, o = r.ray.origin; if (d.y > -.03) return null; const t = -o.y / d.y; return t > 200 ? null : { x: (o.x + d.x * t) / S, z: (o.z + d.z * t) / S }; }
+  /* the ground a finger means: the front of a building when it's on one, and a spot that way when it's far off or on the sky */
+  pointed(nx, ny, far = 300) {
+    const p = this.ground(nx, ny), r = this._r.ray, l = Math.hypot(r.direction.x, r.direction.z) || 1, dx = r.direction.x / l, dz = r.direction.z / l, mx = this.target.x / S, mz = this.target.z / S; if (!p || Math.hypot(p.x - mx, p.z - mz) > far) return { x: mx + dx * far, z: mz + dz * far, far: true };
+    const hit = this.wallHit(this._r, Math.hypot(p.x * S - r.origin.x, r.origin.y, p.z * S - r.origin.z)); if (!hit) return p; let { x, z } = hit; for (let i = 0; i < 40 && WM.wallAt(x, z); i++) { x -= dx * 2; z -= dz * 2; } return { x, z };
+  }
+  /* the first building along a line of sight. The see-through circle round your hero doesn't count, and neither do trees and lamps */
+  wallHit(r, far) {
+    r.near = 0; r.far = far; const list = []; for (const t of WM.tiles.values()) for (const c of t.chunks.values()) for (const o of c.group.children) if (o.castShadow || o.customDepthMaterial) list.push(o);
+    const a = this.cam.position, b = PEEK.uP.value, ab = b.clone().sub(a), q = new THREE.Vector3(); for (const h of r.intersectObjects(list, false)) { const u = clamp(q.copy(h.point).sub(a).dot(ab) / ab.dot(ab), 0, 1); if (u < .965 && h.point.y > .3 && q.copy(ab).multiplyScalar(u).add(a).distanceTo(h.point) < PEEK.uRad.value * .85) continue; const x = h.point.x / S + r.ray.direction.x * 1.5, z = h.point.z / S + r.ray.direction.z * 1.5; if (WM.wallAt(x, z)) return { x, z }; } return null;
+  }
   /* where a spot shows on screen, in pixels */
   screen(x, y, z, w, h) { const v = (this._v ||= new THREE.Vector3()).set(x * S, y, z * S).project(this.cam); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h, front: v.z < 1, in: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1 }; }
   path(list, x, z) { // dotted trail along a route, in metres
-    const m = this.trail; if (!list?.length) { m.count = 0; this.mark.visible = false; return; } const o = this._o ||= new THREE.Object3D(); let n = 0, ax = x, az = z, carry = 4; o.rotation.x = -Math.PI / 2; o.position.y = .03;
+    const m = this.trail; if (!list?.length) { m.count = 0; this.mark.visible = false; return; } const o = this._o ||= new THREE.Object3D(); let n = 0, ax = x, az = z, long = 0; for (const [bx, bz] of list) { long += Math.hypot(bx - ax, bz - az); ax = bx; az = bz; } ax = x; az = z; let carry = long % 5; if (carry < 1.5) carry += 5; /* counted from the far end, so the dots lie still while you run over them */ o.rotation.x = -Math.PI / 2; o.position.y = .03;
     for (const [bx, bz] of list) { const l = Math.hypot(bx - ax, bz - az); while (carry < l && n < 60) { o.position.x = (ax + (bx - ax) * carry / l) * S; o.position.z = (az + (bz - az) * carry / l) * S; o.updateMatrix(); m.setMatrixAt(n++, o.matrix); carry += 5; } carry -= l; ax = bx; az = bz; }
     m.count = n; m.instanceMatrix.needsUpdate = true; this.mark.visible = true; this.mark.position.set(ax * S, .04, az * S);
   }
@@ -69,13 +79,13 @@ export class WorldView {
     this.t += dt; TIME.value += dt; this.sky.u.t.value += dt; const g = this.goal, k = 1 - Math.exp(-dt * g.ease);
     this.yaw += (g.yaw - this.yaw) * k; this.pitch += (g.pitch - this.pitch) * k; this.dist += (g.dist - this.dist) * k;
     if (this.blend) { const b = this.blend; b.t += dt; const q = clamp(b.t / b.s, 0, 1); this.cur = this.mixMood(b.a, b.b, smooth(q)); this.showMood(this.cur); if (q >= 1) { this.cur = b.b; this.blend = null; } }
-    const tx = x * S, tz = z * S, jump = Math.hypot(tx - this.target.x, tz - this.target.z) > 60; this.target.x = jump ? tx : lerp(this.target.x, tx, 1 - Math.exp(-dt * 7)); this.target.z = jump ? tz : lerp(this.target.z, tz, 1 - Math.exp(-dt * 7)); this.target.y = 1.35;
+    const tx = x * S, tz = z * S, jump = Math.hypot(tx - this.target.x, tz - this.target.z) > 60; /* follows a little behind. Worked out for the whole frame, so long and short frames make the same smooth line */ const F = SET.camera.follow, e = Math.exp(-dt * F), was = this.was && !jump ? this.was : [tx, tz], lag = dt > 0 ? (1 - e) / (F * dt) : 1; for (const [a, v, w] of [['x', tx, was[0]], ['z', tz, was[1]]]) this.target[a] = jump ? v : v - (w - this.target[a]) * e - (v - w) * lag; this.was = [tx, tz]; this.target.y = 1.35;
     this.shake = Math.max(0, this.shake - dt * 1.5); const sh = this.shake ** 2 * .9, sx = Math.sin(this.t * 47) * sh, sy = Math.sin(this.t * 59 + 1) * sh, C = this.cam, cp = Math.cos(this.pitch);
     C.position.set(this.target.x + Math.sin(this.yaw) * cp * this.dist + sx, Math.max(.7, this.target.y + Math.sin(this.pitch) * this.dist + sy), this.target.z + Math.cos(this.yaw) * cp * this.dist + sx * .5); C.lookAt(this.target.x + sy, this.target.y + sx * .5 + this.dist * .06, this.target.z); C.far = Math.max(200, this.scene.fog.far + 40);
     if (C.aspect !== W / H) C.aspect = W / H; C.fov = W < H ? 50 : 40; C.updateProjectionMatrix();
     const sn = 60 / 1024 * 4, qx = Math.round(this.target.x / sn) * sn, qz = Math.round(this.target.z / sn) * sn; this.sun.target.position.set(qx, 0, qz); this.sun.position.set(qx, 0, qz).addScaledVector(this.from, 62);
     PEEK.uP.value.set(tx, 1.1, tz); PEEK.uE.value.copy(C.position); this.reach.position.x = tx; this.reach.position.z = tz; this.mark.scale.setScalar(1 + .12 * Math.sin(this.t * 6));
-    if (this.t - (this.torchAt || 0) > .3) { this.torchAt = this.t; const list = WM.maze ? WM.torches(x, z, 160) : [], o = this._o ||= new THREE.Object3D(); o.rotation.set(0, 0, 0); this.flames.count = Math.min(70, list.length); for (let i = 0; i < this.flames.count; i++) { o.position.set(list[i][0] * S, list[i][2], list[i][1] * S); o.updateMatrix(); this.flames.setMatrixAt(i, o.matrix); } this.flames.instanceMatrix.needsUpdate = true; this.torchLights.forEach((l, i) => { const q = list[i]; l.userData.on = q ? 1 : 0; if (q) l.position.set((q[0] + q[3] * 1.5) * S, q[2] + .7, (q[1] + q[4] * 1.5) * S); }); }
+    if (this.t - (this.torchAt || 0) > .3) { this.torchAt = this.t; const list = WM.maze ? WM.torches(x, z, 160).filter((q) => q[5] > SET.walk.wallsSinkMetres * .75) : [], o = this._o ||= new THREE.Object3D(); o.rotation.set(0, 0, 0); this.flames.count = Math.min(70, list.length); for (let i = 0; i < this.flames.count; i++) { o.position.set(list[i][0] * S, list[i][2], list[i][1] * S); o.updateMatrix(); this.flames.setMatrixAt(i, o.matrix); } this.flames.instanceMatrix.needsUpdate = true; this.torchLights.forEach((l, i) => { const q = list[i]; l.userData.on = q ? 1 : 0; if (q) l.position.set((q[0] + q[3] * 1.5) * S, q[2] + .7, (q[1] + q[4] * 1.5) * S); }); }
     this.torchLights.forEach((l, i) => { l.intensity = l.userData.on ? 22 * (.85 + .15 * Math.sin(this.t * 11 + i * 9)) : 0; });
     WM.frame(dt, x, z); this.fx.frame(dt, H * (window.devicePixelRatio || 1) * 1.1);
   }

@@ -18,6 +18,7 @@ reload the game.
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
 | change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
 | change how big things on the map are, or how much room they need | `content/map-things.js` | [Things on the map](MAP-THINGS.md) |
+| change how walking and tapping feel | `content/settings.js` | [Walking](WALKING.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
@@ -62,12 +63,14 @@ At the top of `content/settings.js`, one line each:
 - Add `?flat=1` to the game's address for the **flat view**: what a device that can't draw 3D gets
   by itself. Same game, plainer picture. Its sharpness, speed and first line are in
   `content/settings.js` under `graphics.flat`; the drawing is `js/view/flat.js`.
-- Add to the game's address: `?town=demo` for a made-up town, `?at=48.8584,2.2945` to start
+- Add to the game's address: `?town=demo`, `?town=old` or `?town=bridges` for a made-up town, `?at=48.8584,2.2945` to start
   anywhere, `?fresh=1` to start over (this **wipes the save on that phone**).
 
 ## Check your work
 `node tools/check.mjs` finds misspelled monsters, missing looks and models, floors nobody can
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
+
+`node tools/tap_test.mjs` measures how smooth tap to walk is ([Walking](WALKING.md)).
 
 `node tools/walk_test.mjs` plays ten-minute walks and counts how often you're chased (`--walks 6` for a quick look).
 
