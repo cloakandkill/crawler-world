@@ -6,9 +6,9 @@
      wear(h, worn)         gear only.   mood(h, 'fight')  its face
    detail: 'near' (menus, fights), 'map' (you on the map), 'far' (others)
    ===================================================================== */
-import * as THREE from 'three'; import { sculpt, playAnim } from './models.js'; import { heroMat, heroOutline } from './hero-mat.js'; import { clips, BONES, GRIP } from './moves.js'; import { paintSkin, MOODS } from '../customize/skinart.js'; import { clean, coloursOf } from '../customize/look.js'; import { loadLook, buildHero, shapeOf, PAT_SLOT } from '../customize/compose.js';
+import * as THREE from 'three'; import { sculpt, playAnim } from './models.js'; import { heroMat, heroOutline } from './hero-mat.js'; import { clips, BONES, GRIP } from './moves.js'; import { paintSkin, MOODS } from '../customize/skinart.js'; import { clean, patternOf, patternColour } from '../customize/look.js'; import { loadLook, buildHero, shapeOf, PAT_SLOT } from '../customize/compose.js';
 import ITEMS from '../../content/items.js'; import LOOT from '../../content/loot-boxes.js';
-export { playAnim }; export const lookOf = (id) => clean(id);
+export { playAnim }; export const lookOf = (id) => clean(id), preloadHero = (look) => loadLook(clean(look), {}).catch(() => {});
 const LOD = { near: 0, map: 1, far: 2 }, TEX = { near: 1024, map: 512, far: 256 }, HINV = new THREE.Matrix4();
 export function makeHero(look, worn = {}, { detail = 'near', shadow = true } = {}) {
   const holder = new THREE.Group(), u = holder.userData, root = new THREE.Group(); root.name = 'hero'; const bones = BONES.map(([n]) => { const b = new THREE.Bone(); b.name = n; return b; }); BONES.forEach(([, p], i) => (p < 0 ? root : bones[p]).add(bones[i])); holder.add(root);
@@ -17,11 +17,11 @@ export function makeHero(look, worn = {}, { detail = 'near', shadow = true } = {
   u.mat = heroMat(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)); const mk = (m) => { const s = new THREE.SkinnedMesh(g, m); s.bind(u.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.visible = false; root.add(s); return s; }; u.mesh = mk(u.mat); u.mesh.castShadow = shadow; u.ink = mk(heroOutline()); u.ink.userData.ink = true; u.mesh.onBeforeRender = () => tick(u);
   playAnim(holder, 'Idle'); mixer.update(Math.random() * 2); u.ready = setLook(holder, look).then(() => holder); u.dressed = u.ready; return holder;
 }
-let turn = 0;
+let turn = 0, letters = null; const fonts = () => (letters ||= Promise.race([document.fonts?.load?.("20px 'Protest Strike'") || 0, new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {}));      // prints on shirts are written in the game's own letters
 export async function setLook(holder, look) {
-  const u = holder.userData, L = u.look = clean(look), my = u.turn = ++turn, hide = hidden(u.wantWorn); const P = await loadLook(L, hide); if (u.turn !== my || u.gone) return holder; const b = [0, 0, 0, 0]; for (const p of P) p.d.bulk?.forEach((v, i) => { b[i] = Math.max(b[i], v); }); const moved = String(u.bulk) !== String(b); u.bulk = b; const sk = JSON.stringify(L.body); if (u.shapeKey !== sk) { u.shape = shapeOf(L); u.shapeKey = sk; pose(u); }
+  const u = holder.userData, L = u.look = clean(look), my = u.turn = ++turn, hide = { ...hidden(u.wantWorn), ...u.hide }; const [P] = await Promise.all([loadLook(L, hide), fonts()]); if (u.turn !== my || u.gone) return holder; const b = [0, 0, 0, 0]; for (const p of P) p.d.bulk?.forEach((v, i) => { b[i] = Math.max(b[i], v); }); const moved = String(u.bulk) !== String(b); u.bulk = b; const sk = JSON.stringify(L.body); if (u.shapeKey !== sk) { u.shape = shapeOf(L); u.shapeKey = sk; pose(u); }
   const geo = buildHero(L, P, u.shape, { lod: LOD[u.detail], hatOn: hide.hat ? { hair: hide.hair ? 'hide' : 'cap', line: [2.4, 0], room: .02 } : null }), old = u.mesh.geometry; u.mesh.geometry = u.ink.geometry = geo; old.dispose(); u.mesh.visible = u.ink.visible = true;
-  const pat = u.mat.uniformsHero.uPat.value; for (const v of pat) v.w = 0; for (const [slot, w] of Object.entries(L.wear)) { const i = PAT_SLOT[slot]; if (!i || !w.p) continue; const c = new THREE.Color(w.pc || coloursOf(w)[1]); pat[i].set(c.r, c.g, c.b, w.p); } u.mat.uniformsHero.uGrime.value = L.grime || 0;
+  const pat = u.mat.uniformsHero.uPat.value; for (const v of pat) v.w = 0; for (const [slot, w] of Object.entries(L.wear)) { const i = PAT_SLOT[slot]; const k = patternOf(w); if (!i || !k) continue; const c = new THREE.Color(patternColour(w)); pat[i].set(c.r, c.g, c.b, k); } u.mat.uniformsHero.uGrime.value = L.grime || 0;
   const art = paintSkin(L, { size: TEX[u.detail] * (u.sharp || 1) }); if (u.art !== art) { u.art = art; for (const [k, c] of [['tFace', art.face], ['tSkin', art.skin]]) { let t = c.tex; if (!t) { t = c.tex = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = true; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; } u.mat.uniformsHero[k].value = t; } } if (moved) for (const k of ['body', 'back']) if (u.worn[k]) { for (const o of u.worn[k].list) o.parent?.remove(o); delete u.worn[k]; } wear(holder, u.wantWorn, true); return holder;
 }
 /* joints follow the body's shape */

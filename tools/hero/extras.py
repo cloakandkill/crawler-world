@@ -53,21 +53,21 @@ def glasses(name, pts=None, r=(.05, .042), th=.0052, src='main', mat='gloss', le
     for s in (1, -1):
         R = rot(-4, s * wrap, s * tilt); at = A(s * w, y, z - .012); C = [at + R @ A(px * s, py, 0) for px, py in P2]
         if th: rod(o, C + [C[0], C[1]][:1], th, src, mat, 6, len(C) + 1, W='head')
-        Q = [at + R @ A(px * s * .97, py * .97, 0) for px, py in (P2 if s > 0 else P2[::-1])]; k = len(Q); V = np.array(Q + [at + R @ A(0, 0, .007)] + [q - R @ A(0, 0, .004) for q in Q]); Fc = [(i, (i + 1) % k, k) for i in range(k)] + [(i, k + 1 + i, k + 1 + (i + 1) % k) for i in range(k)] + [(i, k + 1 + (i + 1) % k, (i + 1) % k) for i in range(k)]; raw(o, (V, np.array(Fc)), glass, 0, lensmat, W='head')
+        if lensmat: Q = [at + R @ A(px * s * .97, py * .97, 0) for px, py in (P2 if s > 0 else P2[::-1])]; k = len(Q); V = np.array(Q + [at + R @ A(0, 0, .007)] + [q - R @ A(0, 0, .004) for q in Q]); Fc = [(i, (i + 1) % k, k) for i in range(k)] + [(i, k + 1 + i, k + 1 + (i + 1) % k) for i in range(k)] + [(i, k + 1 + (i + 1) % k, (i + 1) % k) for i in range(k)]; raw(o, (V, np.array(Fc)), glass, 0, lensmat, W='head')
         if arms: e = at + R @ A(s * max(p[0] for p in P2), .012, 0); rod(o, [e, A(s * .196, y + .012, .12), A(s * .206, y + .012, -.02), A(s * .2, y - .02, -.055)], th * .85 or .004, src, mat, 5, W='head')
     if bridge: rod(o, [A(-w + (r[0] if not pts else max(p[0] for p in pts) * .92), y + .008, z - .004), A(0, y + bridge, z + .008), A(w - (r[0] if not pts else max(p[0] for p in pts) * .92), y + .008, z - .004)], th * .9 or .004, src, mat, 5, W='head')
     return o
 @piece
-def eyewear_round(): return glasses('eyewear_round', r=(.046, .046), th=.0045, mat='metal')
+def eyewear_round(): return glasses('eyewear_round', r=(.046, .046), th=.0055, mat='metal', lensmat=None)
 @piece
-def eyewear_square(): return glasses('eyewear_square', [(-.044, .034), (.05, .036), (.05, -.02), (.04, -.034), (-.034, -.034), (-.044, -.024)], th=.0085)
+def eyewear_square(): return glasses('eyewear_square', [(-.044, .034), (.05, .036), (.05, -.02), (.04, -.034), (-.034, -.034), (-.044, -.024)], th=.0085, lensmat=None)
 @piece
 def eyewear_shades(): return glasses('eyewear_shades', [(-.046, .032), (.06, .036), (.056, -.01), (.03, -.036), (-.02, -.036), (-.044, -.012)], th=.008, lensmat='gloss')
 @piece
 def eyewear_aviators(): return glasses('eyewear_aviators', [(-.04, .03), (.03, .036), (.054, .02), (.05, -.02), (.02, -.05), (-.02, -.046), (-.042, -.01)], th=.004, mat='metal', lensmat='gloss', bridge=.03)
 @piece
 def eyewear_taped():
-    o = glasses('eyewear_taped', [(-.044, .032), (.048, .034), (.05, -.022), (.038, -.034), (-.034, -.034), (-.044, -.024)], th=.0085); c = Clay(.006); c.box((0, 2.334, .244), (.019, .012, .01), .006); lump(o, c, 'detail', 120, .006, 'cloth'); return o
+    o = glasses('eyewear_taped', [(-.044, .032), (.048, .034), (.05, -.022), (.038, -.034), (-.034, -.034), (-.044, -.024)], th=.0085, lensmat=None); c = Clay(.006); c.box((0, 2.334, .244), (.019, .012, .01), .006); lump(o, c, 'detail', 120, .006, 'cloth'); return o
 @piece
 def eyewear_patch():
     o = Thing('eyewear_patch', 'eyewear', 7, bone='head'); slab(o, [(-.05, .034), (.05, .034), (.05, 0), (.026, -.036), (-.026, -.036), (-.05, 0)], .012, (-EX, 2.322, .214), rot(-3, -18, 0), 'main', 'leather', puff=.03); f = lambda P: _B.HEAD(P); P = [hit(f, HC + A(0, .02, 0) + A(math.sin(a), .22 * math.sin(a), math.cos(a)) * .6, -A(math.sin(a), .22 * math.sin(a), math.cos(a)), 1.) for a in np.linspace(0, tau, 26, endpoint=False)]; ribbon(o, P, .008, 'main', 'leather', .004, .005, W='head', closed=True); return o

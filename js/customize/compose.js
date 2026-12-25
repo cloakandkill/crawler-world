@@ -9,7 +9,7 @@ const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), ss = (x, a, b) => { x = clamp(
 export const PAT_SLOT = { top: 1, over: 2, bottoms: 3, shoes: 4, hat: 5, neck: 6, back: 7 };                 // which of the shader's pattern places a slot uses
 /* the pieces of a look, lowest first: [{ part, slot, layer, colours }] */
 export function piecesOf(L, hide = {}) {
-  const out = [{ part: 'body', slot: 'body', c: {} }], hat = !hide.hat && L.wear.hat; const add = (id, slot, c) => { const it = ITEM[id]; if (it?.part) out.push({ part: it.part, slot, c, it }); };
+  const out = hide.body ? [] : [{ part: 'body', slot: 'body', c: {} }], hat = !hide.hat && L.wear.hat; const add = (id, slot, c) => { const it = ITEM[id]; if (it?.part) out.push({ part: it.part, slot, c, it }); };
   if (L.hair && !hide.hair) add(L.hair, 'hair', { hair: L.hairColour, tips: L.hairTips || L.hairColour, main: L.hairTie || '#ff2b84' }); if (L.beard) add(L.beard, 'beard', { hair: L.beardColour || L.hairColour, tips: L.beardColour || L.hairColour });
   for (const [slot, w] of Object.entries(L.wear)) { if (hide[slot]) continue; const k = coloursOf(w); add(w.id, slot, { main: k[0], trim: k[1], detail: k[2] }); } return out.filter((p) => p.part && !(p.slot === 'hat' && !hat));
 }
