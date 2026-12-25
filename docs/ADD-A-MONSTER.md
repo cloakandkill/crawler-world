@@ -7,7 +7,7 @@ in `content/floors/…`. Run `node tools/check.mjs`; it plays 200 test fights wi
 
 | Line | What it does |
 |---|---|
-| `health`, `power`, `armour` | at level 1 |
+| `health`, `power`, `armour` | at level 1. `power` is also what your armor is measured against ([STATS.md](STATS.md#armor)), so more power gets through armor better |
 | `growth` | how much each level adds (.24 = 24%) |
 | `xp` | what beating it is worth |
 | `scale` | bigger or smaller |
