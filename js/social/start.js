@@ -71,7 +71,7 @@ export async function join(game) {
   on('*', (f, name) => { if (f.easy) return; const label = name === 'boss.beaten' ? MONSTERS[f.monster]?.name : name === 'floor.cleared' ? FLOORS.find((x) => x.number === f.number)?.name : f.name; SOC.event({ 'achievement.earned': 'achievement' }[name] || name, { ...f, label }); });
   on('fight.won', (f) => { if (f.easy || !perks.xp) return; const n = Math.round(ST.monsterAt(f.monster, S.hero.level + f.levelGap).xp * perks.xp); if (n > 0) { game.gainXp(n); toast(T('perk.xp', { n })); } });
   let touched = Date.now(); for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); }, { capture: true, passive: true });
-  const playing = () => S.sceneDone && !document.hidden && !atTitle() && !ME.tooFast && Date.now() - Math.max(touched, ME.movedAt || 0) < D.nearby.idleMinutes * 6e4; on('visible.changed', () => SOC.visibleChanged());
+  const playing = () => S.sceneDone && !document.hidden && !atTitle() && !ME.tooFast && Date.now() - Math.max(touched, ME.movedAt || 0) < D.nearby.idleMinutes * 6e4; on('visible.changed', () => { SOC.visibleChanged(); if (visible() && !SOC.online()) toast(T('near.signIn'), 5000); });
   on('walk.tooFast', () => { SOC.close(); SOC.here(null, false); }); startFans(SOC, toast); startMap(game); let n = 0;
   setInterval(() => {
     if (ME.moving) ME.movedAt = Date.now(); setState(SOC.online() ? 'ready' : 'signin');

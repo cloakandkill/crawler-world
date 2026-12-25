@@ -46,10 +46,10 @@ async function tell() {
 }
 /* gone from everybody's map at once: when hiding, putting the phone away or signing out */
 export async function wipe() { if (!F.DB || !F.UID) return; sent = spot = ''; at = spotAt = 0; await Promise.allSettled(['here/', 'spots/'].map((p) => F.DB.doc(p + F.UID).delete())); }
-export async function toggle() { setVisible(!visible()); redraw(); }   // whoever joined us to the game hears visible.changed and calls changed()
+export async function toggle() { setVisible(!visible()); toast(visible() ? 'near.nowSeen' : 'near.nowHidden'); redraw(); }   // whoever joined us to the game hears visible.changed and calls changed()
 export async function toggleExact() { setExactForFriends(!exactForFriends()); if (!exactForFriends() && spot) { spot = ''; spotAt = 0; F.DB.doc('spots/' + F.UID).delete().catch(() => {}); } redraw(); }
 /* the switch was changed, here or by the guide */
-export function changed() { if (F.on) { if (!visible()) wipe(); at = 0; forgetCard(); publish(true); toast(visible() ? 'near.nowSeen' : 'near.nowHidden'); } redraw(); }
+export function changed() { if (F.on) { if (!visible()) wipe(); at = 0; forgetCard(); publish(true); } redraw(); }
 
 /* ---------- who is around: the squares next to mine, whether I'm hidden or not ---------- */
 function watch() {

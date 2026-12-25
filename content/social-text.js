@@ -53,7 +53,7 @@ export const TEXT = {
   "near.explain": "While you play, everyone close by sees your name and hero somewhere in a square about 150 metres wide, never the spot itself. When you close the game you're gone from the map. If the connection drops, it takes {minutes} minutes.",
   "near.exactTitle": "Friends see my exact spot", "near.exactNote": "Only friends you accepted, and only when they're close by.",
   "near.hiddenNote": "Hidden means nobody sees you on the map or that you're playing. You still see others, friends can still write to you, and your name stays on the Top Ten.",
-  "near.nowSeen": "You're on the map now. Wave.", "near.nowHidden": "You're hidden. Nobody can see you.", "near.together": "{name} is close by. Friendship goes up.", "near.about": "{name}, about here", "near.badge": "Close by",
+  "near.signIn": "Players will see you once you're signed in. That's in the Menu, under Account.", "near.nowSeen": "You're on the map now. Wave.", "near.nowHidden": "You're hidden. Nobody can see you.", "near.together": "{name} is close by. Friendship goes up.", "near.about": "{name}, about here", "near.badge": "Close by",
   "people.around": "Playing near you", "hidden": "Hidden crawler", "hiddenPage.title": "Nobody here", "hiddenPage.text": "This crawler isn't available.",
 
   /* chat */
