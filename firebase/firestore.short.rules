@@ -1,0 +1,412 @@
+rules_version = '2';
+service cloud.firestore {
+match /databases/{database}/documents {
+function signedIn() { return request.auth != null; }
+function me() { return request.auth.uid; }
+function isMe(uid) { return signedIn() && me() == uid; }
+function nd() { return request.resource.data; }
+function od() { return resource.data; }
+function changed() { return nd().diff(od()).affectedKeys(); }
+function now() { return request.time; }
+function secs(n) { return duration.value(n, 's'); }
+function pid(x, y) { return x < y ? x + '_' + y : y + '_' + x; }
+function areFriends(x, y) {
+let p = /databases/$(database)/documents/friends/$(pid(x, y));
+return exists(p) && get(p).data.st == 'friends';
+}
+function blocked(owner, who) {
+let p = /databases/$(database)/documents/blocks/$(owner);
+return exists(p) && who in get(p).data.ids;
+}
+function party(id) { return get(/databases/$(database)/documents/parties/$(id)).data; }
+function guild(id) { return get(/databases/$(database)/documents/guilds/$(id)).data; }
+function invitePath(k, g, u) { return /databases/$(database)/documents/invites/$(k + '_' + g + '_' + u); }
+function str(v, least, most) { return v is string && v.size() >= least && v.size() <= most; }
+function smallList() { return request.query.limit != null && request.query.limit <= 30; }
+function day() { return math.floor((now().toMillis() - 5 * 3600000) / 86400000); }
+function week() { return math.floor((day() + 3) / 7); }
+function shortWords(m, most) { return m.size() == 0 || m.values().join('').size() <= most; }
+function okMsg() {
+return nd().keys().hasOnly(['by', 'k', 't', 'at']) && nd().by == me() && nd().at == now()
+&& nd().k in ['t', 's', 'e'] && str(nd().t, 1, 300);
+}
+function okGroupSend(o, n) {
+return n.lm is map && n.lm.keys().hasOnly(['by', 't', 'k', 'at']) && n.lm.by == me() && n.lm.at == now()
+&& str(n.lm.t, 1, 80) && n.lm.k in ['t', 's', 'e']
+&& n.get('ls', {}).diff(o.get('ls', {})).affectedKeys().hasOnly([me()]) && n.ls[me()] == now()
+&& (!(me() in o.get('ls', {})) || now() > o.ls[me()] + secs(1));
+}
+function oneLess(o, n) { return n.size() == o.size() - 1 && o.hasAll(n); }
+function onlyLoses(f) {
+let d = nd().get(f, {}).diff(od().get(f, {}));
+return d.addedKeys().size() == 0 && d.changedKeys().size() == 0;
+}
+match /players/{uid} {
+allow get: if signedIn();
+allow list: if signedIn() && smallList();
+allow create, update: if isMe(uid) && okCard(nd());
+allow delete: if isMe(uid);
+function okCard(d) {
+let block = math.floor(now().toMillis() / 600000);
+return d.keys().hasOnly(['name', 'nl', 'code', 'level', 'floor', 'views', 'look', 'fav', 'gid', 'gn', 'cls', 'vote', 'seen', 'v'])
+&& str(d.name, 1, 14) && d.nl == d.name.lower() && str(d.code, 6, 6)
+&& d.level is int && d.level >= 1 && d.level <= 999
+&& d.floor is int && d.floor >= 0 && d.floor <= 18
+&& d.views is int && d.views >= 0
+&& (d.get('look', null) == null || (d.look is map && d.look.size() <= 80))
+&& d.fav is list && d.fav.size() <= 3 && !(me() in d.fav)
+&& str(d.get('cls', ''), 0, 30) && d.get('vote', 0) is int
+&& d.seen is int && (d.seen == 0 || (d.seen >= block - 3 && d.seen <= block + 1))
+&& (d.gid == '' ? d.gn == '' : (me() in guild(d.gid).ids && d.gn == guild(d.gid).name));
+}
+}
+match /friends/{pair} {
+function member() { return signedIn() && me() in od().users; }
+function other() { return od().users[0] == me() ? od().users[1] : od().users[0]; }
+function isFriends() { return od().st == 'friends'; }
+function mine(f) { return nd().get(f, {}).diff(od().get(f, {})).affectedKeys().hasOnly([me()]); }
+allow read: if member();
+allow create: if signedIn()
+&& nd().keys().hasOnly(['users', 'by', 'st', 'at', 'pts'])
+&& nd().users is list && nd().users.size() == 2 && nd().users[0] < nd().users[1]
+&& pair == nd().users[0] + '_' + nd().users[1] && me() in nd().users
+&& nd().by == me() && nd().st == 'pending' && nd().at == now() && nd().pts == 0
+&& asked(nd().users[0] == me() ? nd().users[1] : nd().users[0]);
+function asked(o) {
+return exists(/databases/$(database)/documents/players/$(o)) && !blocked(o, me()) && !blocked(me(), o);
+}
+allow update: if member() && pairChange(changed());
+function pairChange(ch) {
+return (ch.hasOnly(['st', 'since']) && od().st == 'pending' && me() != od().by && nd().st == 'friends' && nd().since == now())
+|| (isFriends() && (
+(ch.hasOnly(['pts', 'pd', 'pdp', 'pAt']) && points())
+|| (ch.hasOnly(['lm', 'un', 'ls', 'n']) && ch.hasAll(['lm', 'ls']) && sent())
+|| (ch.hasOnly(['un']) && mine('un') && nd().un[me()] == 0)
+|| (ch.hasOnly(['gift']) && (giftSent() || (mine('gift') && !(me() in nd().gift))))
+|| (ch.hasOnly(['n']) && nd().n is int && nd().n >= 0 && nd().n < od().get('n', 0))));
+}
+function points() {
+let d = math.floor(now().toMillis() / 86400000);
+let add = nd().pts - od().pts;
+return nd().pts is int && add > 0 && add <= 60
+&& nd().pAt == now() && (!('pAt' in od()) || now() > od().pAt + secs(10))
+&& nd().pd == d && nd().pdp == (od().get('pd', 0) == d ? od().get('pdp', 0) : 0) + add
+&& nd().pdp <= 300;
+}
+function sent() {
+return okGroupSend(od(), nd())
+&& nd().un.keys().hasOnly(od().users)
+&& nd().un.get(other(), 0) is int && nd().un.get(other(), 0) <= od().get('un', {}).get(other(), 0) + 1
+&& nd().un.get(me(), 0) == 0
+&& nd().get('n', 0) is int && nd().get('n', 0) <= od().get('n', 0) + 1;
+}
+function giftSent() {
+return nd().gift.diff(od().get('gift', {})).affectedKeys().hasOnly([other()])
+&& !(other() in od().get('gift', {})) && nd().gift[other()] == {'at': now()};
+}
+allow delete: if member();
+match /msgs/{id} {
+function pairDoc() { return /databases/$(database)/documents/friends/$(pair); }
+function inPair() { return signedIn() && me() in pair.split('_'); }
+allow read: if inPair() && get(pairDoc()).data.st == 'friends';
+allow create: if inPair() && okMsg() && get(pairDoc()).data.st == 'friends'
+&& getAfter(pairDoc()).data.ls[me()] == now();
+allow delete: if inPair();
+}
+}
+match /blocks/{uid} {
+allow read, delete: if isMe(uid);
+allow create, update: if isMe(uid) && nd().keys().hasOnly(['ids']) && nd().ids is list && nd().ids.size() <= 500;
+}
+match /blockedBy/{uid} {
+allow get: if isMe(uid);
+allow create: if signedIn() && me() != uid && nd().keys().hasOnly(['by']) && nd().by.keys().hasOnly([me()]) && honest(uid);
+allow update: if signedIn() && me() != uid && nd().keys().hasOnly(['by']) && nd().by.diff(od().by).affectedKeys().hasOnly([me()]) && honest(uid);
+function honest(u) {
+let mine = getAfter(/databases/$(database)/documents/blocks/$(me())).data.ids;
+return me() in nd().by ? (nd().by[me()] == true && u in mine) : !(u in mine);
+}
+}
+match /here/{uid} {
+allow get: if signedIn() && !blocked(uid, me());
+allow list: if signedIn() && request.query.limit != null && request.query.limit <= 40;
+allow create, update: if isMe(uid) && nd().keys().hasOnly(['c', 'x', 'n', 'lv', 'look'])
+&& nd().c is string && nd().c.matches('^[0-9b-hjkmnp-z]{5,7}$') && nd().x is timestamp && nd().x > now() && nd().x <= now() + secs(210)
+&& str(nd().n, 1, 14) && nd().lv is int && nd().lv >= 1 && nd().lv <= 999
+&& (nd().look == null || (nd().look is map && nd().look.size() <= 80));
+allow delete: if isMe(uid) || (signedIn() && od().x < now());
+}
+match /spots/{uid} {
+allow get: if isMe(uid) || (signedIn() && od().x > now() && areFriends(uid, me()));
+allow create, update: if isMe(uid) && nd().keys().hasOnly(['c', 'x']) && nd().c is string && nd().c.matches('^[0-9b-hjkmnp-z]{9}$')
+&& nd().x is timestamp && nd().x > now() && nd().x <= now() + secs(210);
+allow delete: if isMe(uid);
+}
+match /saves/{uid} {
+allow read, delete: if isMe(uid);
+allow create, update: if isMe(uid) && nd().keys().hasOnly(['json', 'at']) && nd().json is string && nd().json.size() < 900000;
+}
+match /invites/{id} {
+allow get: if signedIn() && (resource == null || me() in [od().to, od().by]);
+allow list: if signedIn() && od().to == me();
+allow create: if signedIn()
+&& nd().keys().hasOnly(['k', 'g', 'to', 'by', 'n', 'at'])
+&& nd().by == me() && nd().to is string && nd().to != me() && nd().at == now()
+&& id == nd().k + '_' + nd().g + '_' + nd().to
+&& ((nd().k == 'p' && fromParty(party(nd().g)) && areFriends(me(), nd().to))
+|| (nd().k == 'g' && fromGuild(guild(nd().g))
+&& (exists(/databases/$(database)/documents/guilds/$(nd().g)/ask/$(nd().to)) || areFriends(me(), nd().to))))
+&& !blocked(nd().to, me());
+function fromParty(p) { return me() in p.ids && !(nd().to in p.ids) && p.name == nd().n; }
+function fromGuild(g) { return rankIn(g, me()) >= g.perm.invite && !(nd().to in g.ids) && g.name == nd().n; }
+allow delete: if signedIn() && me() in [od().to, od().by];
+}
+function usesInvite(k, g) {
+let p = invitePath(k, g, me());
+return exists(p) && now() < get(p).data.at + duration.value(7, 'd') && !existsAfter(p);
+}
+match /parties/{id} {
+allow get, list: if signedIn() && me() in od().ids;
+allow create: if signedIn()
+&& nd().keys().hasOnly(['name', 'lead', 'ids', 't', 's', 'at'])
+&& nd().ids == [me()] && nd().lead == me() && nd().at == now()
+&& str(nd().name, 1, 24) && nd().t == {} && nd().s == {};
+allow update: if signedIn() && ((me() in od().ids && partyChange(changed())) || joins(changed()));
+allow delete: if signedIn() && od().ids == [me()];
+function joins(ch) {
+return ch.hasOnly(['ids']) && !(me() in od().ids) && nd().ids == od().ids.concat([me()])
+&& nd().ids.size() <= 6 && usesInvite('p', id);
+}
+function partyChange(ch) {
+return (ch.hasOnly(['s']) && nd().s.diff(od().s).affectedKeys().hasOnly([me()]) && okStatus(nd().s[me()]))
+|| (ch.hasOnly(['lm', 'ls']) && okGroupSend(od(), nd()))
+|| (ch.hasOnly(['name']) && od().lead == me() && str(nd().name, 1, 24))
+|| (ch.hasOnly(['t']) && od().lead == me() && od().ids.hasAll(nd().t.keys()) && shortWords(nd().t, 144))
+|| (ch.hasOnly(['lead']) && od().lead == me() && nd().lead in od().ids)
+|| (ch.hasOnly(['ids', 'lead', 't', 's', 'ls']) && ch.hasAny(['ids']) && removes());
+}
+function okStatus(v) {
+return v.keys().hasOnly(['h', 'l', 'f', 'w', 'at']) && v.at == now()
+&& v.h is int && v.h >= 0 && v.h <= 100 && v.l is int && v.f is int && str(v.w, 0, 40);
+}
+function removes() {
+return oneLess(od().ids, nd().ids) && (!(me() in nd().ids) || od().lead == me())
+&& onlyLoses('t') && onlyLoses('s') && onlyLoses('ls')
+&& (od().lead in nd().ids ? nd().lead == od().lead : nd().lead in nd().ids);
+}
+match /msgs/{m} {
+allow read: if signedIn() && me() in party(id).ids;
+allow create: if signedIn() && okMsg() && me() in party(id).ids
+&& getAfter(/databases/$(database)/documents/parties/$(id)).data.ls[me()] == now();
+allow delete: if signedIn() && me() in party(id).ids;
+}
+}
+function rankIn(g, u) { return g.lead == u ? 3 : g.r.get(u, 0); }
+match /guilds/{id} {
+function rank() { return rankIn(od(), me()); }
+function sum() { return nd().c.get(me(), {}); }
+function was() { return od().c.get(me(), {}); }
+function onlyMyShare() { return nd().c.diff(od().c).affectedKeys().hasOnly([me()]); }
+allow get: if signedIn();
+allow list: if signedIn() && smallList();
+allow create: if signedIn()
+&& nd().keys().hasOnly(['name', 'nl', 'motto', 'crest', 'lead', 'ids', 'r', 't', 'c', 'gold', 'xp', 'ws', 'gw', 'gp', 'up', 'perm', 'at'])
+&& nd().ids == [me()] && nd().lead == me() && nd().r == {} && nd().t == {} && nd().c == {}
+&& nd().gold == 0 && nd().xp == 0 && nd().ws == 0 && nd().gw == 0 && nd().gp == 0 && nd().up == {}
+&& nd().at == now() && okFace(nd());
+allow delete: if signedIn() && od().lead == me() && od().ids == [me()];
+allow update: if signedIn() && ((me() in od().ids && guildChange(changed())) || joins(changed()));
+function okFace(d) {
+return str(d.name, 3, 20) && d.nl == d.name.lower() && str(d.motto, 0, 80)
+&& d.crest.keys().hasOnly(['i', 'a', 'b']) && str(d.crest.i, 1, 12) && str(d.crest.a, 4, 9) && str(d.crest.b, 4, 9)
+&& d.perm.keys().hasOnly(['invite', 'take', 'spend'])
+&& d.perm.invite in [1, 2, 3] && d.perm.take in [1, 2, 3] && d.perm.spend in [1, 2, 3];
+}
+function joins(ch) {
+return ch.hasOnly(['ids', 'r']) && !(me() in od().ids) && nd().ids == od().ids.concat([me()])
+&& nd().ids.size() <= 10 + 5 * od().up.get('bunks', 0)
+&& nd().r.diff(od().r).affectedKeys().hasOnly([me()]) && nd().r[me()] == 1
+&& usesInvite('g', id);
+}
+function guildChange(ch) {
+return (ch.hasOnly(['xp', 'ws', 'c', 'gw', 'gp']) && earns())
+|| (ch.hasOnly(['gold', 'c']) && gives())
+|| (ch.hasOnly(['gold', 'up']) && rank() >= od().perm.spend && buys())
+|| (rank() == 3 && (
+(ch.hasOnly(['name', 'nl', 'motto', 'crest', 'perm']) && okFace(nd()))
+|| (ch.hasOnly(['r']) && od().ids.hasAll(nd().r.keys()) && nd().r.keys().hasAll(od().r.keys())
+&& nd().r.values().hasOnly([1, 2]))
+|| (ch.hasOnly(['t']) && od().ids.hasAll(nd().t.keys()) && shortWords(nd().t, 720))
+|| (ch.hasOnly(['lead', 'r']) && nd().lead in od().ids && nd().lead != me()
+&& nd().r.diff(od().r).affectedKeys().hasOnly([me(), nd().lead])
+&& nd().r[me()] == 2 && !(nd().lead in nd().r))))
+|| (ch.hasOnly(['ids', 'r', 't', 'c']) && ch.hasAny(['ids']) && removes());
+}
+function removes() {
+let gone = od().ids.removeAll(nd().ids);
+return oneLess(od().ids, nd().ids) && gone.size() == 1 && gone[0] != od().lead
+&& (gone[0] == me() || (rank() >= 2 && rank() > od().r.get(gone[0], 1)))
+&& onlyLoses('r') && onlyLoses('t') && onlyLoses('c')
+&& !(gone[0] in nd().r) && !(gone[0] in nd().c);
+}
+function gives() {
+let d = nd().gold - od().gold;
+return nd().gold is int && d > 0 && d <= 5000 && onlyMyShare()
+&& sum().g == was().get('g', 0) + d
+&& sum().diff(was()).affectedKeys().hasOnly(['g']);
+}
+function bought(k, price, most) {
+return nd().up.diff(od().up).affectedKeys().hasOnly([k]) && nd().up[k] == od().up.get(k, 0) + 1
+&& nd().up[k] <= most && od().gold - nd().gold == price * nd().up[k] && nd().gold >= 0;
+}
+function buys() { return bought('bunks', 300, 4)
+|| bought('racks', 200, 5)
+|| bought('yard', 400, 5)
+|| bought('counting', 400, 5)
+|| bought('infirmary', 250, 3)
+|| bought('studio', 500, 5); }
+function earns() {
+let p = nd().xp - od().xp;
+let before = was().get('d', 0) == day() ? was().get('p', 0) : 0;
+let weekBefore = math.floor(od().ws / 10000000) == week() ? od().ws : week() * 10000000;
+let mineBefore = math.floor(was().get('w', 0) / 100000) == week() ? was().w : week() * 100000;
+let stepsBefore = od().gw == week() ? od().gp : 0;
+return p >= 0 && nd().xp is int && onlyMyShare()
+&& sum().keys().hasOnly(['g', 'd', 'p', 'w', 'at']) && sum().get('g', 0) == was().get('g', 0)
+&& sum().d == day() && sum().p == before + p && sum().p <= 200
+&& sum().w == mineBefore + p && nd().ws == weekBefore + p
+&& sum().at == now() && (!('at' in was()) || now() > was().at + secs(30))
+&& nd().gw == week() && nd().gp is int && nd().gp >= stepsBefore && nd().gp <= stepsBefore + 40;
+}
+match /ask/{uid} {
+allow read: if isMe(uid) || (signedIn() && me() in guild(id).ids);
+allow create: if isMe(uid) && nd().keys().hasOnly(['n', 'at']) && str(nd().n, 1, 14) && nd().at == now() && !(me() in guild(id).ids);
+allow delete: if isMe(uid) || (signedIn() && rankIn(guild(id), me()) >= guild(id).perm.invite);
+}
+match /msgs/{m} {
+allow read: if signedIn() && me() in guild(id).ids;
+allow create: if signedIn() && okMsg() && me() in guild(id).ids
+&& getAfter(/databases/$(database)/documents/gchat/$(id)).data.ls[me()] == now();
+allow delete: if signedIn() && me() in guild(id).ids;
+}
+match /chest/{slot} {
+function ledger(iid) { return /databases/$(database)/documents/items/$(iid); }
+allow read: if signedIn() && me() in guild(id).ids;
+allow create: if signedIn() && me() in guild(id).ids
+&& slot.matches('^[0-9]{1,2}$')
+&& int(slot) < 8 + 6 * guild(id).up.get('racks', 0)
+&& nd().keys().hasOnly(['iid', 'it', 'by', 'at']) && nd().by == me() && nd().at == now()
+&& str(nd().it, 2, 700) && nd().iid is string
+&& getAfter(ledger(nd().iid)).data.o == 'g/' + id + '/' + slot
+&& getAfter(ledger(nd().iid)).data.it == nd().it;
+allow delete: if signedIn() && me() in guild(id).ids
+&& (od().by == me() || rankIn(guild(id), me()) >= guild(id).perm.take)
+&& getAfter(ledger(od().iid)).data.o == me();
+}
+}
+match /gchat/{id} {
+allow get: if signedIn() && me() in guild(id).ids;
+allow create: if signedIn() && me() in guild(id).ids && nd().keys().hasOnly(['lm', 'ls'])
+&& nd().ls.keys().hasOnly([me()]) && okGroupSend({}, nd());
+allow update: if signedIn() && me() in guild(id).ids && changed().hasOnly(['lm', 'ls']) && okGroupSend(od(), nd());
+}
+match /items/{iid} {
+allow get: if signedIn();
+allow list: if signedIn() && od().o == me();
+allow create: if signedIn() && okItem() && puts();
+allow update: if signedIn() && (
+(changed().hasOnly(['got']) && od().o == me() && nd().got == true)
+|| (okItem() && ((od().o == me() && puts()) || takes())));
+function okItem() {
+return nd().keys().hasOnly(['o', 'it', 'by', 'got', 'at']) && nd().o is string && str(nd().it, 2, 700)
+&& nd().got == false && nd().at == now();
+}
+function parts(s) { return s.split('/'); }
+function puts() {
+return nd().by == me() && (
+(parts(nd().o)[0] == 'g' && parts(nd().o).size() == 3
+&& getAfter(/databases/$(database)/documents/guilds/$(parts(nd().o)[1])/chest/$(parts(nd().o)[2])).data.iid == iid
+&& !exists(/databases/$(database)/documents/guilds/$(parts(nd().o)[1])/chest/$(parts(nd().o)[2])))
+|| (parts(nd().o)[0] == 't' && parts(nd().o).size() == 2
+&& offeredBy(getAfter(/databases/$(database)/documents/trades/$(parts(nd().o)[1])).data)));
+}
+function offeredBy(t) { return (t.from == me() && t.st == 'open' && iid in t.a) || (t.to == me() && t.st == 'back' && iid in t.b); }
+function takes() {
+return nd().o == me() && nd().it == od().it && nd().by == od().by && (
+(parts(od().o)[0] == 'g'
+&& !existsAfter(/databases/$(database)/documents/guilds/$(parts(od().o)[1])/chest/$(parts(od().o)[2])))
+|| (parts(od().o)[0] == 't'
+&& dueToMe(get(/databases/$(database)/documents/trades/$(parts(od().o)[1])).data)));
+}
+function dueToMe(t) {
+return (t.st == 'done' && ((t.to == me() && iid in t.a) || (t.from == me() && iid in t.b)))
+|| (t.st == 'off' && ((t.from == me() && iid in t.a) || (t.to == me() && iid in t.b)));
+}
+}
+match /trades/{id} {
+function inIt() { return signedIn() && me() in od().users; }
+function held(iid) { return getAfter(/databases/$(database)/documents/items/$(iid)).data.o == 't/' + id; }
+function allHeld(l) {
+return l is list && l.size() <= 3 && l.toSet().size() == l.size() && (l.size() < 1 || held(l[0])) && (l.size() < 2 || held(l[1])) && (l.size() < 3 || held(l[2]));
+}
+function okGold(n) { return n is int && n >= 0 && n <= 5000; }
+function okPics(l, ids) { return l is list && l.size() == ids.size() && (l.size() == 0 || l.join('').size() <= 2100); }
+allow read: if inIt();
+allow create: if signedIn()
+&& nd().keys().hasOnly(['from', 'to', 'users', 'st', 'a', 'ai', 'ga', 'b', 'bi', 'gb', 'ca', 'cb', 'at'])
+&& nd().from == me() && nd().to != me() && nd().users == [me(), nd().to] && nd().st == 'open' && nd().at == now()
+&& nd().b == [] && nd().bi == [] && nd().gb == 0 && nd().ca == false && nd().cb == false
+&& okGold(nd().ga) && (nd().ga > 0 || nd().a.size() > 0)
+&& okPics(nd().ai, nd().a) && allHeld(nd().a) && areFriends(me(), nd().to);
+allow update: if inIt() && tradeChange(changed());
+function tradeChange(ch) {
+return (ch.hasOnly(['st', 'b', 'bi', 'gb', 'at']) && od().st == 'open' && nd().st == 'back' && me() == od().to
+&& nd().at == now() && okGold(nd().gb) && okPics(nd().bi, nd().b) && allHeld(nd().b))
+|| (ch.hasOnly(['st', 'at']) && nd().at == now() && (
+(od().st == 'back' && nd().st == 'done' && me() == od().from)
+|| (od().st in ['open', 'back'] && nd().st == 'off')))
+|| (od().st in ['done', 'off'] && (
+(ch.hasOnly(['ca']) && me() == od().from && nd().ca == true)
+|| (ch.hasOnly(['cb']) && me() == od().to && nd().cb == true)));
+}
+allow delete: if inIt() && od().ca == true && od().cb == true;
+}
+match /votes/{uid} {
+allow get: if isMe(uid) || (signedIn() && areFriends(uid, me()));
+allow create: if isMe(uid) && okVote();
+allow update: if (isMe(uid) && now() > od().end && okVote())
+|| (signedIn() && me() != uid && now() < od().end && changed().hasOnly(['c'])
+&& !(me() in od().c) && nd().c.diff(od().c).addedKeys().hasOnly([me()])
+&& nd().c.diff(od().c).affectedKeys().hasOnly([me()])
+&& nd().c[me()] is int && nd().c[me()] >= 0 && nd().c[me()] < 3 && areFriends(uid, me()));
+allow delete: if isMe(uid);
+function okVote() {
+return nd().keys().hasOnly(['n', 'o', 'end', 'at', 'c']) && str(nd().n, 1, 14) && nd().at == now() && nd().c == {}
+&& nd().o is list && nd().o.size() == 3 && nd().o.join('').size() <= 1200
+&& nd().end is timestamp && nd().end > now() && nd().end <= now() + duration.value(1, 'd');
+}
+}
+match /scores/{uid} {
+allow get: if signedIn();
+allow list: if signedIn() && smallList();
+allow delete: if isMe(uid);
+allow create: if isMe(uid) && okScore() && nd().lw == 0 && nd().p <= 1000
+&& nd().ws == week() * 1000000 + nd().p && nd().t == nd().p;
+allow update: if isMe(uid) && okScore() && now() > od().at + secs(30) && steps();
+function okScore() {
+return nd().keys().hasOnly(['n', 'look', 'lv', 'fl', 'vc', 'ws', 'lw', 'd', 'p', 't', 'at'])
+&& str(nd().n, 1, 14) && nd().at == now() && nd().d == day()
+&& (nd().get('look', null) == null || (nd().look is map && nd().look.size() <= 80))
+&& nd().lv is int && nd().lv >= 1 && nd().lv <= 999 && nd().fl is int && nd().fl >= 0 && nd().fl <= 18
+&& nd().vc is int && nd().vc >= 0 && nd().p is int && nd().p >= 0 && nd().p <= 1000;
+}
+function steps() {
+let same = math.floor(od().ws / 1000000) == week();
+let add = nd().p - (od().d == day() ? od().p : 0);
+return add >= 0 && nd().t == od().t + add
+&& nd().ws == (same ? od().ws : week() * 1000000) + add
+&& nd().lw == (same ? od().lw : od().ws);
+}
+}
+}
+}

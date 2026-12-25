@@ -18,7 +18,10 @@ reload the game.
 | add a starting hero | `content/heroes.js` | (at the top of the file) |
 | change every colour, letter and print effect | `content/theme.js` | [Style guide](STYLE-GUIDE.md) |
 | timers, tap to walk, walking, camera, fight difficulty | `content/settings.js` | (at the top of the file) |
-| hook something new in (guilds, chat…) | | [Events, save and Safe Rooms](EVENTS.md) |
+| change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
+| change guild prices, ranks, upgrades, contracts | `content/guilds.js` | [Guilds](GUILDS.md) |
+| set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
+| hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
 
 ## The three big choices
 At the top of `content/settings.js`, one line each:

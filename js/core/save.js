@@ -25,5 +25,7 @@ function load() { try { const t = localStorage.getItem(KEY); if (t) return merge
 let timer = 0;
 export let save = function (now) { clearTimeout(timer); const write = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn('save', e); } }; if (now) write(); else timer = setTimeout(write, 250); };
 export function wipe() { clearTimeout(timer); save = () => {}; try { localStorage.removeItem(KEY); } catch (e) { } }
+/* swap in another save, e.g. the online one. Reload the page right after */
+export function replaceSave(text) { clearTimeout(timer); save = () => {}; try { localStorage.setItem(KEY, text); } catch (e) { console.warn('save', e); } }
 export const extra = (name, start = {}) => (S.ext[name] ||= start);
 if (typeof addEventListener === 'function') { addEventListener('pagehide', () => save(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); }); }

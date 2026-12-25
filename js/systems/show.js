@@ -2,7 +2,7 @@
    Data: content/viewers.js, content/achievements.js, content/showrunner.js */
 import VIEW from '../../content/viewers.js'; import ACH from '../../content/achievements.js'; import LINES from '../../content/showrunner.js'; import MONSTERS from '../../content/monsters.js'; import SET from '../../content/settings.js';
 import { S, save } from '../core/save.js'; import { on, emit } from '../core/events.js'; import { giveBox } from './loot.js'; import { allFit, pick, fmt } from '../util.js';
-export const steady = () => VIEW.start + VIEW.perLevel * (S.hero.level - 1) + VIEW.perAchievement * Object.keys(S.achievements).length;
+export const steady = () => VIEW.start + VIEW.perLevel * (S.hero.level - 1) + VIEW.perAchievement * Object.keys(S.achievements).length + (S.viewers.fans || 0);   // fans: friends' favourites and the guild's studio, set by js/social
 export const viewers = () => Math.max(3, Math.round(steady() + S.viewers.hype));
 /* excitement for one event */
 export function thrill(name, f) { const E = VIEW.excitement[name]; if (!E) return 0; let v = E.base || 0; if (name === 'fight.won') { if (f.myHealth <= 15) v += E.closeFight; if (f.levelGap >= 3) v += E.wayAboveLevel; if (f.weapon === 'bare_hands' && f.ownsWeapon) v += E.bareHanded; if (f.hitsTaken === 0 && f.turns >= 3) v += E.untouched; if (f.easy) v = 25; } return v; }

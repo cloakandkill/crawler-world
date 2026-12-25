@@ -38,6 +38,8 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `guide.met`, `guide.lesson`, `guide.skipped` | `guide`, `lesson` |
 | `scene.finished`, `scene.skipped` | `scene`, `replay` |
 | `walk.arrived`, `walk.tooFast`, `walk.resumed` | |
+| `gold.earned` | `gold`, `from` (only the purse, see SOCIAL.md) |
+| `friend.added`, `party.joined`, `guild.founded` … | with online play on. The whole list is in [SOCIAL.md](SOCIAL.md) |
 | `idle` | nothing has happened for a while |
 
 ## The save

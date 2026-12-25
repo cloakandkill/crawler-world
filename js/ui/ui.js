@@ -43,7 +43,7 @@ export function personSay({ name, pic, text, colour, seconds = 5 }) { const my =
 export function hush() { ++spToken; sp?.remove(); sp = null; }
 export const guideUp = () => !!sp?.classList.contains('guide');
 /* ---------- banners, one after another ---------- */
-const BQ = []; let busy = false, hold = () => false; export const holdBanners = (fn) => { hold = fn; };
+const BQ = []; let busy = false, holds = [], hold = () => holds.some((f) => f()); export const holdBanners = (fn) => { holds.push(fn); };
 export function banner(b) { BQ.push(b); pump(); }
 export async function pump() { if (busy || !BQ.length) return; if (hold()) { setTimeout(pump, 400); return; } busy = true; const b = BQ.shift(); sfx(b.level ? 'level' : 'achievement'); const prize = b.box ? el('div.prize', { style: `--pc:${LOOT.tiers[b.box[1]].colour}` }, into(el('img', { alt: '' }), boxPic(b.box[1])), el('span', {}, `${LOOT.tiers[b.box[1]].name} ${LOOT.boxes[b.box[0]].name}`, el('small', {}, root.classList.contains('inroom') ? 'Open it on the bench' : 'Opens in a Safe Room'))) : null, n = add(el('div' + (b.level ? '.level' : ''), { id: 'banner', role: 'status' }, el('div.burst'), el('div.in', {}, el('div.kick', {}, b.kick || 'New achievement!'), el('div.title', {}, b.name), el('p', {}, b.say || b.about || ''), prize))); await new Promise((ok) => { n.onclick = ok; setTimeout(ok, T.bannerSeconds * 1000); }); n.classList.add('out'); setTimeout(() => n.remove(), 260); busy = false; setTimeout(pump, 300); }
 let tn = null, tt = 0; export function toast(text, s = 2.4) { tn?.remove(); clearTimeout(tt); tn = add(el('div', { id: 'toast', role: 'status' }, text)); tt = setTimeout(() => { tn?.remove(); tn = null; }, s * 1000); }
@@ -52,7 +52,7 @@ export const cutting = () => !!document.querySelector('.cut.in, #boxshow, #fight
 export async function cut(fn) { sfx('cut'); const c = add(el('div.cut')); c.offsetWidth; c.classList.add('in'); await new Promise((r) => setTimeout(r, 270)); await fn(); c.classList.remove('in'); c.classList.add('out'); setTimeout(() => c.remove(), 320); }
 /* a full screen. returns { node, close }; onclose runs once */
 export function sheet({ title, body, foot, onclose, cls = '', back = 'Close' }) { const f = el('div.foot', {}, foot || null), n = el('div.sheet' + cls, {}, title ? el('h1.title', { style: `--n:${Math.max(...title.split(' ').map((w) => w.length))}` }, title) : null, body, f); let done = false; const close = () => { if (done) return; done = true; sfx('close'); n.remove(); onclose?.(); pump(); }; if (back) f.append(el('button.btn.plain', { onclick: close }, back)); hush(); add(n); return { node: n, close }; }
-export const anyOpen = () => !!document.querySelector('.sheet, #boxshow, #fight, #floorcard, #fast');
+export const anyOpen = () => !!document.querySelector('.sheet, #boxshow, #fight, #floorcard, #fast, #sx:not(.off), #authScreen');
 /* the big floor card: number and name */
 export async function floorCard(number, name, seconds = 2.6) { const c = add(el('div', { id: 'floorcard' }, el('div.label', {}, 'Floor'), el('div.title.big', {}, String(number)), el('div.title', { style: 'font-size:min(13vw,64px);color:var(--ink-bone)' }, name))); sfx('slam'); await new Promise((r) => { c.onclick = r; setTimeout(r, seconds * 1000); }); c.classList.add('out'); setTimeout(() => c.remove(), 520); }
 export { el, icon, eyeAvatar };
