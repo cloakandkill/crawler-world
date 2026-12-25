@@ -11,6 +11,9 @@ reload the game.
 | add or tune a monster or boss | `content/monsters.js` | [Add a monster](ADD-A-MONSTER.md) |
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
+| change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
+| add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
+| change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
 | change what the Showrunner says | `content/showrunner.js` | (at the top of the file) |
@@ -61,7 +64,7 @@ game's files, and new fields get their starting value.
 | `js/map/`, `js/walk.js` | your streets, GPS and tap to walk (from EPIC) |
 | `js/view/` | everything 3D |
 | `js/ui/`, `css/` | menus and popups |
-| `js/core/` | the save, the events, the numbers |
+| `js/core/` | the save, the events, the numbers (`stats.js` has every formula) |
 | `tools/models/` | makes the 3D models: `floor1.py` to `floor3.py` creatures, `gear.py` weapons and armour, `make_models.py` the rest |
 | `tools/preview.mjs` | draws any model, or a hero in gear, to a picture without a browser |
 

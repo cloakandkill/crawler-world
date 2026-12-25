@@ -3,13 +3,13 @@
    the guide says a thing, you do it, the event ticks it off. The guide
    lives in the Safe Rooms of their floor and only talks there.
    ===================================================================== */
-import GUIDES from '../content/guides.js'; import { S, save } from './core/save.js'; import { on, emit } from './core/events.js'; import * as UI from './ui/ui.js'; import { giveBox } from './systems/loot.js'; import { allFit, wait } from './util.js'; import { hush as quietShow } from './systems/show.js';
+import GUIDES from '../content/guides.js'; import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { on, emit } from './core/events.js'; import * as UI from './ui/ui.js'; import { giveBox } from './systems/loot.js'; import { allFit, wait } from './util.js'; import { hush as quietShow } from './systems/show.js';
 export const guideOf = (floor) => Object.keys(GUIDES).find((k) => GUIDES[k].floor === floor) || null;
 export const L = { hold: false, on: null, step: null, id: null, token: 0, again: 0 };
 let G = null; export const useGame = (g) => { G = g; };
-const already = { gear: () => Object.values(S.worn).some(Boolean), box: () => S.opened > 0, visible: () => S.settings.visible != null };
+const already = { gear: () => Object.values(S.worn).some(Boolean), box: () => S.opened > 0, visible: () => S.settings.visible != null, points: () => Object.values(S.hero.points || {}).some(Boolean) };
 /* a lesson with `needs` waits until the game has that (G.has.players = other players are live) */
-export const ready = (l) => !l.needs || !!G?.has?.[l.needs]; const open = (l) => ready(l) && !S.guide.done.includes(l.id) && !(l.steps.length === 1 && l.steps[0].already && already[l.steps[0].already]());
+export const ready = (l) => !l.needs || (l.needs === 'points' ? ST.pointsAll() > 0 : !!G?.has?.[l.needs]); const open = (l) => ready(l) && !S.guide.done.includes(l.id) && !(l.steps.length === 1 && l.steps[0].already && already[l.steps[0].already]());
 export const allDone = (id) => !GUIDES[id].lessons.some(open); const next = (id) => GUIDES[id].lessons.find(open);
 /* the to-do line while the guide has something for you */
 export function goal() {

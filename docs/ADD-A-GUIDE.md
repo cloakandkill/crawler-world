@@ -19,12 +19,12 @@ A lesson is a short list of steps, and a step is one thing to say and one thing 
 | `say` | what the guide says. Under 30 words; if it needs more, make it two steps |
 | `goal` | the to-do line at the top while the step waits |
 | `point` | what the arrow in the room points at: `rest`, `keeper`, `boxes`, `bag`, `board`, `screens`, `exit` |
-| `glow` | light up a button: `bag`, `boxes`, `viewers`, `menu`, `goal` |
+| `glow` | light up a button: `bag`, `boxes`, `viewers`, `menu`, `goal`, `stats` |
 | `do` | set something up first: `{ spawn: 'grout_rat', level: 1, easy: true }` a practice monster outside the door (it can't beat you) · `{ give: ['adventurer', 'bronze'] }` a box |
 | `outside` | this one is done on the street |
 | `until` | the event ([EVENTS.md](EVENTS.md)) that finishes the step. Without it there's a Next button |
 | `if` | facts that event must have |
-| `already` | `'gear'`, `'box'` or `'visible'`: skip the step if that's done or answered |
+| `already` | `'gear'`, `'box'`, `'points'` or `'visible'`: skip the step if that's done or answered |
 | `inFight` | said while you choose your first move |
 | `choose` | a question with buttons: `{ set: 'visible', options: [['Yes', true], ['No', false]], after: { true: '…' } }`. The answer is kept in the settings under `set` |
 

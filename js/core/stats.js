@@ -38,7 +38,7 @@ const FROM = Object.fromEntries(STAT_IDS.flatMap((id) => Object.entries(STATS.st
 export const effectAt = (e, value) => { const [, each] = FROM[e], E = STATS.effects[e], v = (value - (E.whole ? 0 : STATS.start)) * each; return Math.min(E.most ?? Infinity, v); };
 export const effect = (e) => (FROM[e] ? effectAt(e, stat(FROM[e][0])) : 0);
 /* put points in: spend({ strength: 2, charisma: 1 }). Your health and stamina keep their share of the bar */
-export function spend(add) { const n = Object.values(add).reduce((a, b) => a + b, 0); if (n < 1 || n > pointsLeft()) return false; const p = { ...put() }; for (const [k, v] of Object.entries(add)) if (STATS.stats[k] && v > 0) p[k] = (p[k] || 0) + v; keepShare(() => { S.hero.points = p; }); emit('stats.spent', { points: n, highest: Math.max(...STAT_IDS.map(stat)) }); return true; }
+export function spend(add) { const n = Object.values(add).reduce((a, b) => a + Math.max(0, b), 0); if (n < 1 || n > pointsLeft()) return false; const p = { ...put() }; for (const [k, v] of Object.entries(add)) if (STATS.stats[k] && v > 0) p[k] = (p[k] || 0) + v; keepShare(() => { S.hero.points = p; }); emit('stats.spent', { points: n, highest: Math.max(...STAT_IDS.map(stat)) }); return true; }
 export function takeBack() { const n = pointsAll() - pointsLeft(); if (!n) return 0; keepShare(() => { S.hero.points = {}; }); emit('stats.reset', { points: n }); return n; }
 export function keepShare(change) { const h = health() / maxHealth(), s = stamina() / maxStamina(), m = maxMana() ? mana() / maxMana() : 1; change(); setHealth(maxHealth() * h); setStamina(maxStamina() * s); setMana(maxMana() * m); }
 
@@ -53,7 +53,7 @@ export const restPerMinute = () => H.restPerMinute * (1 + effect('recovery'));
 const T = STATS.stamina;
 export const maxStamina = () => Math.max(20, Math.round(T.most + effect('stamina')));
 export const stamina = () => (S.hero.stamina == null ? maxStamina() : clamp(S.hero.stamina, 0, maxStamina()));
-export const setStamina = (v) => { S.hero.stamina = clamp(Math.round(v * 100) / 100, 0, maxStamina()); };
+export const setStamina = (v) => { S.hero.stamina = clamp(Math.round(v * 1e4) / 1e4, 0, maxStamina()); };
 export const tired = () => stamina() <= 0;
 /* use some up, and say so once when it gets low and once when it's gone */
 export function tire(n, how) { if (!(n > 0)) return; const was = stamina(), low = maxStamina() * T.warnAt; setStamina(was - n); const now = stamina(); if (was > 0 && now <= 0) emit('stamina.empty', { how }); else if (was > low && now <= low) emit('stamina.low', { how }); }
@@ -87,4 +87,5 @@ export function ifWorn(slot, id) { const was = S.worn[slot], all = () => [...NUM
 export const xpNeeded = (level = S.hero.level) => H.xpForLevel(level);
 export function monsterAt(id, level) { const m = MONSTERS[id], k = 1 + m.growth * (level - 1), xp = Math.round(m.xp * (1 + .16 * (level - 1)) * (1 + Math.max(0, level - S.hero.level) * SET.fights.xpPerLevelGap)); return { id, level, name: m.name, maxHealth: Math.round(m.health * k), power: m.power * k, armour: m.armour * k, xp }; }
 /* "+12%" or "+36": an effect's amount in words */
-export function words(e, v, plus = true) { const E = STATS.effects[e], n = E.as === 'percent' ? one(v * 100) : one(v); return E.text.replace('{v}', `${plus && n >= 0 ? '+' : ''}${n}${E.as === 'percent' ? '%' : ''}`); }
+export function amount(e, v, plus = true) { const p = STATS.effects[e].as === 'percent', n = one(p ? v * 100 : v); return `${plus && n >= 0 ? '+' : ''}${n}${p ? '%' : ''}`; }
+export const words = (e, v, plus) => STATS.effects[e].text.replace('{v}', amount(e, v, plus));

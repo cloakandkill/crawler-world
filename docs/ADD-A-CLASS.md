@@ -21,7 +21,7 @@ parcel_courier: { from: 'ours', name: 'Parcel Courier', about: 'Sorry we missed 
 | `gift` | its first power: a name and one plain sentence. What it *does* gets wired up with Floor 3 |
 | `catch` | species only: what it costs you |
 | `leans` | the stats it's good at, best first: `strength`, `constitution`, `dexterity`, `intelligence`, `charisma` |
-| `stats` | leave out for now: the numbers come once the stats are settled |
+| `stats` | what it adds to the five stats: `{ strength: 2, charisma: 1 }`. How big: [STATS.md](STATS.md#stats-from-a-class-a-species-or-anything-else) |
 | `body` | species only, not used yet: how it looks (height, build, ears, tail, horns, skin). It belongs on the same entry, so please add to this file and don't start a second one |
 | `likes` | classes only: how its favourite weapons are used (`punch`, `overhead`, `thrust`, `throw`) |
 | `fits` | who gets offered it (below) |

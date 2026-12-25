@@ -1,5 +1,5 @@
 /* The heads-up display, speech, banners and tags. It shows things; it decides nothing. */
-import { el, $, esc, fmt, clamp } from '../util.js'; import { icon, eyeAvatar } from './icons.js'; import { S } from '../core/save.js'; import * as ST from '../core/stats.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import GUIDES from '../../content/guides.js'; import SHOWRUNNER from '../../content/showrunner.js'; import { viewers, steady } from '../systems/show.js'; import { sfx } from '../audio.js'; import { guidePic, boxPic, into } from '../view/snap.js';
+import { el, $, esc, fmt, clamp } from '../util.js'; import { icon, eyeAvatar } from './icons.js'; import { S } from '../core/save.js'; import * as ST from '../core/stats.js'; import SET from '../../content/settings.js'; import STATS from '../../content/stats.js'; import LOOT from '../../content/loot-boxes.js'; import GUIDES from '../../content/guides.js'; import SHOWRUNNER from '../../content/showrunner.js'; import { viewers, steady } from '../systems/show.js'; import { sfx } from '../audio.js'; import { guidePic, boxPic, into } from '../view/snap.js';
 export const root = document.getElementById('ui'); export const add = (n) => { root.append(n); return n; };
 const T = SET.timing;
 /* ---------- grit: specks and scratches, painted once ---------- */
@@ -8,8 +8,8 @@ export function makeGrit() { const c = document.createElement('canvas'); c.width
 let H = null;
 export function makeHud(act) {
   const dock = (id, ic, name) => el('button.dock', { id: 'd-' + id, onclick: () => { sfx('open'); act(id); } }, icon(ic), el('span', {}, name));
-  const eyes = el('div.eyes', {}, [0, 1, 2, 3, 4].map(() => icon('eye'))); H = { lv: el('div.lv', {}, '1'), hp: el('i'), xp: el('i'), hpn: el('span'), live: el('b', {}, '0'), eyes, way: el('div.way', {}, icon('arrow')), gt: el('div.t'), gm: el('div.m'), dayT: el('span') }; H.bar = el('div.bar', {}, H.hp);
-  H.me = el('button.card', { id: 'me', onclick: () => act('bag'), 'aria-label': 'Your hero' }, H.lv, el('div.bars', {}, el('div.num', {}, H.hpn), H.bar, el('div.bar.xp', {}, H.xp)));
+  const eyes = el('div.eyes', {}, [0, 1, 2, 3, 4].map(() => icon('eye'))); H = { lv: el('div.lv', {}, '1'), hp: el('i'), st: el('i'), mp: el('i'), xp: el('i'), hpn: el('span'), live: el('b', {}, '0'), eyes, way: el('div.way', {}, icon('arrow')), gt: el('div.t'), gm: el('div.m'), dayT: el('span') }; H.bar = el('div.bar', {}, H.hp);
+  H.me = el('button.card', { id: 'me', onclick: () => act('stats'), 'aria-label': 'Your hero: level, health, stamina, mana. Opens Stats' }, H.lv, el('div.bars', {}, el('div.num', {}, H.hpn), H.bar, H.stBar = el('div.bar.st', {}, H.st), H.mpBar = el('div.bar.mp', {}, H.mp), el('div.bar.xp', {}, H.xp)));
   H.liveBox = el('button.card', { id: 'live', onclick: () => act('viewers'), 'aria-label': 'Viewer Count' }, el('span.label', {}, 'Live'), H.live, eyes); H.goal = el('button.card', { id: 'goal', onclick: () => act('goal') }, H.way, H.gt, H.gm); H.day = el('div.card', { id: 'day' }, icon('clock'), H.dayT);
   H.bag = dock('bag', 'bag', 'Bag'); H.boxes = dock('boxes', 'box', 'Boxes'); H.menu = dock('menu', 'menu', 'Menu'); H.leave = dock('leave', 'stairs', 'Outside'); H.dock = el('div', { id: 'dock' }, H.bag, H.boxes, el('div.sp'), H.leave, H.menu); H.gps = el('button.btn.small.off', { id: 'gpsback', onclick: () => act('gps') }, icon('walk'), 'Back to me'); H.tags = el('div', { id: 'tags' });
   H.credit = el('div', { id: 'credit' }, SET.map.credit.flatMap(([t, u], i) => [i ? ' · ' : '', el('a', { href: u, target: '_blank', rel: 'noopener' }, t)])); H.box = add(el('div.off', { id: 'hud' }, H.tags, H.me, H.liveBox, H.goal, H.day, H.dock, H.gps, H.credit)); return H;
@@ -18,12 +18,12 @@ export const hudOn = (v) => H.box.classList.toggle('off', !v); export const hudP
 const badge = (b, n) => { let s = b.querySelector('.badge'); if (!n) { s?.remove(); return; } if (!s) b.append(s = el('i.badge')); s.textContent = n; };
 let shown = 0;
 export function hudTick() {
-  const L = S.hero.level, hp = Math.ceil(ST.health()), mx = ST.maxHealth(); H.lv.textContent = L; H.hpn.textContent = `${hp} / ${mx}`; H.hp.style.width = hp / mx * 100 + '%'; H.bar.classList.toggle('low', hp / mx < .3); H.xp.style.width = clamp(S.hero.xp / ST.xpNeeded(), 0, 1) * 100 + '%';
+  const L = S.hero.level, hp = Math.ceil(ST.health()), mx = ST.maxHealth(); H.lv.textContent = L; H.hpn.textContent = `${hp} / ${mx}`; H.hp.style.width = hp / mx * 100 + '%'; H.bar.classList.toggle('low', hp / mx < .3); const st = ST.stamina() / ST.maxStamina(); H.st.style.width = st * 100 + '%'; H.stBar.classList.toggle('low', st <= STATS.stamina.warnAt); H.mp.style.width = (ST.maxMana() ? ST.mana() / ST.maxMana() : 0) * 100 + '%'; badge(H.me, ST.pointsLeft()); H.xp.style.width = clamp(S.hero.xp / ST.xpNeeded(), 0, 1) * 100 + '%';
   const v = viewers(); shown += (v - shown) * .35; if (Math.abs(v - shown) < 1) shown = v; const t = fmt(shown); if (H.live.textContent !== t) { H.live.textContent = t; H.liveBox.classList.toggle('up', v > shown + 8); } const lit = clamp(Math.ceil((v / Math.max(60, steady() * 2.2)) * 5), 1, 5);[...H.eyes.children].forEach((e, i) => e.classList.toggle('on', i >= 5 - lit)); badge(H.boxes, S.boxes.length); badge(H.bag, S.bag.filter((i) => i.isNew).length);
 }
 export function setGoal(g) { H.goal.classList.toggle('off', !g); if (!g) return; if (H.gt.textContent !== g.text) H.gt.textContent = g.text; H.gm.textContent = g.metres == null ? '' : g.metres >= 1000 ? (g.metres / 1000).toFixed(1) + ' km' : Math.max(0, Math.round(g.metres / 5) * 5) + ' m'; H.way.classList.toggle('off', g.angle == null); if (g.angle != null) H.way.firstChild.style.transform = `rotate(${g.angle}rad)`; }
 export function setDay(t) { H.day.classList.toggle('off', !t); if (t) H.dayT.textContent = t; }
-export function glow(name) { for (const [k, n] of Object.entries({ bag: H.bag, boxes: H.boxes, viewers: H.liveBox, menu: H.menu, goal: H.goal })) n.classList.toggle('glow', k === name); }
+export function glow(name) { for (const [k, n] of Object.entries({ bag: H.bag, boxes: H.boxes, viewers: H.liveBox, menu: H.menu, goal: H.goal, stats: H.me })) n.classList.toggle('glow', k === name); }
 /* inside a Safe Room some of this is different */
 export const inRoom = (v) => root.classList.toggle('inroom', !!v);
 export const gpsButton = (v) => H.gps.classList.toggle('off', !v);
@@ -52,7 +52,7 @@ export const cutting = () => !!document.querySelector('.cut.in, #boxshow, #fight
 export async function cut(fn) { sfx('cut'); const c = add(el('div.cut')); c.offsetWidth; c.classList.add('in'); await new Promise((r) => setTimeout(r, 270)); await fn(); c.classList.remove('in'); c.classList.add('out'); setTimeout(() => c.remove(), 320); }
 /* a full screen. returns { node, close }; onclose runs once */
 export function sheet({ title, body, foot, onclose, cls = '', back = 'Close' }) { const f = el('div.foot', {}, foot || null), n = el('div.sheet' + cls, {}, title ? el('h1.title', { style: `--n:${Math.max(...title.split(' ').map((w) => w.length))}` }, title) : null, body, f); let done = false; const close = () => { if (done) return; done = true; sfx('close'); n.remove(); onclose?.(); pump(); }; if (back) f.append(el('button.btn.plain', { onclick: close }, back)); hush(); add(n); return { node: n, close }; }
-export const anyOpen = () => !!document.querySelector('.sheet, #boxshow, #fight, #floorcard, #fast, #sx:not(.off), #authScreen');
+export const anyOpen = () => !!document.querySelector('.sheet, #boxshow, #fight, #floorcard, #resting, #fast, #sx:not(.off), #authScreen');
 /* the big floor card: number and name */
 export async function floorCard(number, name, seconds = 2.6) { const c = add(el('div', { id: 'floorcard' }, el('div.label', {}, 'Floor'), el('div.title.big', {}, String(number)), el('div.title', { style: 'font-size:min(13vw,64px);color:var(--ink-bone)' }, name))); sfx('slam'); await new Promise((r) => { c.onclick = r; setTimeout(r, seconds * 1000); }); c.classList.add('out'); setTimeout(() => c.remove(), 520); }
 export { el, icon, eyeAvatar };
