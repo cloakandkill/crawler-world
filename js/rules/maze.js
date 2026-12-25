@@ -3,6 +3,6 @@ import { WM } from '../map/worldmap.js'; import { ME } from '../walk.js'; import
 export default {
   start(g, o) { o.was = null; o.next = 0; },
   tick(g, o) {
-    if (!o.wallHurts || !g.playing()) return; const c = WM.clearance(ME.x, ME.z), inWall = c > 1.5 && !WM.isOpen(ME.x, ME.z); if (o.was === false && inWall && ME.moving && performance.now() > o.next) { o.next = performance.now() + (o.wallEverySeconds || 25) * 1000; ST.setHealth(Math.max(1, ST.health() - o.wallHurts)); g.thud(); emit('wall.crossed', { hurts: o.wallHurts }); } o.was = c > 1.5 ? inWall : false;
+    if (!o.wallHurts || !g.playing()) return; const c = WM.clearance(ME.x, ME.z), inWall = c > 1.5 && !WM.isOpen(ME.x, ME.z); if (o.was === false && inWall && ME.moving && !g.nearPlace(30) && performance.now() > o.next) { o.next = performance.now() + (o.wallEverySeconds || 25) * 1000; ST.setHealth(Math.max(1, ST.health() - o.wallHurts)); g.thud(); emit('wall.crossed', { hurts: o.wallHurts }); } o.was = c > 1.5 ? inWall : false;
   },
 };

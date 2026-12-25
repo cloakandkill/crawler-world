@@ -2,7 +2,7 @@
 import { el, add, toast, guideSay, hush } from './ui.js'; import { icon } from './icons.js'; import { S } from '../core/save.js'; import SET from '../../content/settings.js'; import ITEMS from '../../content/items.js'; import { sfx } from '../audio.js'; import { wait } from '../util.js';
 const NS = 'http://www.w3.org/2000/svg', F = SET.fights; const WORD = { perfect: 'Perfect!', good: 'Good', miss: 'Off' };
 export function fightUi({ arena, size, coach }) {
-  const bar = (c) => el('div.bar' + c, {}, el('i')), foeBar = bar('.foe'), myBar = bar(''), foeName = el('div.head'), foeHp = el('div.label'), myHp = el('span'), moves = el('div.moves'), extra = el('div.extra'), tell = el('div.tell'), hurt = el('div', { id: 'hurt' }); let node = null, taps = 0;
+  const bar = (c) => el('div.bar' + c, {}, el('i')), foeBar = bar('.theirs'), myBar = bar(''), foeName = el('div.head'), foeHp = el('div.label'), myHp = el('span'), moves = el('div.moves'), extra = el('div.extra'), tell = el('div.tell'), hurt = el('div', { id: 'hurt' }); let node = null, taps = 0;
   const at = (who) => { const [W, H] = size(); return arena.screen(arena.middle(who), W, H); };
   const ui = {
     async start(f) { node = add(el('div', { id: 'fight' }, el('div.foe', {}, el('div.t', {}, foeName, foeHp), foeBar), tell, el('div.low', {}, el('div.mine', {}, el('div.t', {}, el('span', {}, 'You'), myHp), myBar), moves, extra), hurt)); foeName.textContent = f.name; ui.bars(f); node.classList.add('busy'); await wait(.9); },

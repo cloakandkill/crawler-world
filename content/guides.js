@@ -26,6 +26,7 @@ export default {
     about: 'Ran a school crossing for forty years. Entered the dungeon in its ninth season, at a walk. Still here. Most of the runners aren’t.',
     hall: { model: 'tutorial_hall', name: 'Maude’s Crossing' },
     heckle: 'This is your game guide. She’s a tortoise. We asked for a dragon.',      // the Showrunner, when you first meet
+    inRoom: 'She’s in the corner with a flask',                                       // the small line in Safe Rooms
     hello: 'Stop there, love. Look left, look right, look at me. I’m Maude. I get people across. You’re people.',
     bye: 'That’s all the crossing I can do for you. The rest is feet. Come back if you get stuck, I don’t go far.',
     skip: 'Oh, you know it all already? Good. Saves my knees.',

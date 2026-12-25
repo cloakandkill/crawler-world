@@ -16,10 +16,11 @@ export async function meet(id) {
 async function skipAll(id) { L.on = L.step = L.goal = null; ++L.token; UI.glow(null); for (const l of GUIDES[id].lessons) if (!S.guide.done.includes(l.id)) S.guide.done.push(l.id); save(); emit('guide.skipped', { guide: id }); G.dropPractice(); await UI.guideSay(id, GUIDES[id].skip, { next: 'Bye' }); }
 export async function play(id, lessonId, token) {
   const my = token || ++L.token, l = GUIDES[id].lessons.find((x) => x.id === lessonId), again = !token; L.on = lessonId;
-  for (const s of l.steps) {
-    if (s.already && !again && already[s.already]()) continue; await clear(my); if (my !== L.token) return 'gone'; quietShow(8); let hit = null; const done = s.until ? new Promise((ok) => { const off = on(s.until, (f) => { if (allFit(f, s.if)) { off(); hit = true; ok('did'); } }); }) : null;
+  for (let i = 0; i < l.steps.length; i++) { const s = l.steps[i];
+    if (s.already && !again && already[s.already]()) continue; if (!s.inFight) await clear(my); if (my !== L.token) return 'gone'; quietShow(8); let hit = null; const done = s.until ? new Promise((ok) => { const off = on(s.until, (f) => { if (allFit(f, s.if)) { off(); hit = true; ok('did'); } }); }) : null;
     if (s.do?.spawn) G.practice(s.do.spawn, s.do.level || 1, s.do.easy); if (s.do?.give) giveBox(s.do.give, GUIDES[id].short); if (again && s.glow === 'boxes' && !S.boxes.length) giveBox(['adventurer', 'bronze'], 'From ' + GUIDES[id].short); L.step = s; UI.glow(s.glow || null); L.goal = s.goal ? { text: s.goal, point: s.do?.point || (s.do?.spawn || s.inFight ? 'practice' : null) } : null;
-    if (s.inFight) { const r = await Promise.race([done, gone(my)]); if (r === 'gone') return 'gone'; continue; }
+    if (s.do?.point) setTimeout(() => G.lookAtGoal(), 300);
+    if (s.inFight) { let off; const lost = new Promise((ok) => { off = on('fight.lost', () => ok('lost')); }), r = await Promise.race([done, lost, gone(my)]); off(); if (r === 'gone') return 'gone'; if (r === 'lost') i -= 2; continue; }
     const said = UI.guideSay(id, s.say, { next: s.until ? null : 'Next', skip: true }), r = await Promise.race([said.then((x) => x === 'shown' ? new Promise(() => {}) : x), done || new Promise(() => {}), gone(my)]); if (UI.guideUp()) UI.hush(); if (r === 'skip' || r === 'gone') { L.goal = null; UI.glow(null); return r; }
   }
   L.goal = null; L.on = L.step = null; UI.glow(null); if (!S.guide.done.includes(lessonId)) S.guide.done.push(lessonId); save(); emit('guide.lesson', { guide: id, lesson: lessonId }); return 'done';

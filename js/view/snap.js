@@ -14,5 +14,6 @@ export const itemPic = (it) => snap(`i:${it.item}:${it.tier}`, () => itemModel(i
 export const monsterPic = (id) => snap('m:' + id, () => sculpt(`models/monsters/${MONSTERS[id].model}.glb`, MONSTERS[id].colours), { yaw: .45 });
 export const guidePic = (id) => snap('g:' + id, () => sculpt(`models/guides/${GUIDES[id].model}.glb`, GUIDES[id].colours), { yaw: .25, face: true, zoom: .92 });
 export const boxPic = (tier) => snap('b:' + tier, () => sculpt('models/props/loot_box.glb', LOOT.tiers[tier].colours), { yaw: .55, pitch: .3 });
+export const propPic = (file, accent = '#ff2b7c') => snap('p:' + file, () => sculpt(`models/props/${file}.glb`, { accent, accent2: '#ff2b7c', bulb: '#ffe7a0' }), { yaw: .55, pitch: .24 });
 /* put a picture in an <img> when it's ready */
 export const into = (img, p) => { p.then((u) => { if (u) img.src = u; }); return img; };

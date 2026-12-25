@@ -13,7 +13,7 @@ export default {
   grout_rat: {
     name: 'Grout Rat', title: 'Bathroom refugee', model: 'grout_rat',
     colours: { body_c: '#988db4', belly: '#e6deee', accent: '#ff93b2', extra: '#5fd0c8', eye: '#ffd24a' }, glow: '#5fd0c8',
-    health: 26, power: 7, armour: 1, growth: .17, xp: 14,
+    health: 28, power: 8, armour: 1, growth: .24, xp: 14,
     about: 'It ate the bathroom. Some of the bathroom stuck.',
     moves: [
       { name: 'Nibble', weight: 3, hurts: 1, windUp: .95, tell: 'It shows you both teeth' },
@@ -23,7 +23,7 @@ export default {
   lampjaw: {
     name: 'Lampjaw', title: 'Kerbside angler', model: 'lampjaw',
     colours: { body_c: '#2b8794', belly: '#c4efd8', accent: '#ff9d3c', extra: '#ffe27a', eye: '#fff1a8' }, glow: '#ffd76a',
-    health: 34, power: 9, armour: 1, growth: .17, xp: 20,
+    health: 38, power: 10, armour: 1, growth: .24, xp: 20,
     about: 'You walked towards the light. That was the whole trick.',
     moves: [
       { name: 'Snap', weight: 3, hurts: 1.05, windUp: .8, tell: 'The jaw creaks open' },
@@ -33,7 +33,7 @@ export default {
   mortarback: {
     name: 'Mortarback', title: 'Detached property', model: 'mortarback',
     colours: { body_c: '#93b566', belly: '#ebe7b8', accent: '#c85a3c', extra: '#eadcc4', eye: '#3a2a1a' }, glow: '#ff9a5a',
-    health: 48, power: 8, armour: 5, growth: .18, xp: 26,
+    health: 50, power: 9, armour: 5, growth: .25, xp: 26,
     about: 'One careful owner. Off-street parking. Bites.',
     moves: [
       { name: 'Slow Charge', weight: 3, hurts: 1.25, windUp: 1.5, tell: 'It lowers its roof' },
@@ -43,7 +43,7 @@ export default {
   penny_wisp: {
     name: 'Penny Wisp', title: 'Lost change', model: 'penny_wisp',
     colours: { body_c: '#e8854a', belly: '#ffdca4', accent: '#ffc24a', extra: '#7af0d8', eye: '#fff4c0' }, glow: '#ffb45a',
-    health: 28, power: 10, armour: 0, growth: .17, xp: 22,
+    health: 32, power: 11, armour: 0, growth: .24, xp: 22,
     about: 'Every coin ever dropped down a drain, and they all remember who.',
     moves: [
       { name: 'Coin Flick', weight: 2, hurts: .5, hits: 3, windUp: .7, tell: 'It counts to three' },
@@ -53,7 +53,7 @@ export default {
   coat_stalker: {
     name: 'Coat Stalker', title: 'Unclaimed property', model: 'coat_stalker',
     colours: { body_c: '#1a1420', belly: '#c9a46a', accent: '#c23f52', extra: '#e2c98a', eye: '#ff5a4a' }, glow: '#ff6a5a',
-    health: 40, power: 12, armour: 2, growth: .18, xp: 32,
+    health: 40, power: 12, armour: 2, growth: .25, xp: 32,
     about: 'It has been following you since the last coat rack.',
     moves: [
       { name: 'Hanger Swipe', weight: 3, hurts: 1.1, windUp: .8, tell: 'The hangers rattle' },
@@ -64,7 +64,7 @@ export default {
   rent_collector: {
     name: 'The Rent Collector', title: 'Landlord of the first Stairwell', model: 'rent_collector', boss: true, scale: 1.15,
     colours: { body_c: '#86a85c', belly: '#dfe2a8', accent: '#ffc23a', extra: '#b43a50', eye: '#ffcf3a' }, glow: '#ffc23a',
-    health: 105, power: 11, armour: 4, growth: .12, xp: 160, level: 5,
+    health: 150, power: 16, armour: 5, growth: .12, xp: 160, level: 5,
     box: ['boss', 'gold'],
     about: 'He owns the stairs. He would like to discuss the stairs.',
     moves: [

@@ -66,7 +66,7 @@ export default {
     perfect: .12, good: .3,     // how close to the ring's mark a tap must be (share of the ring)
     hit: { perfect: 1.5, good: 1.12, miss: .75 },   // damage by timing
     dodge: { perfect: 0, good: .45, miss: 1 },      // damage taken by timing
-    armourWorth: .55,           // each point of armour takes this much off a hit
+    armourWorth: .4,            // each point of armour takes this much off a hit
     wildness: .1,               // hits vary by this share
     boxChance: .2,              // how often an ordinary monster drops an Adventurer Box
     xpPerLevelGap: .22,         // stronger monsters give this much more XP per level above you

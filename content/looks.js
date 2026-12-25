@@ -49,15 +49,15 @@ export default {
   },
   deep_maze: {
     build: 'maze', name: 'Deep maze', music: 'deep',
-    sky: { top: '#03070e', middle: '#06182a', low: '#0d3a44', clouds: .1, ring: .2 },
-    light: { sun: '#9fe8ff', strength: 1.15, from: [-20, 32, 14], sky: '#3f7a9a', bounce: '#1c3a4a', fill: 1.35 },
-    fog: { colour: '#0a2632', near: .1, far: .42 },
+    sky: { top: '#05040f', middle: '#150e3c', low: '#3a1e8a', clouds: 0, ring: .5, ink: '#a464ff' },
+    light: { sun: '#e4d8ff', strength: 2.1, from: [-20, 32, 14], sky: '#8a86e6', bounce: '#2a2a5a', fill: 1.3 },
+    fog: { colour: '#150e36', near: .16, far: .54 },
     ground: {
-      ground: '#23435a', residential: '#23435a', commercial: '#2a4660', industrial: '#223c54', institution: '#2c4a62', paved: '#33526a',
-      farm: '#2c5a56', sport: '#24605a', grass: '#25665c', park: '#226a5c', cemetery: '#2a5662', wood: '#1c5a52', wetland: '#1f6a70', sand: '#5a7a7a', rock: '#34526a', ice: '#7ab0d0', water: '#19d0c0', river: '#19d0c0',
-      road: '#5f93a0', road_path: '#73a8b0', road_track: '#5f93a0', road_rail: '#2f4a5a', kerb: '#3a6474', paint: '#7af0e0',
-      wall: ['#3a6a86', '#335f7a', '#427492'], wallTop: '#5a94ac', blocks: ['#2f5a74', '#294f68'], blockTops: ['#447a92', '#3a6c84'], leaf: ['#2a8a78', '#35a08a'], pine: '#1f6a62', trunk: '#24363e',
-      wallHeight: [1.7, 2.5], blockHeight: [2.4, 4], torch: '#4affd8',
+      ground: '#221d52', residential: '#221d52', commercial: '#292258', industrial: '#1f1c4a', institution: '#2a245c', paved: '#332c6a',
+      farm: '#1f4a4a', sport: '#1f5a50', grass: '#1d5650', park: '#1a5c50', cemetery: '#2a4a5a', wood: '#184c46', wetland: '#1a5a5e', sand: '#4a4a7a', rock: '#322c62', ice: '#8a9ae0', water: '#39f08a', river: '#39f08a',
+      road: '#2fa898', road_path: '#3abaa6', road_track: '#2fa898', road_rail: '#2c2a5a', kerb: '#0c0a22', paint: '#9affc8',
+      wall: ['#5b44b8', '#4f3aa6', '#6850c8'], wallTop: '#9c84f4', blocks: ['#3c2e8a', '#34287a'], blockTops: ['#6450bc', '#5642a8'], leaf: ['#2aa88a', '#3cc49c'], pine: '#1c7462', trunk: '#241f44',
+      wallHeight: [1.7, 2.5], blockHeight: [2.4, 4], torch: '#6affb0',
     },
   },
 };
