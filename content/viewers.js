@@ -14,6 +14,9 @@ export default {
     'fight.won':     { base: 60, closeFight: 400, wayAboveLevel: 250, bareHanded: 300, untouched: 180 },   // closeFight: won at 15% health or less · wayAboveLevel: 3+ levels up
     'fight.lost':    { base: 120 },     // they do love a fall
     'fight.fled':    { base: -80 },
+    'chase.started': { base: 25 },
+    'chase.lost':    { base: 60 },      // however it ended: standing still counts as much as anything
+    'ambush.made':   { base: 90 },
     'boss.beaten':   { base: 900 },
     'boss.near':     { base: 40 },
     'achievement.earned': { base: 150 },

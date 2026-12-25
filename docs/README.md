@@ -9,6 +9,7 @@ reload the game.
 | change the opening, its lines or timing | `content/scenes/collapse.js` | [Change the opening](CHANGE-THE-OPENING.md) |
 | add a floor, or recolour one | `content/floors/`, `content/looks.js` | [Add a floor](ADD-A-FLOOR.md) |
 | add or tune a monster or boss | `content/monsters.js` | [Add a monster](ADD-A-MONSTER.md) |
+| change who chases you, sneaking, running away | `content/tempers.js`, `content/stealth.js` | [Tempers and sneaking](TEMPERS.md) |
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
 | change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
@@ -27,6 +28,7 @@ reload the game.
 | change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
 | change guild prices, ranks, upgrades, contracts | `content/guilds.js` | [Guilds](GUILDS.md) |
 | set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
+| write what's new in an update | `content/patch-notes/` | [Patch notes](PATCH-NOTES.md) |
 | hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
 
 ## The three big choices
@@ -49,8 +51,11 @@ At the top of `content/settings.js`, one line each:
 `node tools/check.mjs` finds misspelled monsters, missing looks and models, floors nobody can
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
 
+`node tools/walk_test.mjs` plays ten-minute walks and counts how often you're chased (`--walks 6` for a quick look).
+
 ## New versions
-Run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
+Every update a player would notice gets a patch note: `node tools/new_note.mjs name-of-the-update`, fill in the file it
+makes ([Patch notes](PATCH-NOTES.md)). Then run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
 **Reload** bar within a few minutes (never during a fight). Edited on GitHub without it? Fine:
 reloading the page brings the newest files anyway. Saves stay: they are kept apart from the
 game's files, and new fields get their starting value.
@@ -65,6 +70,7 @@ game's files, and new fields get their starting value.
 | `js/map/fit.js` | finds open ground for Safe Rooms, Stairwells and bosses |
 | `js/lessons.js` | plays the guide's lessons |
 | `js/fight.js` | the rules of a fight, with no pictures in it |
+| `js/aggro.js`, `js/flee.js` | who notices you, chases, gives up · ambushes and the chance to leave a fight |
 | `js/systems/` | Loot Boxes, achievements, viewers, Showrunner |
 | `js/map/`, `js/walk.js` | your streets, GPS and tap to walk (from EPIC) |
 | `js/view/` | everything 3D |
