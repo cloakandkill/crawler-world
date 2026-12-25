@@ -8,6 +8,7 @@
 import * as THREE from 'three'; import SET from '../content/settings.js'; import STATS from '../content/stats.js'; import THEME, { ink } from '../content/theme.js'; import LOOKS from '../content/looks.js'; import MONSTERS from '../content/monsters.js'; import GUIDES from '../content/guides.js'; import FLOORS from '../content/floors/index.js';
 import { S, save, wipe } from './core/save.js'; import { emit, on, setBaseFacts, LOG } from './core/events.js'; import * as ST from './core/stats.js'; import { applyTheme, applyPair } from './ui/theme.js'; import * as UI from './ui/ui.js'; import * as SC from './ui/screens.js'; import { fightUi, buzz } from './ui/fight-ui.js'; import { WorldView } from './view/world.js'; import { Arena } from './view/arena.js'; import { BoxShow } from './view/boxshow.js'; import { sculpt, playAnim, tickAnims, preload, plainUnis } from './view/models.js'; import { makeHero, wear, heroFiles, lookOf } from './view/hero.js'; import { useRenderer, monsterPic, propPic } from './view/snap.js'; import { WM, S as U } from './map/worldmap.js'; import { demoTile, oldTownTile } from './map/demo-town.js'; import { onStreet } from './map/path.js'; import { pump, sizeOf } from './map/places.js';
 import * as W from './walk.js'; import { ME } from './walk.js'; import * as F from './floor.js'; import { FL } from './floor.js'; import scene from './rules/scene.js'; import { startShow, showTick, viewers, hush as quietShow } from './systems/show.js'; import * as LT from './systems/loot.js'; import * as LS from './lessons.js'; import * as RO from './rooms.js'; import { career, card } from './ui/career.js'; import { fx } from './systems/gifts.js'; import { RM } from './rooms.js'; import { fight } from './fight.js'; import * as AGG from './aggro.js'; import { makeHunt, huntFrame, markOf, skull, follows } from './ui/hunt-ui.js'; import { Sense } from './view/sense.js'; import STEALTH from '../content/stealth.js'; import { watchForUpdates } from './update.js'; import { wake, sfx, music, levels } from './audio.js'; import { clamp, dist, smooth, back as bounce, wait, allFit } from './util.js';
+import * as SY from './ui/system-ai.js';
 const opts = new URLSearchParams(location.search); if (opts.has('fresh') && !sessionStorage.getItem('cw-fresh')) { sessionStorage.setItem('cw-fresh', '1'); wipe(); location.reload(); await new Promise(() => {}); }
 applyTheme(); UI.makeGrit();
 /* ---------- the picture ---------- */
@@ -34,10 +35,10 @@ const findRoom = () => { const t = F.target('safeRoom'); if (!t) return UI.toast
 Object.assign(g, { beforeStart: [], covered: false });   // for js/social: things to wait for after "Walk" is pressed · true while a full screen hides the map, so it isn't drawn
 let loadEl = null; function loading(v) { if (v && !loadEl) loadEl = UI.add(UI.el('div', { id: 'floorcard' }, UI.eyeAvatar(), UI.el('div.head', {}, v === true ? 'Finding your street…' : v))); if (!v && loadEl) { const l = loadEl; loadEl = null; l.classList.add('out'); setTimeout(() => l.remove(), 500); } }
 setBaseFacts(() => ({ floor: S.floor.number, level: S.hero.level, myHealth: ST.healthShare() }));
-startShow({ say: (t, name) => { UI.remark(t); }, banner: (a) => UI.banner(a) }); UI.holdBanners(() => (VIEW !== 'map' && VIEW !== 'room') || !!document.querySelector('#boxshow, #fight, #floorcard'));
+startShow({ say: (t, name) => { UI.remark(t, undefined, name); }, banner: (a) => UI.banner(a) }); UI.holdBanners(() => (VIEW !== 'map' && VIEW !== 'room') || !!document.querySelector('#boxshow, #fight, #floorcard'));
 UI.root.addEventListener('pair', (e) => applyPair(e.detail)); const applyCalm = () => { document.documentElement.classList.toggle('calm', !!g.calm()); }; applyCalm();
 const guideId = () => LS.guideOf(S.floor.number);
-UI.makeHud((id) => { wake(); if (ME.tooFast || UI.cutting()) return; if (id === 'bag') openBag(); if (id === 'stats') SC.stats(); if (id === 'boxes') VIEW === 'room' ? (S.boxes.length ? RO.walkAnd('boxes') : SC.boxes()) : SC.boxes(null, { find: findRoom }); if (id === 'viewers') SC.show(); if (id === 'menu') menu(); if (id === 'leave') g.leaveRoom(); if (id === 'gps') { if (AGG.hunted()) return UI.toast(STEALTH.words.noSwitch, 3); W.followGps(); UI.toast('Following your real steps again'); } if (id === 'goal') if (VIEW === 'room') { if (RM.view.point) RO.walkAnd(RM.view.point); } else FL.def?.comingSoon && !F.goalNow() ? soon(FL.def) : lookAtGoal(); });
+UI.makeHud((id) => { wake(); if (ME.tooFast || UI.cutting()) return; if (id === 'bag') openBag(); if (id === 'stats') SC.stats(); if (id === 'boxes') VIEW === 'room' ? (S.boxes.length ? RO.walkAnd('boxes') : SC.boxes()) : SC.boxes(null, { find: findRoom }); if (id === 'viewers') SC.show(); if (id === 'menu') menu(); if (id === 'system') SY.open(); if (id === 'leave') g.leaveRoom(); if (id === 'gps') { if (AGG.hunted()) return UI.toast(STEALTH.words.noSwitch, 3); W.followGps(); UI.toast('Following your real steps again'); } if (id === 'goal') if (VIEW === 'room') { if (RM.view.point) RO.walkAnd(RM.view.point); } else FL.def?.comingSoon && !F.goalNow() ? soon(FL.def) : lookAtGoal(); });
 makeHunt({ playing: () => VIEW === 'map', mood: () => mood() });
 const openBag = () => { SC.bag(); }; Object.assign(SC.HERE, { inRoom: () => VIEW === 'room', sells: () => VIEW === 'room' });
 /* tired: say it when it happens on the street, and before a fight */
@@ -89,7 +90,7 @@ function tapAt(x, y) {
 }
 function reachFor(t) { const d = dist(t.x, t.z, ME.x, ME.z); if (d <= AGG.reachOf(t)) { ME.route = null; g.want = null; return act(t); } if (ME.mode === 'gps') return UI.toast(`A bit closer: ${Math.round(d - g.reach + 3)} m to go`); g.want = t.id; sfx('tap'); W.tapTo(t.x, t.z); }
 /* ---------- every frame ---------- */
-const goalTarget = () => F.target((g.sceneGoal || LS.goal() || F.goalNow() || {}).point); let secs = 0, last = 0, slow = 0, tagAt = 0;
+const goalTarget = () => F.target((g.sceneGoal || g.pin || LS.goal() || F.goalNow() || {}).point); let secs = 0, last = 0, slow = 0, tagAt = 0;
 function mapFrame(dt) {
   pump(clamp(dt * 150, 3, 25), dt); if (g.free) W.walkTick(dt); if (!ME.tooFast) F.wander(dt); if (started) AGG.tick(dt); F.rulesDraw(dt); world.flattenTick(dt, g.flatHit); const now = g.time;
   if (hero) { hero.position.set(ME.x * U, 0, ME.z * U); hero.rotation.y = ME.dir; const low = AGG.AG.sneaking ? .86 : 1; hero.scale.y += (low - hero.scale.y) * Math.min(1, dt * 9); playAnim(hero, ME.moving ? 'Walk' : 'Idle', { timeScale: ME.moving ? clamp(ME.speed / 14, .8, 2.1) : 1 }); }
@@ -110,7 +111,7 @@ function everySecond() {
   if (!started) return; if (!ME.tooFast) { F.tick(); showTick(1); } else F.places(); UI.hudTick(); const d = FL.def, day = F.dayOf(); UI.setDay(day ? `Day ${day} of ${d.timerDays}` : null); if (VIEW === 'room') RO.screens(day && `${day} / ${d.timerDays}`); UI.gpsButton(ME.gps.on && ME.mode === 'tap');
   if (g.playing() && ME.still > 25 && Math.random() < 1 / SET.timing.quietSeconds / 2 && !LS.L.on && d.number) emit('idle', {}); if (g.playing() && FL.def.number && Date.now() - S.aware > SET.safety.awareEveryHours * 36e5 && ME.mode === 'gps') { S.aware = Date.now(); save(); UI.toast(SET.safety.awareLine, 6); }
 }
-function goalLine() { if (!started || (VIEW !== 'map' && VIEW !== 'room')) return; const go = g.sceneGoal || LS.goal() || F.goalNow();
+function goalLine() { if (!started || (VIEW !== 'map' && VIEW !== 'room')) return; const go = g.sceneGoal || g.pin || LS.goal() || F.goalNow();
   if (VIEW === 'room') { const has = (j) => RM.view.spots.some((q) => q.job === j), pt = !go ? null : go.inside ? (has(go.inside) ? go.inside : null) : go.point === 'safeRoom' ? null : go.point ? 'exit' : null; RM.view.point = pt; return UI.setGoal(go ? { text: go.text } : null); }
   if (!go) return UI.setGoal(FL.def?.number ? { text: FL.def.comingSoon ? 'All done here, for now' : 'Explore' } : null); const t = F.target(go.point); if (t && ['safeRoom', 'entrance', 'settlement'].includes(t.kind) && t.d != null && dist(t.x, t.z, ME.x, ME.z) < g.reach && !g.sceneGoal) return UI.setGoal({ text: `${go.text}: tap the door` }); UI.setGoal({ text: go.text, metres: t ? dist(t.x, t.z, ME.x, ME.z) : null, angle: t ? Math.atan2(t.x - ME.x, -(t.z - ME.z)) + world.yaw : null }); }
 let fails = 0; function frame(t) {
@@ -138,7 +139,12 @@ on('scene.finished', () => UI.hudParts({ dock: true })); on('scene.skipped', () 
 on('*', (f, n) => { if (n === 'scene.finished' && !f.replay) UI.hudOn(false); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 watchForUpdates(() => VIEW === 'map' && !UI.anyOpen() && !UI.cutting() && !document.querySelector('#speech.guide') && !document.querySelector('#ui.scene'));
+/* the System AI: its menu, and what changed since you last played, said once when nothing else is going on */
+SY.start({ show: SC.show, settings: menu, lookAtGoal: () => (VIEW === 'room' ? RM.view.point && RO.walkAnd(RM.view.point) : lookAtGoal()), where: () => { const d = FL.def || {}, t = document.querySelector('#goal:not(.off) .t')?.textContent; return { number: d.number ?? 0, name: d.name || '', day: F.dayOf(), days: d.timerDays, level: S.hero.level, health: ST.healthShare(), goal: t }; },
+  quiet: () => started && S.sceneDone && S.floor.number > 0 && (VIEW === 'map' || VIEW === 'room') && !g.fighting && g.free && !g.covered && !ME.tooFast && !LS.L.on && !AGG.hunted() && !UI.anyOpen() && !UI.cutting() && !document.querySelector('.cut, .scene, #banner, #speech, #update, #sxAsk, #start') });
 /* for tests and the curious: crawler.S is the save, crawler.LOG the last events */
 window.crawler = { S, ME, FL, WM, AGG, world, arena, g, LOG, emit, LT, F, LS, UI, RO, RM, act, enterRoom, startFight, tapAt, reachFor, descend, gainXp, view: () => VIEW, save };
+/* boss maps and the Map screen */
+import('./ui/mapscreen.js').then((m) => m.join(window.crawler)).catch((e) => console.warn('[maps]', e));
 /* friends, parties, guilds and online saves. Without firebase-config.js filled in, the game plays alone */
 const joined = import('./social/start.js').then((m) => m.join(window.crawler)).catch((e) => console.warn('[social]', e)); g.beforeStart.push(() => Promise.race([joined, wait(9)]));

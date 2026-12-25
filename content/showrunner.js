@@ -1,5 +1,6 @@
 /* =====================================================================
    THE SHOWRUNNER: what the voice of the show says, and when
+   (players know it as the System AI; the code calls it the Showrunner)
    Keys are events (docs/EVENTS.md). Each has lines, picked at random and
    never the same twice running.
      { say, if, once }   `if` works like in achievements, `once` = one time ever
@@ -9,7 +10,7 @@
    sentences. Never swears, never mean about bodies, always deadpan.
    ===================================================================== */
 export default {
-  name: 'The Showrunner',
+  name: 'System AI',                // on its speech bubble. Its button and menu: content/system-ai.js
   'fight.started': { chance: .35, lines: [
     { say: 'You versus a wall. An actual wall. I’ve waited my whole career.', if: { monster: 'dead_end' } },
     { say: 'And we’re live. Try to face the front.' }, { say: 'Ooh. It’s a {monster}. Somebody move the good furniture.' }, { say: 'Place your bets. I have.' }, { say: 'Remember to look like you planned this.' }, { say: 'The {monster} is ready. Are we calling this ready?' },

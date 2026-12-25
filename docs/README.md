@@ -20,9 +20,12 @@ reload the game.
 | change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
 | change what the Showrunner says | `content/showrunner.js` | (at the top of the file) |
+| change the System AI: its button, menu, and what it says after an update | `content/system-ai.js` | [System AI](SYSTEM-AI.md) |
 | add a guide or a lesson | `content/guides.js` | [Add a guide](ADD-A-GUIDE.md) |
 | add a class or species (chosen on Floor 3) | `content/classes.js`, `content/species.js` | [Add a class](ADD-A-CLASS.md) |
 | add a starting hero | `content/heroes.js` | (at the top of the file) |
+| change what boss maps show and how far, the fog, neighborhoods | `content/maps.js` | [Boss maps](BOSS-MAPS.md) |
+| see everything the game still needs, and in what order | | [The whole plan](FEATURES.md) |
 | change every colour, letter and print effect | `content/theme.js` | [Style guide](STYLE-GUIDE.md) |
 | timers, tap to walk, walking, camera, fight difficulty | `content/settings.js` | (at the top of the file) |
 | change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
@@ -42,6 +45,8 @@ At the top of `content/settings.js`, one line each:
 - [`rooms.html`](../rooms.html): walk around every Safe Room
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
+- [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
+- [`maps.html`](../maps.html): every boss map, anywhere on earth
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
 - Add `?flat=1` to the game's address for the **flat view**: what a device that can't draw 3D gets
