@@ -83,6 +83,7 @@ export default {
     ],
   },
   goblin_engineer: {
+    blasts: true,
     dodge: { fake: .25 },
     name: 'Goblin Engineer', title: 'Not certified', model: 'goblin_engineer', levels: [3, 5],
     colours: { body_c: '#4a92d0', belly: '#a8d0f0', accent: '#e0503a', extra: '#7ad8e8', eye: '#8a3ad8' }, glow: '#7ad8e8',
@@ -94,6 +95,7 @@ export default {
     ],
   },
   goblin_bomb_bard: {
+    blasts: true,                       // throws things that go off: some classes don't mind that
     dodge: { gap: .4 },
     name: 'Goblin Bomb Bard', title: 'Third on the bill', model: 'goblin_bomb_bard', levels: [3, 6],
     colours: { body_c: '#5fbf8a', belly: '#c0f0d0', accent: '#d83a7a', extra: '#3ac8b8', eye: '#ffb02a' }, glow: '#ff5a9a',
@@ -159,6 +161,7 @@ export default {
     ],
   },
   rot_sticker: {
+    blasts: true,
     name: 'Rot Sticker', title: 'Past its best before', model: 'rot_sticker', levels: [3, 5],
     colours: { body_c: '#c8d84a', belly: '#8a9a3a', accent: '#e84a8a', extra: '#fff2d2', eye: '#1a1216' }, glow: '#d8ff4a',
     health: 36, power: 17.5, armour: 0, growth: .24, xp: 32,
@@ -247,7 +250,7 @@ export default {
   brindle_grub: {
     name: 'Brindle Grub', title: 'Five more minutes', model: 'brindle_grub', levels: [2, 5], scale: 1.1,
     colours: { body_c: '#e8c890', belly: '#fff0d0', accent: '#3a8ae0', extra: '#ffb02a', eye: '#2a1a1a' }, glow: '#ffb02a',
-    health: 50, power: 15.5, armour: 1, growth: .24, xp: 28,
+    health: 52, power: 17, armour: 1, growth: .24, xp: 28,
     about: 'Will become something terrible. Not yet. It’s cosy.',
     moves: [
       { name: 'Roll Over', weight: 3, hurts: 1.1, windUp: 1.1, tell: 'It wriggles round to face you' },
@@ -258,7 +261,7 @@ export default {
     dodge: { fake: .25 },
     name: 'Cow-Tailed Brindle Grub', title: 'Udderly unfinished', model: 'cow_tailed_grub', levels: [3, 7],
     colours: { body_c: '#f6efe4', belly: '#ffc8c0', accent: '#3a2c34', extra: '#ffc93a', eye: '#2a1a1a' }, glow: '#ffc93a',
-    health: 65, power: 16.5, armour: 2, growth: .24, xp: 37,
+    health: 67, power: 18, armour: 2, growth: .24, xp: 37,
     about: 'Halfway through turning into something, it saw a cow.',
     moves: [
       { name: 'Swat', weight: 3, hurts: .6, hits: 2, windUp: .9, gap: .5, tell: 'The tail lifts. Politely' },
@@ -269,7 +272,7 @@ export default {
     dodge: { speed: 1.15, window: .9 },
     name: 'Brindled Vespa', title: 'No licence', model: 'brindled_vespa', levels: [7, 11],
     colours: { body_c: '#ffc21a', belly: '#fff0b0', accent: '#e8304a', extra: '#c8f0ff', eye: '#1a1020' }, glow: '#ffe04a',
-    health: 70, power: 22, armour: 2, growth: .22, xp: 80,
+    health: 72, power: 24, armour: 2, growth: .22, xp: 80,
     about: 'What the grubs turn into. It doesn’t signal, either.',
     moves: [
       { name: 'Drive-By', weight: 3, hurts: 1, windUp: .66, tell: 'You hear the engine first' },
@@ -281,7 +284,7 @@ export default {
     dodge: { fake: .55, window: .92 },
     name: 'Mind Horror', title: 'Overthinking it', model: 'mind_horror', levels: [4, 9],
     colours: { body_c: '#f08ab8', belly: '#ffd0e0', accent: '#8af0ff', extra: '#7a3aa8', eye: '#fff04a' }, glow: '#8af0ff',
-    health: 42, power: 20.5, armour: 0, growth: .24, xp: 51,
+    health: 43, power: 22.5, armour: 0, growth: .24, xp: 51,
     about: 'It knows what you’re thinking. It’s disappointed.',
     moves: [
       { name: 'Intrusive Thought', weight: 3, hurts: 1.1, windUp: .85, tell: 'You suddenly remember school' },
@@ -292,7 +295,7 @@ export default {
     dodge: { speed: 1.08 },
     name: 'Danger Dingo', title: 'Site supervisor', model: 'danger_dingo', levels: [5, 10],
     colours: { body_c: '#e09a4a', belly: '#ffe8c0', accent: '#d8ff2a', extra: '#ff4a2a', eye: '#3a2010' }, glow: '#d8ff2a',
-    health: 68, power: 19, armour: 3, growth: .23, xp: 53,
+    health: 70, power: 21, armour: 3, growth: .23, xp: 53,
     about: 'Wears high visibility. Prefers you don’t get the chance.',
     moves: [
       { name: 'Hazard', weight: 3, hurts: 1.2, windUp: .78, tell: 'The light on its back goes round' },
@@ -303,7 +306,7 @@ export default {
     dodge: { fake: .3 },
     name: 'Kobold', title: 'Kitchen staff', model: 'kobold', levels: [4, 10],
     colours: { body_c: '#c8483a', belly: '#ffd08a', accent: '#3a6ad0', extra: '#c8d2e0', eye: '#ffe04a' }, glow: '#ffb02a',
-    health: 58, power: 18, armour: 2, growth: .23, xp: 46,
+    health: 60, power: 20, armour: 2, growth: .23, xp: 46,
     about: 'The candle is for light. The fork is for you.',
     moves: [
       { name: 'Fork Off', weight: 3, hurts: .55, hits: 2, windUp: .75, gap: .44, tell: 'The big fork comes round' },
@@ -314,7 +317,7 @@ export default {
     dodge: { gap: .5 },
     name: 'Clurichaun', title: 'One for the road', model: 'clurichaun', levels: [3, 6], scale: 1.1,
     colours: { body_c: '#f0b48a', belly: '#ffd8b8', accent: '#3aa85a', extra: '#ff7a2a', eye: '#2a6a4a' }, glow: '#7aff9a',
-    health: 50, power: 16.5, armour: 1, growth: .24, xp: 39,
+    health: 52, power: 18, armour: 1, growth: .24, xp: 39,
     about: 'A leprechaun’s cousin. The gold went on snacks.',
     moves: [
       { name: 'Potshot', weight: 3, hurts: .5, hits: 3, windUp: .85, tell: 'He closes one eye. Then the other one' },
@@ -325,7 +328,7 @@ export default {
     dodge: { window: .88 },
     name: 'Laminak', title: 'Your line manager', model: 'laminak', levels: [6, 11],
     colours: { body_c: '#a8d8c8', belly: '#e0fff0', accent: '#4a2a6a', extra: '#ffb8f0', eye: '#d83a8a' }, glow: '#ffb8f0',
-    health: 62, power: 20.5, armour: 2, growth: .22, xp: 67,
+    health: 64, power: 22.5, armour: 2, growth: .22, xp: 67,
     about: 'Wings, a clipboard, and a list. You’re on the list. You’re the list.',
     moves: [
       { name: 'Quick Word', weight: 3, hurts: 1.15, windUp: .72, tell: '“Have you got a second?”' },
@@ -336,7 +339,7 @@ export default {
     dodge: { fake: .6 },
     name: 'Bugaboo', title: 'Under the bed', model: 'bugaboo', levels: [4, 10],
     colours: { body_c: '#5a4a9a', belly: '#8a7ad0', accent: '#ff9a3a', extra: '#fff2dc', eye: '#fff6c0' }, glow: '#ffb86a',
-    health: 60, power: 18, armour: 1, growth: .23, xp: 48,
+    health: 62, power: 20, armour: 1, growth: .23, xp: 48,
     about: 'Lives under the bed. Has your other slipper. Has everyone’s.',
     moves: [
       { name: 'Boo', weight: 3, hurts: 1.25, windUp: .95, tell: 'The nightlight goes out' },
@@ -348,7 +351,7 @@ export default {
     dodge: { fake: .7 },
     name: 'Sat Nag', title: 'Recalculating', model: 'sat_nag', levels: [4, 9],
     colours: { body_c: '#a06a4a', belly: '#f0d0a8', accent: '#2ac86a', extra: '#23b8ff', eye: '#1a2030' }, glow: '#23b8ff',
-    health: 70, power: 18, armour: 2, growth: .23, xp: 53,
+    health: 72, power: 20, armour: 2, growth: .23, xp: 53,
     about: 'It knows a short cut. It has known this short cut for six days.',
     moves: [
       { name: 'Turn Around When Possible', weight: 3, hurts: 1.3, windUp: 1.0, tell: 'It turns round. It has back legs' },
@@ -358,7 +361,7 @@ export default {
   cone_crab: {
     name: 'Contraflow Crab', title: 'Works until March', model: 'cone_crab', levels: [5, 10],
     colours: { body_c: '#3a7ad0', belly: '#a8d0ff', accent: '#ff7a1a', extra: '#fff2e0', eye: '#fff04a' }, glow: '#ff9a3a',
-    health: 65, power: 16.5, armour: 9, growth: .22, xp: 57,
+    health: 67, power: 18, armour: 9, growth: .22, xp: 57,
     about: 'Moved into the roadworks. Applied to extend the roadworks.',
     moves: [
       { name: 'Merge in Turn', weight: 3, hurts: .6, hits: 2, windUp: 1, gap: .48, tell: 'Left cone. Right cone' },
@@ -370,7 +373,7 @@ export default {
     dodge: { fake: .35 },
     name: 'Street Urchin', title: 'Spare any change', model: 'street_urchin', levels: [8, 11],
     colours: { body_c: '#4a3a7a', belly: '#8a78c8', accent: '#c8703a', extra: '#ffd24a', eye: '#f4ecff' }, glow: '#ffd24a',
-    health: 55, power: 19.5, armour: 6, growth: .2, xp: 70,
+    health: 61, power: 23.5, armour: 6, growth: .2, xp: 70,
     about: 'It picks pockets. It has no hands. Work out the rest yourself.',
     moves: [
       { name: 'Hug', weight: 2, hurts: 1.4, windUp: 1.1, tell: 'It opens its arms. It’s all arms' },
@@ -381,7 +384,7 @@ export default {
     dodge: { speed: 1.15, gap: .4 },
     name: 'Former Circus Lemur', title: 'Between contracts', model: 'circus_lemur', levels: [8, 11],
     colours: { body_c: '#8a8a9c', belly: '#f2ecf4', accent: '#e0304a', extra: '#ffd24a', eye: '#2a2030' }, glow: '#ffd24a',
-    health: 48, power: 20.5, armour: 2, growth: .2, xp: 74,
+    health: 53, power: 24.5, armour: 2, growth: .2, xp: 74,
     about: 'Juggles five knives. Six, if you count the one it’s about to give you.',
     moves: [
       { name: 'Matinee', weight: 3, hurts: .45, hits: 4, windUp: .8, gap: .42, tell: 'It has started juggling' },
@@ -392,7 +395,7 @@ export default {
     dodge: { fake: .6 },
     name: 'Clown', title: 'Has a car', model: 'clown', levels: [9, 12],
     colours: { body_c: '#f8f0e8', belly: '#ffffff', accent: '#23b8e8', extra: '#ff8a1a', eye: '#2a1a3a' }, glow: '#ff5ab0',
-    health: 62, power: 18, armour: 3, growth: .2, xp: 86,
+    health: 68, power: 21.5, armour: 3, growth: .2, xp: 86,
     about: 'The car seats one. Forty of them came in it.',
     moves: [
       { name: 'Balloon Animal', weight: 3, hurts: 1.15, windUp: .85, tell: 'It’s a sword. It says it’s a dog' },
@@ -404,7 +407,7 @@ export default {
     dodge: { window: .9 },
     name: 'Shambling Berserker', title: 'Overdue a trim', model: 'shambling_berserker', levels: [11, 14],
     colours: { body_c: '#3f5a4a', belly: '#7a9a6a', accent: '#ff5a3a', extra: '#c8d2e0', eye: '#ff4a2a' }, glow: '#ffb83a',
-    health: 80, power: 18, armour: 6, growth: .19, xp: 110,
+    health: 88, power: 21.5, armour: 6, growth: .19, xp: 110,
     about: 'Worse in the dark. That’s why it carries the lamp post: so it can put it out.',
     moves: [
       { name: 'Lights Out', weight: 3, hurts: 1.35, windUp: 1.1, tell: 'The lamp swings back' },
@@ -415,7 +418,7 @@ export default {
     dodge: { speed: 1.08, fake: .5 },
     name: 'Shadow Leak', title: 'Drip', model: 'shadow_leak', levels: [13, 16],
     colours: { body_c: '#1c1430', belly: '#3a2a6a', accent: '#b8763a', extra: '#8af0ff', eye: '#f4f0ff' }, glow: '#8af0ff',
-    health: 62, power: 22, armour: 1, growth: .19, xp: 128,
+    health: 68, power: 26.5, armour: 1, growth: .19, xp: 128,
     about: 'You called about the dark coming through the ceiling. This is him.',
     moves: [
       { name: 'Drip', weight: 3, hurts: .5, hits: 3, windUp: .8, gap: .7, tell: 'Drip' },
@@ -426,7 +429,7 @@ export default {
     dodge: { speed: 1.05 },
     name: 'Mold Lion', title: 'Back of the fridge', model: 'mold_lion', levels: [14, 17],
     colours: { body_c: '#c8b478', belly: '#efe6c0', accent: '#e0503a', extra: '#7ad8a0', eye: '#3a4a2a' }, glow: '#7ad8a0',
-    health: 92, power: 21, armour: 4, growth: .19, xp: 150,
+    health: 101, power: 25, armour: 4, growth: .19, xp: 150,
     about: 'Beat it and it grows back. Beat it and don’t breathe in.',
     moves: [
       { name: 'Best Before', weight: 3, hurts: 1.2, windUp: .75, tell: 'It licks a toadstool' },
@@ -437,7 +440,7 @@ export default {
     dodge: { speed: 1.1, window: .88, fake: .3 },
     name: 'Krasue', title: 'Just popped out', model: 'krasue', levels: [15, 18],
     colours: { body_c: '#f0e0d8', belly: '#ffd8d0', accent: '#e02a5a', extra: '#ffb84a', eye: '#ff3a5a' }, glow: '#ff5a7a',
-    health: 66, power: 24, armour: 1, growth: .19, xp: 165,
+    health: 73, power: 29, armour: 1, growth: .19, xp: 165,
     about: 'Leaves her body at home. It’s got things to do.',
     moves: [
       { name: 'Heads Up', weight: 3, hurts: 1.15, windUp: .66, tell: 'The lanterns flicker, bottom to top' },
@@ -448,7 +451,7 @@ export default {
     dodge: { fake: .35 },
     name: 'Brain Boiler', title: 'Simmering', model: 'brain_boiler', levels: [10, 14],
     colours: { body_c: '#c87a4a', belly: '#ffd8a0', accent: '#3ac8b8', extra: '#ff9ac0', eye: '#fff4a0' }, glow: '#ff9ac0',
-    health: 66, power: 19, armour: 8, growth: .19, xp: 104,
+    health: 73, power: 23, armour: 8, growth: .19, xp: 104,
     about: 'Do not disturb while it’s thinking. It’s nearly done thinking. It’s whistling.',
     moves: [
       { name: 'Oven Glove', weight: 3, hurts: 1.15, windUp: .9, tell: 'It pulls the glove on properly' },
@@ -459,7 +462,7 @@ export default {
     dodge: { gap: .42 },
     name: 'Ruin Flocker', title: 'Grade II listed', model: 'ruin_flocker', levels: [9, 13], scale: 1.1,
     colours: { body_c: '#a8a0b4', belly: '#d8d0dc', accent: '#c8553a', extra: '#5ac8a0', eye: '#ffb02a' }, glow: '#c8b0d8',
-    health: 54, power: 16, armour: 12, growth: .19, xp: 88,
+    health: 59, power: 19, armour: 12, growth: .19, xp: 88,
     about: 'A pigeon made of the building it used to sit on. The building was fine with it.',
     moves: [
       { name: 'Peck', weight: 3, hurts: .55, hits: 3, windUp: .72, tell: 'It walks round you in a circle' },
@@ -469,7 +472,7 @@ export default {
   ink_elemental: {
     name: 'Ink Elemental', title: 'Not the washable kind', model: 'ink_elemental', levels: [11, 15],
     colours: { body_c: '#1a2a6a', belly: '#3a5ad0', accent: '#d8203a', extra: '#fff4dc', eye: '#ffffff' }, glow: '#4a7aff',
-    health: 78, power: 19, armour: 2, growth: .19, xp: 116,
+    health: 86, power: 23, armour: 2, growth: .19, xp: 116,
     about: 'Blue ink and red ink that shared a bottle and fell out. You’re the blotting paper.',
     moves: [
       { name: 'Red Pen', weight: 3, hurts: 1.2, windUp: .85, tell: 'It underlines you' },
@@ -507,6 +510,7 @@ export default {
     angry: { below: .45, power: 1.15, windUp: .87, line: 'He’s stopped sorting the recycling.' },
   },
   gaffer_sprocket: {
+    blasts: true,
     dodge: { fake: .25 },
     name: 'Gaffer Sprocket', title: 'Neighbourhood boss', model: 'gaffer_sprocket', boss: true, tier: 'neighbourhood', scale: 1.1,
     colours: { body_c: '#2fb8a4', belly: '#a8f0dc', accent: '#ffb71a', extra: '#3a4258', eye: '#ffd24a' }, glow: '#ff9a3a',
@@ -550,11 +554,26 @@ export default {
     angry: { below: .5, power: 1.12, windUp: .85, line: 'The band has started playing faster.' },
   },
   /* ---------- Floor 2's bosses ---------- */
+  dead_end: {                            // sits on the Stairwells of Floor 2
+    dodge: { fake: .3, window: 1.05 },
+    name: 'The Dead End', title: 'The wall on the second Stairwell', model: 'dead_end', boss: true, tier: 'borough', scale: 1.04,
+    colours: { body_c: '#a8553f', belly: '#c88a6a', accent: '#2a6ad8', extra: '#d8c8b0', eye: '#ffe04a' }, glow: '#ffe04a',
+    health: 224, power: 27, armour: 8, growth: .11, xp: 200, level: 13,
+    box: ['boss', 'gold'],
+    about: 'Every maze has one. This one gets up and walks over to you.',
+    moves: [
+      { name: 'No Through Road', weight: 3, hurts: 1.05, windUp: 1.05, tell: 'It leans' },
+      { name: 'Brick by Brick', weight: 3, hurts: .42, hits: 4, windUp: .9, gap: .5, tell: 'It picks a brick out of itself' },
+      { name: 'One-Way System', weight: 2, hurts: .75, hits: 2, windUp: .95, gap: .8, fake: .55, tell: 'It points the other way' },
+      { name: 'Structural Collapse', weight: 1, hurts: 2, windUp: 1.75, tell: 'It’s coming down. All of it' },
+    ],
+    angry: { below: .45, power: 1.14, windUp: .87, line: 'It’s cracking. That’s worse, somehow.' },
+  },
   the_upline: {
     dodge: { fake: .35 },
     name: 'The Upline', title: 'Neighbourhood boss', model: 'the_upline', boss: true, tier: 'neighbourhood',
     colours: { body_c: '#e85a7a', belly: '#ffc0c8', accent: '#ffd24a', extra: '#23c8b8', eye: '#fff8e0' }, glow: '#23e5c8',
-    health: 184, power: 21, armour: 5, growth: .115, xp: 210, level: 10,
+    health: 193, power: 24, armour: 5, growth: .115, xp: 210, level: 10,
     box: ['boss', 'bronze'],
     about: 'Eight arms, eight products. She isn’t selling, she’s sharing an opportunity.',
     moves: [
@@ -568,7 +587,7 @@ export default {
     dodge: { speed: 1.12, fake: .3 },
     name: 'Biscuit the Frenzied Gerbil', title: 'Neighbourhood boss', model: 'gerbil_wheel', boss: true, tier: 'neighbourhood', scale: 1.08,
     colours: { body_c: '#e0b070', belly: '#fff2dc', accent: '#ff2b7c', extra: '#c8d2e0', eye: '#ff3a3a' }, glow: '#ff5a9a',
-    health: 178, power: 21, armour: 3, growth: .115, xp: 240, level: 11,
+    health: 187, power: 24, armour: 3, growth: .115, xp: 240, level: 11,
     box: ['boss', 'bronze'],
     about: 'A class pet nobody took home for the summer. Eleven summers ago.',
     moves: [
@@ -597,7 +616,7 @@ export default {
     dodge: { speed: 1.08, fake: .25 },
     name: 'Big Wheels Beryl', title: 'Neighbourhood boss', model: 'big_wheels_beryl', boss: true, tier: 'neighbourhood',
     colours: { body_c: '#a888b8', belly: '#f0c8d0', accent: '#23e5c8', extra: '#ff2b7c', eye: '#3a1a3a' }, glow: '#23e5c8',
-    health: 230, power: 23, armour: 8, growth: .1, xp: 330, level: 19,
+    health: 264, power: 29.5, armour: 8, growth: .1, xp: 330, level: 19,
     box: ['boss', 'bronze'],
     about: 'A hippo on roller skates. She has six birds, no brakes and one lap to go.',
     moves: [
@@ -611,7 +630,7 @@ export default {
     dodge: { speed: 1.1, window: .88, fake: .45 },
     name: 'Maestro Bindweed', title: 'City boss', model: 'maestro_bindweed', boss: true, tier: 'city',
     colours: { body_c: '#4a8a3a', belly: '#a8d86a', accent: '#d8203a', extra: '#f4e8ff', eye: '#ffe04a' }, glow: '#a8ff5a',
-    health: 300, power: 26, armour: 10, growth: .1, xp: 1500, level: 85,
+    health: 360, power: 34, armour: 10, growth: .1, xp: 1500, level: 85,
     box: ['boss', 'gold'],
     about: 'The ringmaster is long gone. The weed that ate him still knows the running order.',
     moves: [

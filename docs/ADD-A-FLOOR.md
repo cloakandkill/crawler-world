@@ -15,10 +15,10 @@
 | `monsters` | who lives here; a bigger number = more often |
 | `spawns` | how many at once, how far away, how often a far too strong one (`dareChance`) |
 | `fights` | optional: `speed`, `window`, `fakes` make every fight on this floor harder or easier to dodge (1 = normal) |
-| `boss` | stands at every Stairwell. For bosses on street corners, see `bosses` under rules |
+| `boss` | stands at every Stairwell. For bosses on street corners or on the move, see rules |
 | `stairwells`, `safeRooms` | about how many metres apart. `openBesideAfterMetres`: if there's none nearby, one opens next to you after this much walking |
 | `goals` | the to-do line at the top. `done` is an event from [EVENTS.md](EVENTS.md) |
-| `comingSoon` | the floor is only a look for now; this text shows, with a way back up |
+| `comingSoon` | the floor has no way down yet. This text shows once its goals are done (at once if it has none), with a way back up |
 
 ## A look of its own
 Copy a look in `content/looks.js` (sky, light, fog, a colour for every kind of ground), then
@@ -37,7 +37,16 @@ rules: [
 ]
 ```
 
-A new one is one small file with any of five hooks, added to the list in `js/rules/index.js`:
+| Block | What it does |
+|---|---|
+| `maze` | extra-tight streets, and walls that cost health |
+| `bosses` | bosses on their own street corners |
+| `roamers` | mini-bosses that walk the streets and come over when they see you: `{ use: 'roamers', list: ['gerbil_wheel'], ring: [90, 230], speed: 7, sees: 75, waits: 45, backAfterMinutes: 25 }` |
+| `settlements` | villages with a gate, a ring of lamps and no monsters inside; the gate leads to a Safe Room with `settlement: true` |
+
+What each number means is at the top of its file in `js/rules/`.
+
+A new one is one small file with any of six hooks, added to the list in `js/rules/index.js`:
 
 ```js
 export default {
@@ -45,6 +54,7 @@ export default {
   tick(g, o) {},             // once a second
   event(g, o, name, facts) {}, // anything from EVENTS.md happened
   draw(g, o, dt) {},         // every frame
+  places(g, o, put) {},      // put a door or gate of its own on the map
   end(g, o) {},              // you leave the floor
 };
 ```

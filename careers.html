@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: species and classes</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><style>html, body { background: #2a1836; overflow: auto; height: auto; } #bar { position: fixed; z-index: 99; left: 8px; right: 8px; top: 6px; display: flex; flex-wrap: wrap; gap: 6px; } #bar select, #bar button { font-size: 15px; padding: 5px; max-width: 46vw; } #ui { position: fixed; inset: 46px 0 0; max-width: 460px; margin: auto; overflow: hidden; } #ui .sheet .foot { position: sticky; }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head><body>
+<!-- Look at the species and class screens without playing to Floor 3. Nothing here is saved.
+     Words and numbers: content/species.js, content/classes.js · guide: docs/ADD-A-CLASS.md -->
+<div id="bar"><select id="kind"><option value="species">Species</option><option value="classes">Classes</option><option value="card">The card in the Menu</option></select><select id="who"></select><select id="weapon"></select></div><div id="ui"></div>
+<script type="module">
+/* a pretend save, so your own isn't touched */
+const real = localStorage.getItem('crawler-world/save-v1'); Storage.prototype.setItem = () => {};
+const { S } = await import('./js/core/save.js'), ITEMS = (await import('./content/items.js')).default, { applyTheme, applyPair } = await import('./js/ui/theme.js'); applyTheme(); applyPair('over_city');
+const { forget } = await import('./js/systems/gifts.js'), { career, card } = await import('./js/ui/career.js');
+try { const T = await import('three'), { useRenderer } = await import('./js/view/snap.js'); const r = new T.WebGLRenderer({ alpha: true, antialias: true }); r.outputColorSpace = T.SRGBColorSpace; useRenderer(r); } catch (e) { console.warn('no 3D here, so icons instead of pictures'); }
+const WHO = { 'Somebody new': {}, 'Wins by a hair': { got: ['by_a_thread', 'unarmed_combat'] }, 'Never gets hit': { got: ['untouchable', 'perfectionist'], perfect: 90 }, 'The crowd’s favourite': { got: ['they_like_me', 'clothing_hoarder'], best: 9000 }, 'Runs away': { got: ['yellow_bellied', 'well_rested'], fled: 9 } };
+const $ = (i) => document.getElementById(i), kind = $('kind'), who = $('who'), weapon = $('weapon'); for (const k of Object.keys(WHO)) who.append(new Option(k)); for (const [k, w] of Object.entries(ITEMS.weapons)) weapon.append(new Option(w.name, k));
+const q = new URLSearchParams(location.search); for (const [k, n] of [['kind', kind], ['who', who], ['weapon', weapon]]) if (q.has(k)) n.value = q.get(k); if (!q.has('weapon')) weapon.value = 'slingshot';
+const show = async () => { $('ui').replaceChildren(); const o = WHO[who.value]; Object.assign(S, { achievements: Object.fromEntries((o.got || []).map((a) => [a, 1])), counts: { 'fight.fled': o.fled || 0 }, bag: [{ id: 'w', kind: 'weapon', item: weapon.value, tier: 'silver', level: 13 }], beatenKinds: {} }); S.stats.won = 30; S.stats.perfect = o.perfect || 10; S.viewers.best = o.best || 800; S.worn.weapon = 'w'; S.hero.level = 13; S.floor.number = 3; if (kind.value === 'card') { S.hero.species ||= 'crocodilian'; S.hero.class ||= 'shieldmaiden'; } if (q.has('species')) S.hero.species = q.get('species'); if (q.has('class')) S.hero.class = q.get('class'); forget(); if (kind.value === 'card') return card(); if (await career(kind.value)) { kind.value = kind.value === 'species' ? 'classes' : 'card'; show(); } };
+kind.onchange = who.onchange = weapon.onchange = show; show();
+</script></body></html>
