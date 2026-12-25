@@ -25,7 +25,7 @@ const BY = {
 export const BYS = Object.keys(BY), sortDef = (id) => BAG.sorts.find((x) => x.id === id) || BAG.sorts[0];
 const keyFor = (sort, on = inSlots()) => { const [by, stat] = sortDef(sort).by.split(':'), f = BY[by] || BY.worth, c = { on, stat }; return (it, i) => f(it, c, i); };
 /* the number a tile shows when you sort by something other than power or armor: 'Lv 7', '+3', '12 g' */
-export function shows(sort) { const [by] = sortDef(sort).by.split(':'), key = keyFor(sort); return { level: (it) => 'Lv ' + key(it), value: (it) => key(it) + ' g', stat: (it) => (key(it) ? '+' + key(it) : null), upgrade: (it) => { const v = key(it); return v == null ? null : (v > 0 ? '+' : '') + v; } }[by] || (() => null); }
+export function shows(sort) { const [by] = sortDef(sort).by.split(':'), key = keyFor(sort); return { level: (it) => 'Lv ' + key(it), value: (it) => key(it) + ' g', stat: (it) => '+' + (key(it) || 0), upgrade: (it) => { const v = key(it); return v == null ? 'Worn' : (v > 0 ? '+' : '') + v; } }[by] || (() => null); }
 /* how a tab is sorted. Every tab remembers its own */
 export function sortOf(tab) { const V = S.bagView, m = (V.sorts ||= {})[tab.id]; return { sort: sortDef(m?.sort || tab.sort).id, flip: !!m?.flip }; }
 export function setSort(tab, sort, flip = false) { (S.bagView.sorts ||= {})[tab.id] = { sort, flip }; save(); }
