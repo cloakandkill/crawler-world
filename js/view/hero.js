@@ -10,7 +10,9 @@ import * as THREE from 'three'; import { sculpt, playAnim } from './models.js'; 
 import ITEMS from '../../content/items.js'; import LOOT from '../../content/loot-boxes.js';
 export { playAnim }; export const lookOf = (id) => clean(id), preloadHero = (look) => loadLook(clean(look), {}).catch(() => {});
 const LOD = { near: 0, map: 1, far: 2 }, TEX = { near: 1024, map: 512, far: 256 }, HINV = new THREE.Matrix4();
+let plain = false; export const simpleHeroes = () => { plain = true; };      // for the flat view: one step coarser everywhere
 export function makeHero(look, worn = {}, { detail = 'near', shadow = true } = {}) {
+  if (plain) detail = detail === 'near' ? 'map' : 'far';
   const holder = new THREE.Group(), u = holder.userData, root = new THREE.Group(); root.name = 'hero'; const bones = BONES.map(([n]) => { const b = new THREE.Bone(); b.name = n; return b; }); BONES.forEach(([, p], i) => (p < 0 ? root : bones[p]).add(bones[i])); holder.add(root);
   Object.assign(u, { detail, shadow, bones: Object.fromEntries(bones.map((b) => [b.name, b])), worn: {}, wantWorn: worn, mood: 'calm' }); u.skeleton = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); const mixer = new THREE.AnimationMixer(root), actions = {}; for (const c of clips()) { actions[c.name] = mixer.clipAction(c); }
   const gl = u.gl = { mixer, actions, current: null, root, onceDone: null }; mixer.addEventListener('finished', (ev) => { if (gl.onceDone && ev.action === actions[gl.current]) { const b = gl.onceDone; gl.onceDone = null; playAnim(holder, b); } }); u.info = { height: 2.6 };
