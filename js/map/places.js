@@ -1,5 +1,5 @@
 /* =====================================================================
-   PLACES: where Stairwells, Safe Rooms, the entrance and the tutorial hall
+   PLACES: where Stairwells, Safe Rooms, and the entrance
    stand in the real world. (Idea and safety rules from EPIC, js/places.js.)
    The world is cut into squares of `everyMetres`; each square always gets
    the same spot, chosen from the map: beside a path or in a park, never on

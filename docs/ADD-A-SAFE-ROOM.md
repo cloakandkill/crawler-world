@@ -1,0 +1,46 @@
+# Add or change a Safe Room
+
+A Safe Room is a small place that stayed standing when the world went flat, run by a **hob**. The
+door on the map takes you inside. All rooms are in **`content/safe-rooms.js`**; look at them without
+playing in [`rooms.html`](../rooms.html).
+
+## Change one
+Every colour, line, sign and piece of furniture is in the room's entry. Useful ones:
+
+| Line | What it does |
+|---|---|
+| `floors`, `weight` | which floors it can appear on, and how often |
+| `first: true` | the first door on a floor leads here (that's where the guide is met). `first: 2` = only on Floor 2 |
+| `size: [10, 13]` | width and depth, in steps |
+| `floor`, `walls`, `sign`, `light`, `glow` | the look |
+| `special` | what the third television shows |
+| `keeper` | the hob: name, place, fur and apron colours, `lines`, and the snack they give once a day |
+| `guide`, `start` | where the guide stands, where you come in |
+| `things` | the furniture |
+
+## Furniture
+```js
+{ use: 'jukebox', at: [4.35, -2.2], turn: -.9, main: '#7a3ad8' }
+```
+`at` is [left to right, back to front], with 0, 0 in the middle. `turn` is in quarter turns: 0 faces you,
+1 faces right, -1 faces left. Heroes walk around it by themselves.
+
+There is: `counter` `kiosk` `booth` `jukebox` `washer` `basket` `seats` `cot` `shelf` `stove` `screens`
+`box_bench` `lockers` `board` `exit` `door` `lane` `ballrack` `plant` `suitcases`.
+
+A `job` makes a thing do something: `exit`, `boxes` (the only place Loot Boxes open), `rest` (full health),
+`screens` (the show), `bag`, `board` (notices), `door` (the spare door, for a guild hall one day).
+Every room needs `exit`, `boxes`, `rest` and `board`.
+
+## A new room
+Copy an entry, give it a new key, change it, look at it in `rooms.html?room=your_key`, and run
+`node tools/check.mjs`. Think of an ordinary place people wait in, and ask who kept it open.
+
+## New furniture
+A recipe in `tools/models/make_models.py` starting with `f_`, then
+`python3 tools/models/make_models.py my_thing`. Add its half width and half depth to `FOOT` in
+`js/view/room.js`, so nobody walks through it.
+
+## Which door leads where
+A door always leads to the same room, for everyone, except the first one, which is placed just for you.
+Adding a room to a floor can change what is behind some doors.

@@ -28,7 +28,9 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `gear.removed`, `gear.tossed` | `slot` · `item`, `tier` |
 | `snack.eaten` | `snack` |
 | `viewers.changed`, `viewers.mark` | `by`, `viewers` · `viewers`, `mark` (a Patron Box is due) |
-| `saferoom.entered`, `saferoom.left`, `saferoom.moved` | `key` |
+| `saferoom.entered`, `saferoom.left`, `saferoom.moved` | `key`, `room` (which kind), `fresh` (first time in this kind) |
+| `room.rested`, `keeper.met` | `room` · `room`, `gave` |
+| `visible.changed` | `visible` |
 | `stairwell.found`, `stairwell.moved` | |
 | `floor.entered`, `floor.cleared`, `floor.timeout` | `number`, `first` |
 | `wall.crossed` | `hurts` |
@@ -61,14 +63,21 @@ Give boxes with `giveBox([box, tier], why)` and items with `addItem({ item, tier
 `js/systems/loot.js`, so the events and popups follow. Remove one with `toss(id)`. New fields need no conversion: missing ones get their starting value.
 
 ## Safe Rooms
-Add a panel to every Safe Room:
+Inside a room `crawler.view()` is `'room'`. Two places are yours to fill, in every room:
 
 ```js
-import { ROOM_PANELS } from './ui/screens.js'; import { el } from './ui/ui.js';
+import { ROOM_PANELS, ROOM_DOORS } from './ui/screens.js'; import { el } from './ui/ui.js';
+/* a row on the notice board */
 ROOM_PANELS.push({ id: 'guild', draw: (room, { close }) => el('button.row', { onclick: openGuild }, 'Guild board') });
+/* what is behind the spare door. Without this it is boarded up */
+ROOM_DOORS.push({ id: 'hall', label: 'Guild hall', act: (room) => openHall() });
 ```
-`room.key` is the same for everybody who stands at the same room (except the first one, `'first'`,
-which is placed just for you), so it can name a shared notice board.
+`room.key` is the same for everybody at the same door (except the first one, `'first'`, which is placed
+just for you), so it can name a shared notice board. `RM.id` in `js/rooms.js` says which kind of room it is.
+
+Loot Boxes open only in a Safe Room. `S.settings.visible` is whether others may see this player: `null` never
+asked (counts as hidden), `true` or `false`; changing it announces `visible.changed`. Set
+`crawler.g.has.players = true` once other players are live, and the guide asks.
 
 ## Menus and popups
 `js/ui/ui.js`: `sheet({ title, body, foot })` opens a screen, `banner({ kick, name, say })` a poster,

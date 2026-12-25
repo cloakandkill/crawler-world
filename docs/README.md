@@ -10,6 +10,7 @@ reload the game.
 | add a floor, or recolour one | `content/floors/`, `content/looks.js` | [Add a floor](ADD-A-FLOOR.md) |
 | add or tune a monster or boss | `content/monsters.js` | [Add a monster](ADD-A-MONSTER.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
+| add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
 | change what the Showrunner says | `content/showrunner.js` | (at the top of the file) |
 | add a guide or a lesson | `content/guides.js` | [Add a guide](ADD-A-GUIDE.md) |
@@ -26,6 +27,7 @@ At the top of `content/settings.js`, one line each:
 
 ## Look without playing
 - [`looks.html`](../looks.html): every floor's look on a made-up town, and a **Flatten** button
+- [`rooms.html`](../rooms.html): walk around every Safe Room
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
 - Add to the game's address: `?town=demo` for a made-up town, `?at=48.8584,2.2945` to start
@@ -47,6 +49,7 @@ game's files, and new fields get their starting value.
 | `js/game.js` | starts everything: title, touching things, fights, going down |
 | `js/floor.js` | a floor at work: timer, monsters, rooms, Stairwells, the to-do line |
 | `js/rules/` | rule blocks: what makes a floor different (`maze`, `scene`) |
+| `js/rooms.js` | what happens inside a Safe Room |
 | `js/lessons.js` | plays the guide's lessons |
 | `js/fight.js` | the rules of a fight, with no pictures in it |
 | `js/systems/` | Loot Boxes, achievements, viewers, Showrunner |

@@ -16,24 +16,31 @@ A lesson is a short list of steps, and a step is one thing to say and one thing 
 
 | Word | Meaning |
 |---|---|
-| `say` | what the guide says. Under 25 words; if it needs more, make it two steps |
+| `say` | what the guide says. Under 30 words; if it needs more, make it two steps |
 | `goal` | the to-do line at the top while the step waits |
-| `do` | set something up first: `{ spawn: 'grout_rat', level: 1, easy: true }` a practice monster (it can't beat you) · `{ give: ['adventurer', 'bronze'] }` a box · `{ point: 'safeRoom' }` arrow and camera point there (`safeRoom`, `stairwell`, `hall`, `monster`) |
-| `glow` | light up a button: `bag`, `boxes`, `viewers`, `menu`, `goal`, `guide` |
+| `point` | what the arrow in the room points at: `rest`, `keeper`, `boxes`, `bag`, `board`, `screens`, `exit` |
+| `glow` | light up a button: `bag`, `boxes`, `viewers`, `menu`, `goal` |
+| `do` | set something up first: `{ spawn: 'grout_rat', level: 1, easy: true }` a practice monster outside the door (it can't beat you) · `{ give: ['adventurer', 'bronze'] }` a box |
+| `outside` | this one is done on the street |
 | `until` | the event ([EVENTS.md](EVENTS.md)) that finishes the step. Without it there's a Next button |
 | `if` | facts that event must have |
-| `already` | `'gear'` or `'box'`: skip the step if you've done that before |
+| `already` | `'gear'`, `'box'` or `'visible'`: skip the step if that's done or answered |
 | `inFight` | said while you choose your first move |
+| `choose` | a question with buttons: `{ set: 'visible', options: [['Yes', true], ['No', false]], after: { true: '…' } }`. The answer is kept in the settings under `set` |
 
-Every lesson can be skipped, and asked for again: tap the guide's hall, the **Ask** button, the menu,
-or ask in a Safe Room. New lessons show up there by themselves.
+On the lesson itself, `needs: 'players'` keeps it off until other players are live, and `must: true` keeps
+"Skip" from skipping it.
+
+Every lesson can be skipped, and asked for again by tapping the guide in any Safe Room on their floor. If
+you walk out halfway, the guide waits; the to-do line says so. New lessons show up by themselves.
 
 ## A new guide for a later floor
 1. Copy `maude`, give it a new key, and set `floor`.
-2. Change `name`, `about`, `colours`, `hall.name` and the lines. `heckle` is what the Showrunner
-   says when you first meet; `inRoom` is the small line in Safe Rooms.
+2. Change `name`, `about`, `colours` and the lines. `heckle` is what the Showrunner says when you
+   first meet.
 3. A new body: copy the `maude` recipe in `tools/models/make_models.py`; it is written to `models/guides/`. Until then,
    `model: 'maude'` with other colours works.
 
-The hall stands where you came down. Give each guide a job they had before all this: it does most of
+The guide is in every Safe Room of that floor, at the spot `guide` in
+`content/safe-rooms.js`. Give each guide a job they had before all this: it does most of
 the writing for you.

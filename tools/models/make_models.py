@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CRAWLER WORLD: builds the 3D models (models/monsters, models/props).
+CRAWLER WORLD: builds the 3D models (models/monsters, models/props, models/guides, models/rooms).
 
     python3 tools/models/make_models.py                      everything
     python3 tools/models/make_models.py grout_rat            just this one
@@ -48,6 +48,12 @@ MONSTERS = {
     body=dict(head=[.27, .3, .27], h=.62, w=.3, d=.22, arm=.62, armr=.075, hand=.1, pose='claws', robe=1.05, shoulders=1.35, hunch=.12, neck=.04),
     wear=dict(top='#6d5f52 cloth', bottom='#6d5f52 cloth', sleeves='#6d5f52 cloth', gloves='#2a2028 leather' if False else '#2a2028 cloth'),
     eyes=dict(style='glow', w=.075, h=.1, iris='#ff6a4a', tilt=.3, rim=False), nose=None, mouth='none', parts=['scarf@accent'], marks=[], extra='coat'),
+ # the hobs who run the Safe Rooms (content/safe-rooms.js); one body, painted differently in each room
+ 'hob': dict(plan='biped', skin='fur', size=1.95, stage=1, maxWide=2.2, folder='rooms',
+    look=dict(body_c='#c98f6a', belly='#f6dfb8', accent='#ff6d1f', extra='#fff2d2', eye='#3a2a1a'),
+    body=dict(head=[.47, .43, .42], h=.4, w=.33, d=.29, waist=1.12, leg=.1, legr=.12, arm=.36, armr=.09, hand=.13, pose=['fists', 'down'], shoulders=.95, belly=1.0, neck=.0, foot='shoe'),
+    wear=dict(shoes='#1a1620 gloss'),
+    eyes=dict(style='open', w=.095, h=.12, iris='#5a3a20', lid=.18), nose='big*.95@#ff8a7a', mouth='smile', parts=['ears:elf*1.1', 'tail:tuft*1@accent'] if False else ['ears:elf*1.1'], marks=['belly'], extra='hob'),
  # the game guides (content/guides.js) are built the same way and land in models/guides
  'maude': dict(plan='biped', skin='scales', size=2.35, stage=2, maxWide=2.4, maxDeep=2.4, folder='guides',
     look=dict(body_c='#7fae6a', belly='#e8e2a8', accent='#ff6d1f', extra='#ecff2e', eye='#3a2a1a'),
@@ -166,6 +172,17 @@ def x_lollipop(u):
     for z, col in ((1, '#ff2b84'), (-1, '#0c080d')):   # a hand that says stop / an arrow that says go
         if z > 0: ball(u, C + A(0, -.05, .045), A(.095, .1, .02), c(col, 0, 'gloss'), bn, n=3); [m.mesh(tube([C + A(x, -.02, .05), C + A(x * 1.35, .12 + .03 * (abs(x) < .05), .05)], .024, 6, 4), c(col, 0, 'gloss'), bn) for x in (-.075, -.025, .025, .075)]; m.mesh(tube([C + A(.06, -.08, .05), C + A(.15, .0, .05)], .024, 6, 4), c(col, 0, 'gloss'), bn)
         else: m.mesh(pillow([(-.17, .05), (.02, .05), (.02, .13), (.19, 0), (.02, -.13), (.02, -.05), (-.17, -.05)], .02, .04), c(col, 0, 'gloss'), bn, C - A(0, 0, .045))
+def x_hob(u):
+    """a paper hat, an apron with a pocket, a tea towel over the arm, and a spatula"""
+    c, m = u.c, u.m; W = u.hr[0]; p, n = u.head_hit(0, 88); b = m.bone('top', p, 'head'); T = p - UP * .05; wh = c('extra', 0, 'cloth'); ac = c('accent', 0, 'cloth')
+    m.mesh(pillow([(-.62 * W, 0), (-.7 * W, .34 * W), (0, .5 * W), (.7 * W, .34 * W), (.62 * W, 0)], .34 * W, .1), wh, b, T); m.mesh(pillow([(-.66 * W, 0), (-.68 * W, .14 * W), (.68 * W, .14 * W), (.66 * W, 0)], .38 * W, .1), ac, b, T)
+    hp = u.hip; G = []
+    for j, y in enumerate(np.linspace(u.sh[1] - .02, max(.12, hp[1] - .1), 7)):
+        w = lerp(.15, .3, min(1, j / 3)); row = []
+        for x in np.linspace(-w, w, 7): q, nn = m.hit(A(x, y, 3), A(0, 0, -1)); row.append((q if q is not None else A(x, y, u.o['d'] * .9)) + A(0, 0, .035))
+        G.append(row)
+    m.mesh(sheet(G, .035), wh, 'chest'); q = A(G[4][3]) + A(0, 0, .02); m.mesh(pillow([(-.12, -.07), (.12, -.07), (.13, .06), (-.13, .06)], .025, .05), ac, 'chest', q)
+    h, dd, bn, hr = u.handR; up = norm(A(-.18, 1, .2)); rod(u, h - up * .12, h + up * .42, .024, c('#7a5234', 0, 'wood'), bn); m.mesh(pillow([(-.1, 0), (.1, 0), (.12, .24), (-.12, .24)], .02, .05), c('#c9d6e8', 0, 'metal'), bn, h + up * .4, frame(up, FWD) @ rx(0) if False else None)
 EXTRA = {k[2:]: v for k, v in list(globals().items()) if k.startswith('x_')}
 
 # ================================================================ building a monster (the order matters: body, markings, face, parts)
@@ -284,19 +301,6 @@ def d_safe_room():
     p.m.mesh(pillow([(-.27, -.27), (.27, -.27), (.27, .27), (-.27, .27)], .03, .1), wn, 'root', (-1.12, 1.75, .17), glow=True); p.box((-1.12, 1.75, .19), (.03, .3, .03), wd); p.box((-1.12, 1.75, .19), (.3, .03, .03), wd)
     p.box((1.15, 1.0, .35), (.36, .85, .32), c('#ff3d7f', 0, 'gloss'), soft=10., n=5); p.box((1.08, 1.22, .66), (.22, .46, .03), c('#bff4ff'), glow=True); [p.ball((1.08 + x, y, .7), (.055, .075, .04), c(k, 0, 'gloss')) for (x, y, k) in ((-.12, 1.45, '#ffb52e'), (0, 1.45, '#7a5cff'), (.12, 1.45, '#35e0c2'), (-.12, 1.2, '#ff6a4a'), (0, 1.2, '#ffd24a'), (.12, 1.2, '#4aa8ff'), (-.12, .95, '#7ae05a'), (0, .95, '#ff8ac0'))]; p.box((1.4, 1.35, .68), (.05, .14, .03), c('#2a1c3a', 0, 'gloss'))
     p.m.mesh(tube([(-.74, 2.55, .2), (-.8, 2.75, .5), (-.8, 2.6, .72)], .03, 6, 9), go, 'root'); p.ball((-.8, 2.45, .72), (.13, .17, .13), wn, glow=True); p.spin([(0, .12), (.09, .1), (.16, 0), (0, 0)], go, (-.8, 2.56, .72), n=12); return p
-def d_tutorial_hall():
-    """where the game guide teaches: a round stone floor with a crossing painted on it, two striped beacons, a low wall and a school bell"""
-    p = P(); c = p.c; rnd = random.Random(12); go = c('accent', 0, 'gloss', '#ffb71a'); bk = c('#120c14', 0, 'gloss'); wh = c('#fff2d2', 0, 'gloss'); st = '#7a6690'
-    p.spin([(0, .1), (2.75, .1), (2.85, .02), (2.85, -.05)], c('#4a3560', 0, 'stone'), n=40)
-    for i in range(7): p.box((0, .13, -1.5 + .5 * i), (1.0, .03, .15), wh, soft=9.)
-    stones(p, 2.95, .3, 20, (0, .3, .22), rnd, st, skip=lambda t: abs((t + pi) % tau - pi) < .62); stones(p, 2.95, .78, 20, (0, .17, .25), rnd, '#94809f', skip=lambda t: abs((t + pi) % tau - pi) < .66 or rnd.random() < .12)
-    for s in (1, -1):
-        for i in range(8): p.rod((s * 2.0, .1 + .36 * i, 1.75), (s * 2.0, .1 + .36 * (i + 1), 1.75), .1, bk if i % 2 else wh)
-        p.spin([(0, .1), (.17, .08), (.17, 0), (0, 0)], bk, (s * 2.0, 2.96, 1.75), n=16); p.ball((s * 2.0, 3.28, 1.75), .3, c('bulb', 0, 'skin', '#ffb71a'), glow=True); p.ball((s * 2.0, .12, 1.75), (.26, .1, .26), bk)
-    for s in (1, -1): p.box((s * 1.45, 1.5, -2.25), (.2, 1.4, .2), c(st, -.15, 'stone'), soft=8., n=5)
-    p.box((0, 2.95, -2.25), (1.9, .2, .26), c('#c9a35a', 0, 'wood'), soft=9., n=5); p.box((0, 3.45, -2.2), (1.55, .36, .08), bk, soft=12., n=5); p.box((0, 3.45, -2.17), (1.46, .29, .08), c('accent2', 0, 'gloss', '#ff2b84'), soft=12., n=5)
-    b = p.m.bone('bell', (0, 2.75, -2.25), 'root'); p.spin([(0, 0), (.1, -.02), (.2, -.2), (.24, -.42), (.36, -.56), (.33, -.6), (0, -.5)], c('#ffc81f', 0, 'metal'), (0, 2.78, -2.25), n=22, bone=b); p.ball((0, 2.14, -2.25), .09, bk, b)
-    p.box((-1.75, .55, -.7), (.42, .45, .3), c('#8a5a34', 0, 'wood'), soft=9.); p.box((-1.75, 1.03, -.7), (.48, .05, .36), c('#a87042', 0, 'wood'), soft=9.); p.spin([(.0, .3), (.1, .29), (.14, .2), (.14, .02), (0, 0)], c('#23e5e8', 0, 'gloss'), (-1.85, 1.08, -.7), n=16); p.ring((-1.67, 1.23, -.7), .07, .02, c('#23e5e8', 0, 'gloss'), rx(pi / 2)); return p
 def d_loot_box():
     """painted by tier (content/loot-boxes.js): body, trim, glow"""
     p = P(); c = p.c; bo = c('body', 0, 'wood', '#7a4a2e'); bd = c('body', -.2, 'wood', '#7a4a2e'); tr = c('trim', 0, 'metal', '#d08a4a'); gl = c('glow', 0, 'skin', '#ffb070'); lid = p.m.bone('lid', (0, .78, -.5), 'root')
@@ -306,7 +310,116 @@ def d_loot_box():
     [p.ball((sx * .72, .1 + .62 * k, sz * .52), .07, tr, n=2) for sx in (1, -1) for sz in (1, -1) for k in (0, 1)]; return p
 def d_torch():
     p = P(); c = p.c; p.m.mesh(tube([(0, .0, 0), (0, .3, .1), (0, .62, .16)], [.05, .07], 7, 6), c('#5a3a2a', 0, 'wood'), 'root'); p.spin([(.1, -.06), (.15, .06), (.1, .08), (0, .04)], c('#5d5680', 0, 'metal'), (0, .66, .17), n=10); return p
-PROPS = {k[2:]: v for k, v in list(globals().items()) if k[:2] in ('w_', 'a_', 'd_') and callable(v)}
+# ---- safe room furniture (content/safe-rooms.js). Front is +z, the floor is y = 0. main, accent and accent2 are painted by the room
+def feet(p, w, d, h, r, col): [p.rod((x, 0, z), (x, h, z), r, col) for x in (-w, w) for z in (-d, d)]
+def f_counter():
+    """a chip shop counter: tiles in front, steel on top, a hot cabinet with a light in it"""
+    p = P(); c = p.c; st = c('#c9d2de', 0, 'metal'); ma = c('main', 0, 'gloss', '#23a5b8'); wh = c('#fff2d2', 0, 'gloss')
+    p.box((0, .62, 0), (2.3, .62, .5), c('#2a2036', 0, 'gloss'), soft=12., n=6)
+    for i in range(9):
+        for j in range(3): p.box((-2.0 + .5 * i, .24 + .34 * j, .5), (.22, .15, .05), ma if (i + j) % 2 else wh, soft=8.)
+    p.box((0, 1.27, .02), (2.42, .07, .62), st, soft=12., n=5); p.box((0, .06, .5), (2.34, .07, .06), c('#0c080d', 0, 'gloss'))
+    p.box((-1.1, 1.72, -.08), (1.02, .38, .34), c('bulb', 0, 'skin', '#ffe7a0'), soft=10., n=5, glow=True); p.box((-1.1, 2.14, -.06), (1.1, .07, .42), st, soft=9., n=4); [p.box((x, 1.72, .27), (.04, .4, .04), st) for x in (-2.1, -.1)]
+    for i in range(5): p.ball((-1.8 + .35 * i, 1.48, .1), (.15, .09, .2), c('#d8933a', 0, 'fur') if i % 2 else c('#eab04a', 0, 'skin'))
+    p.box((1.35, 1.58, -.12), (.4, .26, .28), c('accent', 0, 'gloss', '#ff2b84'), soft=9., n=5); p.box((1.35, 1.9, -.2), (.3, .09, .08), c('#bff4ff'), glow=True); [p.ball((1.15 + .14 * i, 1.6 - .1 * j, .17), .04, wh, n=2) for i in range(4) for j in range(2)]
+    for x, k in ((.35, '#fff2d2'), (.6, '#d8433c')): p.spin([(0, .36), (.05, .34), (.07, .24), (.09, .0), (0, 0)], c(k, 0, 'gloss'), (x, 1.33, .25), n=14)
+    return p
+def f_kiosk():
+    """a ticket booth with a striped awning"""
+    p = P(); c = p.c; wd = c('main', 0, 'wood', '#3a5aa8'); wh = c('#fff2d2', 0, 'cloth'); ac = c('accent', 0, 'cloth', '#ffb71a'); dk = c('#0c080d', 0, 'gloss')
+    p.box((0, .6, 0), (1.55, .6, .55), wd, soft=11., n=6); [p.box((x, .6, .55), (.36, .42, .04), c('main', .16, 'wood', '#3a5aa8'), soft=9.) for x in (-.95, 0, .95)]; p.box((0, 1.25, .08), (1.68, .07, .68), c('#a87042', 0, 'wood'), soft=11., n=5)
+    [p.rod((x, 1.2, -.35), (x, 2.9, -.35), .06, dk) for x in (-1.45, 1.45)]; p.box((0, 2.05, -.42), (1.45, .8, .05), c('#2a1c3a', 0, 'wood')); [p.box((-.95 + .63 * (i % 4), 2.45 - .42 * (i // 4), -.34), (.24, .13, .03), c(k, 0, 'cloth')) for i, k in enumerate(('#ff2b84', '#fff2d2', '#23e5e8', '#ffb71a', '#ecff2e', '#fff2d2', '#ff6d1f', '#a464ff'))]
+    for i in range(8):
+        x = -1.4 + .4 * i; p.m.mesh(tube([(x, 3.0, -.5), (x, 2.95, .1), (x, 2.68, .72)], .2, 6, 8, .22), ac if i % 2 else wh, 'root'); p.ball((x, 2.62, .78), (.2, .12, .06), ac if i % 2 else wh, n=3)
+    p.spin([(0, .14), (.12, .1), (.15, 0), (0, 0)], c('#ffc81f', 0, 'metal'), (1.1, 1.32, .35), n=16); p.ball((1.1, 1.49, .35), .035, dk, n=2); return p
+def f_booth():
+    """two padded benches and a table between them, seen from the side"""
+    p = P(); c = p.c; pa = c('accent', 0, 'gloss', '#ff2b84'); dk = c('#2a2036', 0, 'gloss'); wh = c('#fff2d2', 0, 'gloss')
+    for s in (1, -1):
+        p.box((s * 1.35, .3, 0), (.42, .3, .85), dk, soft=9., n=4); p.box((s * 1.3, .66, 0), (.46, .13, .88), pa, soft=5., n=5); [p.box((s * 1.74, 1.18, z), (.14, .62, .28), pa, soft=5., n=4) for z in (-.57, 0, .57)]; p.box((s * 1.8, 1.8, 0), (.17, .06, .9), wh, soft=8.)
+    p.rod((0, 0, 0), (0, 1.0, 0), .09, c('#c9d2de', 0, 'metal')); p.spin([(0, .07), (.36, .05), (.4, 0), (0, 0)], dk); p.box((0, 1.05, 0), (.68, .06, .78), wh, soft=8., n=5); p.box((0, 1.04, 0), (.72, .035, .82), c('#c9d2de', 0, 'metal'), soft=8., n=5)
+    p.spin([(0, .2), (.09, .2), (.1, .0), (0, 0)], c('#d8433c', 0, 'gloss'), (-.2, 1.1, -.4), n=14); p.spin([(.16, .1), (.13, .02), (0, .0)], c('main', 0, 'gloss', '#23a5b8'), (.22, 1.11, .2), n=16); p.ball((.22, 1.18, .2), (.12, .06, .12), c('#eab04a', 0, 'fur')); return p
+def f_jukebox():
+    p = P(); c = p.c; ma = c('main', 0, 'gloss', '#7a3ad8'); go = c('#ffc81f', 0, 'metal'); gl = c('accent', 0, 'skin', '#ff2b84')
+    p.box((0, .85, 0), (.72, .85, .42), ma, soft=9., n=6); p.m.mesh(pillow([(math.cos(t) * .72, math.sin(t) * .62) for t in np.linspace(0, pi, 14)], .42, .1), ma, 'root', (0, 1.66, 0))
+    p.m.mesh(tube([(-.62, .2, .42), (-.62, 1.65, .42), (-.44, 2.05, .42), (0, 2.2, .42), (.44, 2.05, .42), (.62, 1.65, .42), (.62, .2, .42)], .07, 8, 40), gl, 'root', glow=True); p.m.mesh(tube([(-.46, .3, .44), (-.46, 1.55, .44), (0, 1.95, .44), (.46, 1.55, .44), (.46, .3, .44)], .04, 7, 34), c('accent2', 0, 'skin', '#ecff2e'), 'root', glow=True)
+    p.box((0, 1.4, .43), (.36, .24, .03), c('#fff2d2'), glow=True); [p.box((-.2 + .2 * i, .75, .44), (.05, .3, .03), go) for i in range(3)]; [p.ball((-.28 + .14 * i, 1.08, .46), .04, go, n=2) for i in range(5)]; p.box((0, .07, .02), (.78, .08, .47), go, soft=9.); return p
+def f_washer():
+    """a front loader; the porthole glows and something is going round in it"""
+    p = P(); c = p.c; ma = c('main', 0, 'gloss', '#fff2d2'); st = c('#c9d2de', 0, 'metal'); R = rx(pi / 2)
+    p.box((0, .82, 0), (.68, .8, .6), ma, soft=12., n=6); p.box((0, 1.47, .58), (.62, .12, .05), c('accent', 0, 'gloss', '#23e5e8'), soft=9., n=4); p.ball((.42, 1.47, .64), .07, st, n=3); p.box((-.3, 1.47, .63), (.2, .05, .02), c('#ecff2e'), glow=True)
+    p.spin([(0, .02), (.36, .02), (.36, 0), (0, 0)], c('bulb', 0, 'skin', '#8fe8ff'), (0, .82, .6), R, 26, glow=True); p.ring((0, .82, .63), .4, .07, st, R); [p.ball((math.cos(a) * .18, .82 + math.sin(a) * .18, .63), (.13, .1, .04), c(k, 0, 'cloth')) for a, k in ((.4, '#ff2b84'), (2.4, '#ffb71a'), (4.3, '#7a5cff'))]
+    p.box((0, .05, 0), (.62, .06, .54), c('#0c080d', 0, 'gloss')); return p
+def f_basket():
+    p = P(); c = p.c; w = c('main', 0, 'gloss', '#ff6d1f'); p.spin([(0, .04), (.42, .04), (.52, .5), (.57, .52), (.55, .46), (.46, 0), (0, 0)], w, n=24); [p.ball((x, .52, z), (.24, .15, .2), c(k, 0, 'cloth')) for x, z, k in ((-.18, .05, '#23e5e8'), (.18, .1, '#fff2d2'), (0, -.18, '#ff2b84'), (.05, .22, '#a464ff'))]; return p
+def f_seats():
+    """a row of waiting room chairs on one beam"""
+    p = P(); c = p.c; st = c('#8f98a8', 0, 'metal'); p.box((0, .42, -.05), (1.9, .05, .07), st, soft=9.); [p.rod((x, .42, -.05), (x, .05, -.05), .05, st) or p.box((x, .04, -.02), (.06, .04, .4), st) for x in (-1.5, 1.5)]
+    for i in range(4):
+        x = -1.41 + .94 * i; k = c('accent' if i % 2 else 'main', 0, 'gloss', '#ff6d1f'); G = [[A(x + (a - 3) * .125 * (1 - .06 * b), .56 + (.02 * (a - 3) ** 2) + (0 if b < 4 else (b - 3.4) * .24), .42 - .19 * min(b, 4) - .05 * max(0, b - 4)) for a in range(7)] for b in range(8)]; p.m.mesh(sheet(G, .07), k, 'root')
+    return p
+def f_cot():
+    p = P(); c = p.c; st = c('#8f98a8', 0, 'metal'); [p.rod((x, .42, -1.15), (x, .42, 1.15), .05, st) for x in (-.55, .55)]; [p.m.mesh(tube([(-.55, 0, z), (-.55, .75, z), (0, .86, z), (.55, .75, z), (.55, 0, z)], .05, 8, 24), st, 'root') for z in (-1.15, 1.15)]
+    p.box((0, .52, 0), (.54, .12, 1.12), c('#fff2d2', 0, 'cloth'), soft=7., n=5); p.box((0, .6, .3), (.58, .1, .8), c('main', 0, 'cloth', '#7a8f4a'), soft=6., n=5); p.box((0, .7, -.42), (.58, .05, .14), c('main', .25, 'cloth', '#7a8f4a'), soft=6.); p.box((0, .73, -.82), (.38, .12, .24), c('#fff2d2', 0, 'cloth'), soft=4., n=5); return p
+def f_shelf():
+    """tins, jars and one mystery box"""
+    p = P(); c = p.c; wd = c('#8a5a34', 0, 'wood'); rnd = random.Random(3); [p.box((x, 1.2, 0), (.06, 1.2, .3), wd) for x in (-1.1, 1.1)]; [p.box((0, y, 0), (1.12, .05, .32), wd, soft=9., n=4) for y in (.12, .85, 1.6, 2.35)]
+    for y in (.17, .9, 1.65):
+        x = -.92
+        while x < .95:
+            r = rnd.uniform(.1, .15); h = rnd.uniform(.26, .5); k = rnd.choice(('main', 'accent', 'accent2')); p.spin([(0, h), (r, h), (r, h * .97), (r, .02), (r, 0), (0, 0)], c('#c9d2de', 0, 'metal'), (x, y, .02), n=16); p.spin([(r * 1.02, h * .78), (r * 1.03, h * .2)], c(k, 0, 'gloss', '#ff6d1f'), (x, y, .02), n=16); x += r * 2 + rnd.uniform(.03, .12)
+    p.box((.4, 2.6, 0), (.36, .22, .26), c('#c9a35a', 0, 'cloth'), soft=8.); return p
+def f_stove():
+    """an oil drum with a fire in it and a pot on top"""
+    p = P(); c = p.c; p.spin([(0, 1.0), (.42, 1.0), (.46, .95), (.44, .7), (.47, .66), (.44, .62), (.44, .36), (.47, .32), (.44, .28), (.45, 0), (0, 0)], c('main', 0, 'metal', '#d8433c'), n=26); [p.box((math.sin(t) * .43, .48, math.cos(t) * .43), (.09, .07, .04), c('bulb', 0, 'skin', '#ffb040'), R=ry(t), glow=True) for t in (-.55, 0, .55)]
+    p.spin([(0, .06), (.3, .06), (.33, .34), (.36, .36), (.33, .05), (.3, 0), (0, 0)], c('#4a4460', 0, 'metal'), (0, 1.0, 0), n=22); p.ball((0, 1.3, 0), (.3, .07, .3), c('#d8733a', 0, 'gloss')); p.rod((.1, 1.3, 0), (.42, 1.75, .1), .03, c('#7a5234', 0, 'wood')); return p
+def f_screens():
+    """three televisions on a pole; js/view/room.js draws what is on them"""
+    p = P(); c = p.c; dk = c('#1f1828', 0, 'gloss'); p.rod((0, 0, -.1), (0, 2.6, -.1), .09, c('#8f98a8', 0, 'metal')); p.spin([(0, .1), (.5, .07), (.55, 0), (0, 0)], c('#8f98a8', 0, 'metal'), (0, 0, -.1), n=24)
+    for x, y, a, k in ((0, 2.75, 0, 1.12), (-1.0, 1.75, .3, .92), (1.0, 1.75, -.3, .92)): R = ry(a); p.box((x, y, 0), A(.62, .46, .34) * k, c('main', 0, 'gloss', '#8a5a34'), R=R, soft=7., n=5); p.box(A(x, y, 0) + R @ A(0, 0, .32 * k), A(.54, .38, .05) * k, dk, R=R, soft=7., n=4)
+    [p.rod((0, 1.6, -.1), (x, 1.6, -.1), .05, c('#8f98a8', 0, 'metal')) for x in (-1, 1)]; [p.rod((0, 3.2, 0), (x, 3.75, -.1), .02, c('#c9d2de', 0, 'metal')) for x in (-.35, .35)]; return p
+def f_box_bench():
+    """where Loot Boxes get opened: a scarred workbench, a target painted on it, a lamp and a crowbar"""
+    p = P(); c = p.c; wd = c('#8a5a34', 0, 'wood'); ye = c('accent', 0, 'gloss', '#ffb71a'); dk = c('#0c080d', 0, 'gloss')
+    feet(p, .95, .5, .9, .09, wd); p.box((0, .95, 0), (1.2, .1, .72), c('#a87042', 0, 'wood'), soft=11., n=6); p.box((0, .3, 0), (1.0, .05, .5), wd)
+    for r, k in ((.52, ye), (.4, dk), (.28, ye), (.15, c('accent2', 0, 'gloss', '#ff2b84'))): p.spin([(0, .012), (r, .012), (r, 0), (0, 0)], k, (0, 1.05 + (.52 - r) * .05, .05), n=30)
+    p.m.mesh(tube([(-.95, 1.0, -.55), (-1.0, 1.9, -.6), (-.6, 2.35, -.45), (-.25, 2.2, -.2)], .04, 7, 18), c('#c9d2de', 0, 'metal'), 'root'); p.spin([(0, .22), (.08, .2), (.26, 0), (.22, 0), (0, .1)], ye, (-.22, 2.02, -.15), n=20); p.ball((-.22, 2.02, -.15), .1, c('bulb', 0, 'skin', '#ffe7a0'), glow=True)
+    p.m.mesh(tube([(.55, 1.1, .4), (.95, 1.1, -.2), (1.0, 1.12, -.34), (.9, 1.2, -.42)], .04, 7, 16), c('#d8433c', 0, 'metal'), 'root')
+    for i in range(6): p.box((-.95 + .38 * i, .95, .73), (.1, .09, .02), dk if i % 2 else ye, R=rz(-.5)); 
+    return p
+def f_lockers():
+    p = P(); c = p.c
+    for i in range(3): x = -.72 + .72 * i; k = 'main' if i != 1 else 'accent'; p.box((x, 1.15, 0), (.35, 1.12, .34), c(k, 0, 'metal', '#23a5b8'), soft=12., n=5); p.box((x, 1.15, .34), (.29, 1.02, .03), c(k, .1, 'metal', '#23a5b8'), soft=12., n=4); [p.box((x, 1.85 - .09 * j, .38), (.16, .018, .01), c('#0c080d')) for j in range(3)]; p.ball((x + .2, 1.1, .4), .045, c('#ffc81f', 0, 'metal'), n=2)
+    p.box((0, .05, 0), (1.1, .06, .36), c('#0c080d', 0, 'gloss')); p.box((.74, 2.4, 0), (.24, .14, .2), c('#fff2d2', 0, 'cloth'), soft=4.); return p
+def f_board():
+    p = P(); c = p.c; wd = c('#8a5a34', 0, 'wood'); [p.rod((x, 0, 0), (x, 2.4, 0), .06, wd) for x in (-.95, .95)]; p.box((0, 1.6, 0), (1.05, .75, .06), wd, soft=11., n=5); p.box((0, 1.6, .05), (.95, .65, .03), c('#d8a86a', 0, 'cloth'), soft=11., n=5)
+    for x, y, a, k, w, h in ((-.55, 1.85, .08, '#fff2d2', .2, .25), (-.05, 1.8, -.06, '#ff2b84', .18, .22), (.5, 1.9, .05, '#ecff2e', .24, .16), (-.5, 1.3, -.05, '#23e5e8', .22, .16), (.05, 1.3, .1, '#fff2d2', .2, .2), (.55, 1.4, -.08, '#ffb71a', .2, .24)): p.box((x, y, .1), (w, h, .012), c(k, 0, 'cloth'), R=rz(a)); p.ball((x, y + h * .8, .13), .035, c('#d8433c', 0, 'gloss'), n=2)
+    return p
+def f_exit():
+    """the way back out, with a lit sign"""
+    p = P(); c = p.c; fr = c('#4a3560', 0, 'wood'); do = c('main', 0, 'gloss', '#d8433c'); [p.box((x, 1.45, 0), (.14, 1.5, .2), fr, soft=9., n=4) for x in (-.85, .85)]; p.box((0, 3.0, 0), (1.0, .14, .24), fr, soft=9., n=4); p.box((0, 1.42, -.04), (.72, 1.42, .09), do, soft=12., n=5)
+    p.m.mesh(pillow([(math.cos(t) * .34, math.sin(t) * .34) for t in np.linspace(0, tau, 21)[:-1]], .05, .06), c('bulb', 0, 'skin', '#ffe7a0'), 'root', (0, 2.05, .05), glow=True); p.box((0, 1.25, .1), (.5, .05, .06), c('#ffc81f', 0, 'metal')); p.box((0, 3.45, .05), (.62, .25, .1), c('#0c080d', 0, 'gloss'), soft=9., n=4); p.box((0, 3.45, .12), (.55, .19, .05), c('#3dff8a', 0, 'skin'), soft=9., n=4, glow=True)
+    p.m.mesh(pillow([(-.2, .05), (.05, .05), (.05, .13), (.24, 0), (.05, -.13), (.05, -.05), (-.2, -.05)], .03, .04), c('#0c080d'), 'root', (0, 3.45, .18)); p.box((0, .04, .75), (.8, .04, .45), c('#2a2036', 0, 'cloth'), soft=9.); return p
+def f_door():
+    """a spare door: the guild's, one day"""
+    p = P(); c = p.c; fr = c('#ffc81f', 0, 'metal'); [p.box((x, 1.45, 0), (.12, 1.5, .18), fr, soft=9., n=4) for x in (-.85, .85)]; p.box((0, 3.0, 0), (.98, .13, .22), fr, soft=9., n=4); p.box((0, 1.42, -.04), (.72, 1.42, .09), c('accent', 0, 'wood', '#5a3aa8'), soft=12., n=5); [p.box((x, y, .06), (.25, .5, .03), c('accent', .14, 'wood', '#5a3aa8'), soft=9.) for x in (-.33, .33) for y in (.8, 2.0)]; p.ball((.5, 1.4, .12), .08, fr); return p
+def f_planks():
+    p = P(); c = p.c; [p.box((0, y, .16), (1.05, .13, .05), c('#a87042', -.1 * (i % 2), 'wood'), R=rz(a), soft=9., n=4) for i, (y, a) in enumerate(((.8, .16), (1.45, -.2), (2.15, .1)))]; [p.ball((x, y, .23), .035, c('#c9d2de', 0, 'metal'), n=2) for x, y in ((-.85, .66), (.85, .94), (-.85, 1.62), (.85, 1.28), (-.85, 2.06), (.85, 2.24))]; return p
+def f_lane():
+    """a bowling lane with ten pins at the far end"""
+    p = P(); c = p.c; p.box((0, .06, 0), (1.0, .07, 4.0), c('#e0a85a', 0, 'wood'), soft=14., n=6); [p.box((s * 1.12, .06, 0), (.12, .05, 4.0), c('#2a2036', 0, 'gloss'), soft=14., n=4) for s in (1, -1)]; [p.m.mesh(pillow([(-.08, 0), (0, .26), (.08, 0)], .01, .02), c('accent', 0, 'gloss', '#ff2b84'), 'root', (x, .14, .6 + abs(x) * .7), rx(-pi / 2)) for x in (-.6, -.3, 0, .3, .6)]
+    for r in range(4):
+        for i in range(r + 1): p.spin([(0, .62), (.07, .6), (.085, .52), (.05, .42), (.07, .3), (.13, .18), (.1, .02), (0, 0)], c('#fff2d2', 0, 'gloss'), (-.22 * r + .44 * i, .13, -2.7 - .34 * r), n=14); p.ring((-.22 * r + .44 * i, .55, -2.7 - .34 * r), .056, .018, c('#d8433c', 0, 'gloss'), n=14)
+    p.box((0, 1.3, -4.0), (1.25, .5, .12), c('main', 0, 'gloss', '#7a3ad8'), soft=9., n=5); p.box((0, 1.3, -3.88), (1.1, .36, .03), c('accent2', 0, 'skin', '#ecff2e'), soft=9., n=4, glow=True); return p
+def f_ballrack():
+    p = P(); c = p.c; st = c('#c9d2de', 0, 'metal'); [p.rod((-.9, y, z), (.9, y, z), .045, st) for y in (.45, 1.05) for z in (-.16, .16)]; [p.rod((x, 0, z), (x, 1.15, z), .05, st) for x in (-.92, .92) for z in (-.2, .2)]; [p.ball((-.6 + .6 * i, y + .24, 0), .26, c(k, 0, 'gloss')) for y, ks in ((.45, ('#ff2b84', '#23e5e8', '#ffb71a')), (1.05, ('#a464ff', '#ecff2e', '#ff6d1f'))) for i, k in enumerate(ks)]; return p
+def f_plant():
+    p = P(); c = p.c; p.spin([(0, .5), (.3, .5), (.34, .46), (.24, 0), (0, 0)], c('accent', 0, 'stone', '#ff6d1f'), n=20); [p.m.mesh(tube([(0, .5, 0), (math.sin(t) * .22, 1.0 + .2 * (i % 2), math.cos(t) * .22), (math.sin(t) * .62, 1.15 + .35 * (i % 3), math.cos(t) * .62)], [.05, .13, .015], 7, 10, .35), c('#3a9a5a', -.12 * (i % 2), 'leaf' if False else 'gloss'), 'root') for i, t in enumerate(np.linspace(0, tau, 9)[:-1])]; return p
+def f_suitcases():
+    p = P(); c = p.c; go = c('#ffc81f', 0, 'metal')
+    for x, y, z, w, h, d, k, a in ((0, .36, 0, .62, .36, .24, 'main', .15), (.05, .92, .0, .48, .2, .3, 'accent', -.2), (.85, .3, .1, .3, .3, .2, 'accent2', .5)): R = ry(a); p.box((x, y, z), (w, h, d), c(k, 0, 'cloth', '#8a5a34'), R=R, soft=8., n=5); [p.box(A(x, y, z) + R @ A(s * w * .6, 0, 0), (.05, h * 1.03, d * 1.05), c('#3a2430', 0, 'cloth'), R=R, soft=9.) for s in (1, -1)]; p.m.mesh(tube([A(x, y, z) + R @ A(-.14, h, 0), A(x, y, z) + R @ A(0, h + .13, 0), A(x, y, z) + R @ A(.14, h, 0)], .03, 6, 10), go, 'root')
+    return p
+PROPS = {k[2:]: v for k, v in list(globals().items()) if k[:2] in ('w_', 'a_', 'd_', 'f_') and callable(v)}
 
 def open_clip(b, r):
     return lambda f, n: {b: dict(r=[r[i] * smooth01(f / n) for i in range(3)])}
@@ -315,7 +428,7 @@ def one(job):
     try:
         if id_ in MONSTERS: u, cl = build(id_, MONSTERS[id_]); m, sub = u.m, MONSTERS[id_].get('folder', 'monsters')
         else:
-            p = PROPS[id_](); m, sub = p.m, 'props'; m.build(); m.info = {'id': id_, 'height': round(float(m.built['solid']['V'][:, 1].max()), 2)}; cl = {}
+            p = PROPS[id_](); m, sub = p.m, 'rooms' if 'f_' + id_ in globals() else 'props'; m.build(); m.info = {'id': id_, 'height': round(float(m.built['solid']['V'][:, 1].max()), 2)}; cl = {}
             if 'lid' in m.bones: cl['Open'] = (12, lambda f, n: {'lid': dict(r=[-1.9 * smooth01(min(1, f / 9)) + (.12 * math.sin((f - 9) / 3 * pi) if f > 9 else 0), 0, 0])}, 1)
             if 'gate' in m.bones: cl['Open'] = (30, lambda f, n: {'gate': dict(l=[0, -2.95 * smooth01(f / n), 0])}, 2)
         d = os.path.join(out, sub); os.makedirs(d, exist_ok=True); path = os.path.join(d, id_ + '.glb'); write_glb(path, m, cl, m.info); return id_, m.tris(), os.path.getsize(path) // 1024, time.time() - t, None

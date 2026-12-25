@@ -19,6 +19,8 @@
 New ones are recipes in `tools/models/make_models.py`; metal parts take the colour of the tier.
 A new item is in every box at once.
 
+Boxes can be carried anywhere but open only in a Safe Room, on the bench.
+
 ## A Loot Box: `content/loot-boxes.js`
 ```js
 bronze: { items: 2, from: { weapon: 4, armour: 4, snack: 5 }, better: .08 },
