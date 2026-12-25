@@ -11,7 +11,8 @@ in `content/floors/…`. Run `node tools/check.mjs`; it plays 200 test fights wi
 | `growth` | how much each level adds (.24 = 24%) |
 | `xp` | what beating it is worth |
 | `scale` | bigger or smaller |
-| `moves` | on its turn it picks one. `weight` how often, `hurts` how hard (1 = its power), `hits` how many strikes, `windUp` seconds you get to dodge, `tell` the words you see first |
+| `moves` | on its turn it picks one. `weight` how often, `hurts` how hard (1 = its power), `hits` how many strikes (each needs its own dodge), `windUp` seconds you get to dodge, `tell` the words you see first |
+| `dodge` | optional: `speed` 1.2 = swings a fifth faster · `window` .8 = dodges must be more exact · `fake` .25 = a quarter of its rings stop short to fool you · `gap` seconds between the strikes of one attack |
 | `glow` | the colour of its sparks |
 
 **A boss** also has `boss: true`, a `level`, a `box` it drops, and maybe `angry`: under some
@@ -19,6 +20,13 @@ share of its health it gets faster and says so.
 
 A fair monster: a hero of the same level wins nearly always and keeps 55 to 85% health. A fair
 boss: two levels below it you win about half the time, at its own level about 9 in 10.
+
+## How hard dodging is
+The starting point for everyone is `fights.dodge` in `content/settings.js`: how exact a tap must be, how
+much still gets through on a sloppy one, how much faster each level swings, and from which level
+monsters fake. The first three fights anyone has are gentle. A floor can turn it all up or down with
+`fights: { speed: 1.1, window: .9, fakes: 1.5 }`. Taps are corrected for the delay of a phone's
+screen (`tapDelay`), and Menu > Easy timing does the taps for you.
 
 ## A new body
 Models are clay recipes in `tools/models/make_models.py`: a body plan (`quad`, `frog`, `biped`…),

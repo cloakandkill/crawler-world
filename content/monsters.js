@@ -7,7 +7,12 @@
    health, power, armour are for level 1; each level adds `growth`.
    moves: what it does on its turn. `weight` is how often, `hurts` how hard
    (1 = its power), `windUp` the seconds you get to read it, `hits` how many
-   strikes. `tell` shows on screen while it winds up.
+   strikes, each with its own dodge. `tell` shows on screen while it winds up.
+   dodge (optional): `speed` 1.2 = swings a fifth faster, `window` .8 = dodges
+   must be more exact, `fake` = how often the ring stops short to fool you
+   (0 to 1), `gap` = seconds between the strikes of one attack. A single move
+   can have its own `fake` and `gap`. What everyone starts from:
+   content/settings.js, fights.dodge
    ===================================================================== */
 export default {
   grout_rat: {
@@ -51,6 +56,7 @@ export default {
     ],
   },
   coat_stalker: {
+    dodge: { fake: .25 },
     name: 'Coat Stalker', title: 'Unclaimed property', model: 'coat_stalker',
     colours: { body_c: '#1a1420', belly: '#c9a46a', accent: '#c23f52', extra: '#e2c98a', eye: '#ff5a4a' }, glow: '#ff6a5a',
     health: 40, power: 12, armour: 2, growth: .25, xp: 32,
@@ -62,6 +68,7 @@ export default {
   },
   /* ---------- bosses: boss: true, and what their box holds ---------- */
   rent_collector: {
+    dodge: { fake: .2 },
     name: 'The Rent Collector', title: 'Landlord of the first Stairwell', model: 'rent_collector', boss: true, scale: 1.15,
     colours: { body_c: '#86a85c', belly: '#dfe2a8', accent: '#ffc23a', extra: '#b43a50', eye: '#ffcf3a' }, glow: '#ffc23a',
     health: 150, power: 16, armour: 5, growth: .12, xp: 160, level: 5,

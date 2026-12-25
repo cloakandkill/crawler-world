@@ -14,6 +14,7 @@
 | `timerDays` | days you *play* before the floor closes. Leave out for no timer |
 | `monsters` | who lives here; a bigger number = more often |
 | `spawns` | how many at once, how far away, how often a far too strong one (`dareChance`) |
+| `fights` | optional: `speed`, `window`, `fakes` make every fight on this floor harder or easier to dodge (1 = normal) |
 | `boss` | stands at every Stairwell |
 | `stairwells`, `safeRooms` | about how many metres apart. `openBesideAfterMetres`: if there's none nearby, one opens next to you after this much walking |
 | `goals` | the to-do line at the top. `done` is an event from [EVENTS.md](EVENTS.md) |

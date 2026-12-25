@@ -65,7 +65,18 @@ export default {
   fights: {
     perfect: .12, good: .3,     // how close to the ring's mark a tap must be (share of the ring)
     hit: { perfect: 1.5, good: 1.12, miss: .75 },   // damage by timing
-    dodge: { perfect: 0, good: .45, miss: 1 },      // damage taken by timing
+    /* dodging. Every strike of an attack gets its own ring. Times are in seconds, before or after the
+       moment the ring closes; a monster (`dodge` in content/monsters.js) and a floor (`fights` in its
+       file) can multiply speed and window, and set how often they fake */
+    dodge: {
+      perfect: .085, good: .18, late: .1,       // tap within `perfect`: nothing hits you. Within `good`: part of it does. After the ring has closed there are only `late` seconds
+      takes: { perfect: 0, good: .6, miss: 1 }, // share of the damage you still take
+      gap: .56,                                 // from one strike to the next in the same attack
+      fasterPerLevel: .025, fastest: .68,       // each monster level swings this much faster, down to this share of the time
+      fake: { fromLevel: 4, chance: .1, perLevel: .03, most: .4, hold: [.22, .5] },   // the ring stops, backs off, then comes. Never on the first swing of a fight
+      gentle: { wins: 3, slower: 1.2, wider: 1.5 },   // until you have won this many fights
+    },
+    tapDelay: .04,              // a phone shows and feels things this much late; taps are judged as if they weren't
     armourWorth: .4,            // each point of armour takes this much off a hit
     wildness: .1,               // hits vary by this share
     boxChance: .2,              // how often an ordinary monster drops an Adventurer Box
