@@ -13,9 +13,9 @@
    armour: `slot` is head, body, back or hands; `armour` works like power.
      wear: the same three numbers as hold, for where it sits.
      arm: 'L' = one arm only (a shield).
-     (hold and wear were measured on the first hero body, always as three
-     lists. When the body changes, convert them in js/view/hero.js or
-     re-measure them all here, so there's only ever one way to write them.)
+     (hold is measured from the middle of the right fist, wear from the head,
+     breastbone, shoulder blades, wrist or forearm. What happens without them
+     is at HOLD and SPOT in js/view/hero.js.)
    stats: what a weapon or armour adds to your stats, at Bronze: { strength: 1 }.
      Higher tiers multiply it (docs/STATS.md).
    snacks: food and drink, used from the bag or in a fight. Any of:
@@ -98,7 +98,7 @@ export default {
     chain_knuckles: {
       name: 'Chain-Wrapped Knuckles', power: 4.5, model: 'chain_knuckles', icon: 'fist', swing: 'punch',
       about: 'A bicycle chain round your fist. Somewhere, a bicycle is having a bad day.',
-      hold: [[-.13, -.52, .06], [0, 0, -.3], .85],
+      hold: [[0, .02, .01], [0, 0, -.3], .8],
       moves: [
         { id: 'onetwo', name: 'One, Two', hurts: .56, hits: 2, ring: .95, rest: 0, about: 'It only counts if you do both' },
         { id: 'gears', name: 'Change Gear', hurts: .45, hits: 4, ring: .82, rest: 2, about: 'Four punches, uphill' },
@@ -108,7 +108,7 @@ export default {
     shuriken_of_bloodlust: {
       name: 'Shuriken of Bloodlust', power: 5, stats: { dexterity: 1 }, model: 'shuriken', icon: 'star', swing: 'throw', tier: 'gold',
       about: 'It hums when you’re near a fight. It hums at weddings.',
-      hold: [[-.05, -.52, .12], [.2, -.5, 0], .8],
+      hold: [[0, 0, .05], [.2, -.5, 0], .62],
       moves: [
         { id: 'whirr', name: 'Whirr', hurts: 1, ring: .92, rest: 0, crit: .25, about: 'Often hits twice as hard' },
         { id: 'sip', name: 'A Little Sip', hurts: .9, ring: .92, rest: 2, heal: .16, about: 'Gives you some of what it takes' },
@@ -127,7 +127,7 @@ export default {
     goblin_dynamite: {
       name: 'Goblin Dynamite', power: 5.5, model: 'goblin_dynamite', ammo: 'dynamite_stick', boom: true, icon: 'bomb', swing: 'throw',
       about: 'Three sticks and an alarm clock. The clock is just so it feels like a plan.',
-      hold: [[-.02, -.55, .1], [.5, 0, 0], .8],
+      hold: [[0, -.04, .05], [.5, 0, 0], .68],
       moves: [
         { id: 'lob', name: 'Lob', hurts: .95, ring: .95, rest: 0, about: 'Light it, throw it, stand like you meant it' },
         { id: 'shortfuse', name: 'Short Fuse', hurts: 2.7, ring: .72, rest: 3, cost: .08, about: 'Enormous. Some of it is yours' },
@@ -137,7 +137,7 @@ export default {
     jug_o_boom: {
       name: 'Jug O’ Boom', power: 6.5, model: 'jug_o_boom', ammo: 'jug_o_boom', boom: true, icon: 'jug', swing: 'throw', tier: 'silver',
       about: 'Homemade. The recipe is just the word “more”.',
-      hold: [[-.02, -.62, .1], [.3, 0, 0], .72],
+      hold: [[-.02, -.16, .05], [.2, 0, 0], .62],
       moves: [
         { id: 'splash', name: 'Splash', hurts: 1, ring: .95, rest: 0, about: 'It gets everywhere' },
         { id: 'boom', name: 'The Boom Part', hurts: 2.5, ring: .74, rest: 3, about: 'As advertised' },
@@ -147,7 +147,7 @@ export default {
     war_gauntlet: {
       name: 'War Gauntlet', power: 7.5, stats: { strength: 1 }, model: 'war_gauntlet', icon: 'gauntlet', swing: 'punch', tier: 'gold',
       about: 'One glove. The other one is out there, winning without you.',
-      hold: [[-.14, -.55, .06], [3.14, 0, .3], 1],
+      hold: [[0, .1, 0], [3.14, 0, .55], .62],
       moves: [
         { id: 'knock', name: 'Knock Knock', hurts: 1.1, ring: .95, rest: 0, about: 'Who’s there? You. You’re there' },
         { id: 'gate', name: 'Gatecrash', hurts: 1.6, ring: .88, rest: 2, guard: .5, about: 'Hits hard and holds the next one off' },
@@ -202,7 +202,7 @@ export default {
     hob_lobber: {
       name: 'Hob-Lobber', power: 7, stats: { intelligence: 1 }, model: 'hob_lobber', ammo: 'goo_ball', boom: true, icon: 'bomb', swing: 'throw', floor: 2, tier: 'silver',
       about: 'A pipe that launches whatever is inside it. Somebody is inside it.',
-      hold: [[-.02, -.5, .12], [.9, 0, 0], .85],
+      hold: [[0, 0, .04], [.9, 0, .1], .74],
       moves: [
         { id: 'thunk', name: 'Thunk', hurts: 1.05, ring: .95, rest: 0, about: 'He says he likes it' },
         { id: 'cluster', name: 'Whole Family', hurts: .6, hits: 4, ring: .82, rest: 2, about: 'One after another. They’re very close' },
@@ -212,7 +212,7 @@ export default {
     xistera: {
       name: 'Xistera', power: 6.5, stats: { dexterity: 2 }, model: 'xistera', ammo: 'pebble', icon: 'scoop', swing: 'throw', floor: 2, tier: 'gold',
       about: 'A wicker scoop that throws things at frankly illegal speeds.',
-      hold: [[-.02, -.5, .08], [.7, 0, 0], .95],
+      hold: [[0, 0, .02], [.7, 0, .1], .8],
       moves: [
         { id: 'serve', name: 'Serve', hurts: 1.05, ring: .82, rest: 0, crit: .3, about: 'Too fast to argue with' },
         { id: 'rally', name: 'Rally', hurts: .7, hits: 3, ring: .75, rest: 2, crit: .2, about: 'It keeps coming back' },
@@ -237,7 +237,7 @@ export default {
     dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', armour: 4, stats: { intelligence: 1 }, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
     fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', armour: 2.5, stats: { dexterity: 1 }, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
     washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', about: 'Elbow length, for elbow jobs.' },
-    gnoll_shield: { name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.22, -.38, .02], [0, 1.1, 0], .9], about: 'For keeping crowds back. You’re the one with the shield now.' },
+    gnoll_shield: { name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.1, -.16, .03], [0, 1.25, .35], .6], about: 'For keeping crowds back. You’re the one with the shield now.' },
   },
   snacks: {
     flat_cola:   { name: 'Flat Cola', heals: .4, icon: 'can', colour: '#d8433c', chance: { bronze: 6, silver: 5, gold: 3 }, about: 'Gives back 40% of your health and none of the fizz.' },

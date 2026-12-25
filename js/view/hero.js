@@ -19,10 +19,10 @@ export function makeHero(look, worn = {}, { detail = 'near', shadow = true } = {
 }
 let turn = 0;
 export async function setLook(holder, look) {
-  const u = holder.userData, L = u.look = clean(look), my = u.turn = ++turn, hide = hidden(u.wantWorn); const P = await loadLook(L, hide); if (u.turn !== my || u.gone) return holder; const sk = JSON.stringify(L.body); if (u.shapeKey !== sk) { u.shape = shapeOf(L); u.shapeKey = sk; pose(u); }
+  const u = holder.userData, L = u.look = clean(look), my = u.turn = ++turn, hide = hidden(u.wantWorn); const P = await loadLook(L, hide); if (u.turn !== my || u.gone) return holder; const b = [0, 0, 0, 0]; for (const p of P) p.d.bulk?.forEach((v, i) => { b[i] = Math.max(b[i], v); }); const moved = String(u.bulk) !== String(b); u.bulk = b; const sk = JSON.stringify(L.body); if (u.shapeKey !== sk) { u.shape = shapeOf(L); u.shapeKey = sk; pose(u); }
   const geo = buildHero(L, P, u.shape, { lod: LOD[u.detail], hatOn: hide.hat ? { hair: hide.hair ? 'hide' : 'cap', line: [2.4, 0], room: .02 } : null }), old = u.mesh.geometry; u.mesh.geometry = u.ink.geometry = geo; old.dispose(); u.mesh.visible = u.ink.visible = true;
   const pat = u.mat.uniformsHero.uPat.value; for (const v of pat) v.w = 0; for (const [slot, w] of Object.entries(L.wear)) { const i = PAT_SLOT[slot]; if (!i || !w.p) continue; const c = new THREE.Color(w.pc || coloursOf(w)[1]); pat[i].set(c.r, c.g, c.b, w.p); } u.mat.uniformsHero.uGrime.value = L.grime || 0;
-  const art = paintSkin(L, { size: TEX[u.detail] * (u.sharp || 1) }); if (u.art !== art) { u.art = art; for (const [k, c] of [['tFace', art.face], ['tSkin', art.skin]]) { let t = c.tex; if (!t) { t = c.tex = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = true; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; } u.mat.uniformsHero[k].value = t; } } wear(holder, u.wantWorn, true); return holder;
+  const art = paintSkin(L, { size: TEX[u.detail] * (u.sharp || 1) }); if (u.art !== art) { u.art = art; for (const [k, c] of [['tFace', art.face], ['tSkin', art.skin]]) { let t = c.tex; if (!t) { t = c.tex = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = true; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; } u.mat.uniformsHero[k].value = t; } } if (moved) for (const k of ['body', 'back']) if (u.worn[k]) { for (const o of u.worn[k].list) o.parent?.remove(o); delete u.worn[k]; } wear(holder, u.wantWorn, true); return holder;
 }
 /* joints follow the body's shape */
 function pose(u) { const B = u.shape.bones; BONES.forEach(([n, p], i) => { const b = u.skeleton.bones[i], a = B[i], q = p < 0 ? [0, 0, 0] : B[p]; b.position.set(a[0] - q[0], a[1] - q[1], a[2] - q[2]); u.skeleton.boneInverses[i].makeTranslation(-a[0], -a[1], -a[2]); }); u.gl.root.scale.setScalar(u.shape.scale); }
@@ -33,13 +33,17 @@ function tick(u) { const t = performance.now(); if (u.moodFor && t > u.moodFor) 
   if (u.worn.weapon?.list?.length) for (const [n, r] of Object.entries(GRIP)) if (/R$/.test(n) || (u.two && /L$/.test(n))) u.bones[n]?.rotation.set(r[0] / 57.3, r[1] / 57.3, r[2] / 57.3); }
 export function dropHero(holder) { const u = holder?.userData; if (!u?.mesh) return; u.gone = true; u.mesh.geometry.dispose(); u.mat.dispose(); u.gl.mixer.stopAllAction(); u.skeleton.dispose(); }
 /* ---------- gear: worn = { weapon, head, body, back, hands } as items ({ item, tier }) or null ---------- */
-const OLD = { head: .43, body: .72, back: .8, hands: .62 };                         // armour made before the new hero was sized for a bigger head and body
-const SPOT = { head: ['hat', [0, .1, 0]], body: ['chest', [0, .1, .185]], back: ['back', [0, .06, .0]], handL: ['handL', [0, 0, 0]], handR: ['handR', [0, 0, 0]] };
+/* where a thing sits when it says nothing itself: [x, y, z] from the bone, [turns], size. `hold` and `wear` in content/items.js are the same three */
+const HOLD = [[0, 0, 0], [.95, 0, .3], .78], GLOVE = [[.03, -.06, .02], [0, 0, .5], .62], SHIELD = [[.09, -.2, .02], [0, 1.3, .4], .8];
+const SPOT = { head: ['hat', [0, .1, 0], [0, 0, 0], .43], body: ['chest', [0, .1, .185], [0, 0, 0], .72], back: ['back', [0, .06, 0], [0, 0, 0], .8] };
 const gearOf = (it) => it && (ITEMS.weapons[it.item] || ITEMS.armour[it.item]);
 function hidden(worn = {}) { const h = {}, d = gearOf(worn.head); if (d?.model) { h.hat = true; if (d.hides?.includes('hair')) h.hair = true; if (d.hides?.includes('glasses')) h.eyewear = true; } if (gearOf(worn.back)?.model) h.back = true; if (gearOf(worn.hands)?.model) h.hands = true; return h; }
 export function wear(holder, worn = {}, done = false) {
   const u = holder.userData, was = JSON.stringify(hidden(u.wantWorn)); u.wantWorn = worn; if (!done && u.look && was !== JSON.stringify(hidden(worn))) { u.dressed = setLook(holder, u.look); return; } if (!u.shape) return;
   for (const slot of ['weapon', 'head', 'body', 'back', 'hands']) { const it = worn[slot], key = it ? it.item + it.tier : ''; if (u.worn[slot]?.key === key) continue; for (const o of u.worn[slot]?.list || []) o.parent?.remove(o); u.worn[slot] = { key, list: [] }; const d = gearOf(it); if (!d?.model) continue; const put = (bone, at, turnBy, size, flip) => { const m = itemModel(it); m.position.set(...at); m.rotation.set(...turnBy); m.scale.setScalar(size); if (flip) m.scale.x *= -1; u.bones[bone].add(m); u.worn[slot].list.push(m); };
-    if (slot === 'weapon') { const H = d.hold || {}; put('gripR', H.at || [0, 0, 0], H.turn || [1.35, 0, .35], H.size || (d.fit === 2 ? 1 : .82)); u.two = !!d.twoHands; } else { const k = d.fit === 2 ? 1 : OLD[slot]; if (slot === 'hands') { put('handL', [.03, -.06, .02], [0, 0, .5], k); put('handR', [-.03, -.06, .02], [0, 0, -.5], k, true); } else { const [b, at] = SPOT[slot]; put(b, at, [0, 0, 0], k); } } }
+    if (slot === 'weapon') { put('gripR', ...(d.hold || HOLD)); u.two = !!d.twoHands; continue; }
+    if (slot === 'hands') { for (const k of d.arm ? [d.arm] : ['L', 'R']) { const [p, r, z] = d.wear || (d.arm ? SHIELD : GLOVE), m = k === 'R' ? -1 : 1; put(d.arm ? 'fore' + k : 'hand' + k, [p[0] * m, p[1], p[2]], [r[0], r[1] * m, r[2] * m], z, m < 0); } continue; }
+    const [bone, ...sit] = SPOT[slot], [p, r, z] = d.wear || sit, out = slot === 'body' ? Math.max(0, (u.bulk?.[0] || 0) - .035) : slot === 'back' ? -(u.bulk?.[1] || 0) : 0; put(bone, [p[0], p[1], p[2] + out], r, z);
+  }
 }
 export function itemModel(it) { const d = gearOf(it); return sculpt(`models/props/${d.model}.glb`, { main: d.main || '#ffffff', ...(LOOT.tiers[it.tier]?.colours || {}) }); }
