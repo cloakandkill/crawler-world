@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: the Customize screen</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/customize.css">
+<style>#out { position: fixed; inset: 0; z-index: 9; background: var(--ink-black); display: none; padding: 16px; } #out textarea { width: 100%; height: 60%; background: var(--ink-night); color: var(--ink-bone); font: 13px/1.4 monospace; user-select: text; } #out p { margin: 10px 0; }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head>
+<!-- The Customize screen on its own: everything unlocked, nothing saved. ?first shows it as new players see it. Guide: docs/CUSTOMIZE.md -->
+<body><canvas id="world"></canvas><div id="ui"></div><div id="out"><p class="head">This look, for content/heroes.js</p><textarea readonly></textarea><p><button class="btn" id="again">Back</button></p></div>
+<script type="module">
+Storage.prototype.setItem = () => {};      // this page never writes to anybody's save
+import * as THREE from 'three';
+const { applyTheme, applyPair } = await import('./js/ui/theme.js'), { S } = await import('./js/core/save.js'), CU = await import('./js/customize/index.js'), CL = await import('./js/customize/closet.js'), { useRenderer } = await import('./js/view/snap.js'), { tickAnims } = await import('./js/view/models.js');
+applyTheme(); applyPair('stone_labyrinth'); CL.unlockAll(); S.wardrobe = { own: [], fresh: [], looks: [] }; const first = new URLSearchParams(location.search).has('first'), out = document.getElementById('out'), box = out.querySelector('textarea');
+let R = null, view = null; try { R = new THREE.WebGLRenderer({ canvas: document.getElementById('world'), antialias: true, alpha: true }); R.shadowMap.enabled = true; R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); useRenderer(R); const fit = () => R.setSize(innerWidth, innerHeight); fit(); addEventListener('resize', fit); } catch (e) { console.warn('no 3D here, only the screen', e); }
+CU.useStage({ enter: async (v, fill) => { await fill(); view = v; }, leave: (end) => end() }); const go = () => CU.openCustomize({ first, done: () => { box.value = `{ id: 'my_hero', name: 'Somebody', look: ${JSON.stringify(S.hero.look)} },`; out.style.display = 'block'; box.select(); } }); document.getElementById('again').onclick = () => { out.style.display = 'none'; go(); }; go();
+let t0 = 0; (function f(t) { requestAnimationFrame(f); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (!view) return; view.frame(dt, innerWidth, innerHeight); tickAnims(dt); R?.render(view.scene, view.cam); })(0);
+</script></body></html>

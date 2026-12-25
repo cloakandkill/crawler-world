@@ -16,6 +16,9 @@ in `content/floors/…`. Run `node tools/check.mjs`; it plays 200 test fights wi
 | `glow` | the colour of its sparks |
 | `levels` | optional: `[2, 4]` = only turns up at those levels. Without it, any level the floor allows |
 
+**How it behaves on the map** (chases you, runs, minds its own business) is one word in `content/tempers.js`:
+[Tempers and sneaking](TEMPERS.md). Leave it out and it minds its own business.
+
 **A boss** also has `boss: true`, a `level`, a `tier` (`neighbourhood`, `borough`, `city`…), a `box` it drops, and maybe `angry`: under some
 share of its health it gets faster and says so.
 

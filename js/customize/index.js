@@ -5,7 +5,7 @@
    js/game.js lends it the stage: useStage({ enter(view), leave() }).
    ===================================================================== */
 import SCREEN from '../../content/customize/screen.js'; import WARD from '../../content/customize/wardrobe.js'; import BODIES from '../../content/customize/bodies.js'; import FACES from '../../content/customize/faces.js'; import MARKS from '../../content/customize/marks.js'; import HEROES from '../../content/heroes.js'; import PICS from './pics.js';
-import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import * as LT from '../systems/loot.js'; import { el, add, toast } from '../ui/ui.js'; import { sfx } from '../audio.js'; import { Dresser } from '../view/dresser.js'; import { snap } from '../view/snap.js'; import { makeHero } from '../view/hero.js';
+import { S, save } from '../core/save.js'; import { emit, on } from '../core/events.js'; import * as LT from '../systems/loot.js'; import { el, add, toast } from '../ui/ui.js'; import { sfx } from '../audio.js'; import { Dresser } from '../view/dresser.js'; import { snap } from '../view/snap.js'; import { makeHero } from '../view/hero.js';
 import { clean, slim, ITEM, coloursOf, patternOf, patternColour, printsOf } from './look.js'; import { facePic, drawPic } from './skinart.js'; import * as CL from './closet.js';
 const W = SCREEN.words, ICON = {
   people: 'M8 4a4 4 0 110 8 4 4 0 010-8zm8 1a3.500 3.500 0 110 7 3.500 3.500 0 010-7zM1 21c0-5 3-8 7-8s7 3 7 8zm15.500 0c0-3-.5-5-2-7 4-1 8 1 8.500 7z', body: 'M12 1a3 3 0 110 6 3 3 0 010-6zM7 8h10l3 8-2.500 1-2-4V23h-3v-7h-1v7h-3V13l-2 4L4 16z', face: 'M12 1c6 0 9 4 9 10s-4 12-9 12S3 17 3 11 6 1 12 1zM7 10a1.700 1.700 0 103.400 0A1.700 1.700 0 007 10zm6.600 0A1.700 1.700 0 1017 10a1.700 1.700 0 00-3.400 0zM8 16c2 2.500 6 2.500 8 0z', hair: 'M12 1c7 0 10 5 9 12l-1 8h-3l1-8c-4 0-8-1-10-4-1 3-2 4-3 5l1 7H4l-1-8C2 6 5 1 12 1z', marks: 'M3 2l4 3 3-2 1 4 4 1-2 3 3 3-4 1v4l-4-2-3 3-1-4-4-1 3-3-3-3 4-1zM16 14l6 6-2 2-6-6z', top: 'M8 2l4 3 4-3 7 4-3 6-3-1v11H7V11l-3 1L1 6z', hat: 'M4 14C4 7 7 3 12 3s8 4 8 11zM1 16h22v3H1z',
@@ -13,6 +13,7 @@ const W = SCREEN.words, ICON = {
 const ic = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.innerHTML = `<path fill="currentColor" fill-rule="evenodd" d="${ICON[n]}"/>`; return s; };
 let STAGE = null, D = null, node = null; export const useStage = (s) => { STAGE = s; }; export const isOpen = () => !!node;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), copy = (o) => JSON.parse(JSON.stringify(o)), pick = (l) => l[Math.floor(Math.random() * l.length)];
+on('wardrobe.gained', (f) => setTimeout(() => toast(`${W.found}: ${f.name}`, 3.2), 2200));
 /* ---------- a random but sensible person ---------- */
 export function randomLook(L = {}, part) {
   const o = clean(L), can = (slot) => WARD.items.filter((i) => i.slot === slot && CL.owns(i.id)), natural = SCREEN.hairColours.slice(0, 20), put = (s, chance) => { if (Math.random() < chance) o.wear[s] = { id: pick(can(s)).id }; else delete o.wear[s]; }, all = !part;

@@ -9,23 +9,28 @@ reload the game.
 | change the opening, its lines or timing | `content/scenes/collapse.js` | [Change the opening](CHANGE-THE-OPENING.md) |
 | add a floor, or recolour one | `content/floors/`, `content/looks.js` | [Add a floor](ADD-A-FLOOR.md) |
 | add or tune a monster or boss | `content/monsters.js` | [Add a monster](ADD-A-MONSTER.md) |
+| change who chases you, sneaking, running away | `content/tempers.js`, `content/stealth.js` | [Tempers and sneaking](TEMPERS.md) |
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
 | change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
 | change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
+| change how big things on the map are, or how much room they need | `content/map-things.js` | [Things on the map](MAP-THINGS.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
 | change what the Showrunner says | `content/showrunner.js` | (at the top of the file) |
 | add a guide or a lesson | `content/guides.js` | [Add a guide](ADD-A-GUIDE.md) |
 | add a class or species (chosen on Floor 3) | `content/classes.js`, `content/species.js` | [Add a class](ADD-A-CLASS.md) |
-| add a starting hero | `content/heroes.js` | (at the top of the file) |
+| add clothes, hats, hair colours, tattoos, prints, or change the Customize screen | `content/customize/` | [Customize](CUSTOMIZE.md) |
+| add a ready-made starting hero | `content/heroes.js` | [Customize](CUSTOMIZE.md) |
+| change how gear sits on a hero, or how heroes move | `content/items.js`, `js/view/moves.js` | [Heroes](HEROES.md) |
 | change every colour, letter and print effect | `content/theme.js` | [Style guide](STYLE-GUIDE.md) |
 | timers, tap to walk, walking, camera, fight difficulty | `content/settings.js` | (at the top of the file) |
 | change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
 | change guild prices, ranks, upgrades, contracts | `content/guilds.js` | [Guilds](GUILDS.md) |
 | set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
+| write what's new in an update | `content/patch-notes/` | [Patch notes](PATCH-NOTES.md) |
 | hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
 
 ## The three big choices
@@ -39,6 +44,7 @@ At the top of `content/settings.js`, one line each:
 - [`rooms.html`](../rooms.html): walk around every Safe Room
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
+- [`customize.html`](../customize.html): the Customize screen with everything unlocked. It saves nothing. `customize.html?first` shows it as new players see it
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
 - Add to the game's address: `?town=demo` for a made-up town, `?at=48.8584,2.2945` to start
@@ -48,8 +54,11 @@ At the top of `content/settings.js`, one line each:
 `node tools/check.mjs` finds misspelled monsters, missing looks and models, floors nobody can
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
 
+`node tools/walk_test.mjs` plays ten-minute walks and counts how often you're chased (`--walks 6` for a quick look).
+
 ## New versions
-Run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
+Every update a player would notice gets a patch note: `node tools/new_note.mjs name-of-the-update`, fill in the file it
+makes ([Patch notes](PATCH-NOTES.md)). Then run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
 **Reload** bar within a few minutes (never during a fight). Edited on GitHub without it? Fine:
 reloading the page brings the newest files anyway. Saves stay: they are kept apart from the
 game's files, and new fields get their starting value.
@@ -61,15 +70,19 @@ game's files, and new fields get their starting value.
 | `js/floor.js` | a floor at work: timer, monsters, rooms, Stairwells, the to-do line |
 | `js/rules/` | rule blocks: what makes a floor different (`maze`, `scene`, `bosses`) |
 | `js/rooms.js` | what happens inside a Safe Room |
+| `js/map/fit.js` | finds open ground for Safe Rooms, Stairwells and bosses |
 | `js/lessons.js` | plays the guide's lessons |
 | `js/fight.js` | the rules of a fight, with no pictures in it |
+| `js/aggro.js`, `js/flee.js` | who notices you, chases, gives up · ambushes and the chance to leave a fight |
 | `js/systems/` | Loot Boxes, achievements, viewers, Showrunner |
 | `js/map/`, `js/walk.js` | your streets, GPS and tap to walk (from EPIC) |
 | `js/view/` | everything 3D |
 | `js/ui/`, `css/` | menus and popups |
 | `js/core/` | the save, the events, the numbers (`stats.js` has every formula) |
 | `tools/models/` | makes the 3D models: `floor1.py` to `floor3.py` creatures, `guides.py` guides and settlements, `gear.py` weapons and armour, `make_models.py` the rest |
-| `tools/preview.mjs` | draws any model, or a hero in gear, to a picture without a browser |
+| `js/customize/` | the Customize screen, and how a look becomes one model |
+| `tools/hero/` | makes the hero, hair, clothes and their little pictures; `shot.mjs` draws heroes to a picture |
+| `tools/preview.mjs` | draws any other model to a picture without a browser |
 
 House rules: no file name may start with an underscore (the site skips those), and every
 saved name starts with `crawler-world`, because EPIC lives on the same address.

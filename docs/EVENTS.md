@@ -16,10 +16,16 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 
 | Event | Facts |
 |---|---|
-| `fight.started` | `monster`, `level`, `levelGap`, `boss`, `easy` |
+| `fight.started` | `monster`, `level`, `levelGap`, `boss`, `easy`, `opening` (`ambush`, `pounce` or empty) |
 | `fight.charmed` | `monster` (it liked you and missed its first turn) |
 | `spell.cast` | `spell` |
 | `fight.won`, `fight.lost`, `fight.fled` | `monster`, `levelGap`, `turns`, `hitsTaken`, `perfects`, `weapon`, `ownsWeapon`, `boss`, `easy`, `myHealth`, `spells` (how many you cast), `tired` (no stamina left) |
+| `monster.noticed`, `monster.warned` | `monster`, `levelGap`, `temper`, `boss`, `onFoot` (walking with GPS), `does` (`chase`, `warn`, `run`) · without `does` |
+| `chase.started`, `chase.caught` | the same (once for a whole pack) |
+| `chase.lost` | the same, `how` (`sight`, `far`, `tired`, `home`, `room`, and on real walks `still`, `time`), `seconds` |
+| `ambush.made` | `monster`, `levelGap`, `boss`, `onFoot` |
+| `run.failed` | `monster` (tried to leave a fight and couldn't) |
+| `sneak.on`, `sneak.off` | `onFoot` |
 | `boss.near` | `monster`, `tier`, `levelGap`, `roams` (a street-corner or roaming boss is within 120 m, once each) |
 | `roamer.saw` | `monster` (a roaming boss has noticed you and is on its way) |
 | `boss.beaten` | `monster`, `turns`, `tier` (`neighbourhood`, `borough` ...), `lair` (which corner; empty at a Stairwell), `roams` |
@@ -38,6 +44,8 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `snack.eaten` | `snack` |
 | `food.bought` | `item`, `id`, `n`, `gold` (what it cost), `room`, `here` (eaten at the counter), `special` ([ADD-FOOD.md](ADD-FOOD.md)) |
 | `viewers.changed`, `viewers.mark` | `by`, `viewers` · `viewers`, `mark` (a Patron Box is due) |
+| `look.changed` | `first` (true for a new crawler) |
+| `wardrobe.gained` | `id`, `name`, `slot`: something new to wear |
 | `saferoom.entered`, `saferoom.left`, `saferoom.moved` | `key`, `room` (which kind), `fresh` (first time in this kind) |
 | `room.rested`, `keeper.met` | `room`, `healed` (false while the healing is on its wait) · `room`, `gave` |
 | `visible.changed` | `visible` |
@@ -63,6 +71,7 @@ mine.friends.push('abc'); save();
 | Field | What |
 |---|---|
 | `id` | a random name for this save |
+| `wardrobe` | `own`, `fresh` (ids of earned things to wear), `looks` (saved looks). See [Customize](CUSTOMIZE.md) |
 | `hero` | `look`, `name`, `level`, `xp`, `health`, `stamina`, `mana` (null = full), `points` (put into each stat), `healAt` (when a rest heals again), `boosts`, `species`, `class` (ids, missing until chosen) |
 | `bag` | items: `{ id, kind, item, tier, level, floor }`, and the marks `isNew`, `loved`, `junk` ([BAG.md](BAG.md)) |
 | `quick`, `bagView` | quick slots (null = they fill themselves) · the open tab and sorting |

@@ -303,6 +303,37 @@ def d_safe_room():
     p.m.mesh(pillow([(-.27, -.27), (.27, -.27), (.27, .27), (-.27, .27)], .03, .1), wn, 'root', (-1.12, 1.75, .17), glow=True); p.box((-1.12, 1.75, .19), (.03, .3, .03), wd); p.box((-1.12, 1.75, .19), (.3, .03, .03), wd)
     p.box((1.15, 1.0, .35), (.36, .85, .32), c('#ff3d7f', 0, 'gloss'), soft=10., n=5); p.box((1.08, 1.22, .66), (.22, .46, .03), c('#bff4ff'), glow=True); [p.ball((1.08 + x, y, .7), (.055, .075, .04), c(k, 0, 'gloss')) for (x, y, k) in ((-.12, 1.45, '#ffb52e'), (0, 1.45, '#7a5cff'), (.12, 1.45, '#35e0c2'), (-.12, 1.2, '#ff6a4a'), (0, 1.2, '#ffd24a'), (.12, 1.2, '#4aa8ff'), (-.12, .95, '#7ae05a'), (0, .95, '#ff8ac0'))]; p.box((1.4, 1.35, .68), (.05, .14, .03), c('#2a1c3a', 0, 'gloss'))
     p.m.mesh(tube([(-.74, 2.55, .2), (-.8, 2.75, .5), (-.8, 2.6, .72)], .03, 6, 9), go, 'root'); p.ball((-.8, 2.45, .72), (.13, .17, .13), wn, glow=True); p.spin([(0, .12), (.09, .1), (.16, 0), (0, 0)], go, (-.8, 2.56, .72), n=12); return p
+# ---- the slim versions, for narrow streets: flat backs, made to stand flush against a wall (content/map-things.js)
+def d_safe_door():
+    """a Safe Room's front door on its own: lamp, little roof, doormat"""
+    p = P(); c = p.c; wa = c('#f0dcc0', 0, 'stone'); wd = c('#9a5f3a', 0, 'wood'); gr = c('accent', 0, 'gloss', '#35c9a8'); go = c('#ffca5a', 0, 'metal'); wn = c('bulb', 0, 'skin', '#ffe3a0')
+    p.box((0, .07, .22), (.92, .09, .46), c('#8c85ab', 0, 'stone'), soft=9., n=5); p.box((0, .18, .36), (.62, .04, .24), c('#b7584a', 0, 'cloth'), soft=10.)
+    p.box((0, 1.5, -.1), (.92, 1.45, .13), wa, soft=12., n=6); p.box((0, 1.33, .05), (.6, 1.2, .08), gr, soft=9., n=5); [p.box((x, .75, .135), (.2, .3, .03), c('accent', -.16, 'gloss', '#35c9a8')) for x in (-.27, .27)]
+    p.m.mesh(pillow([(math.cos(t) * .4, math.sin(t) * .4) for t in np.linspace(0, pi, 12)], .03, .1), wn, 'root', (0, 1.75, .14), glow=True); p.ball((.42, 1.25, .18), .075, go)
+    [p.box((s * .72, 1.33, .06), (.11, 1.24, .12), wd) for s in (1, -1)]; p.box((0, 2.6, .06), (.86, .12, .14), wd)
+    p.m.mesh(pillow([(-1.05, 0), (0, .72), (1.05, 0), (.95, -.16), (0, .46), (-.95, -.16)], .4, .16), c('#c2453f', 0, 'wood'), 'root', (0, 2.92, .1)); p.m.mesh(pillow([(-.8, 0), (0, .52), (.8, 0)], .16, .12), wa, 'root', (0, 2.88, -.06)); p.ball((0, 3.08, .12), .1, wn, glow=True)
+    p.m.mesh(tube([(-.86, 2.3, .1), (-.92, 2.45, .32), (-.92, 2.32, .46)], .028, 6, 9), go, 'root'); p.ball((-.92, 2.17, .46), (.12, .16, .12), wn, glow=True); p.spin([(0, .12), (.09, .1), (.15, 0), (0, 0)], go, (-.92, 2.27, .46), n=12); return p
+def d_stair_arch():
+    """the way down as a barred archway"""
+    p = P(); c = p.c; rnd = random.Random(8); go = c('accent', 0, 'metal', '#ffb52e'); dk = c('#120c1c'); ir = c('#5d5680', 0, 'metal')
+    for s in (1, -1):
+        for i in range(4): p.box((s * .92, .3 + .56 * i, -.02), A(.22, .27, .26) * rnd.uniform(.94, 1.06), c('#6f6890', rnd.uniform(-.1, .12), 'stone'), soft=7.)
+    for t in np.linspace(0, pi, 8): p.box((math.cos(t) * .92, 2.42 + math.sin(t) * .8, -.02), (.21, .2, .26), c('#8c85ab', rnd.uniform(-.1, .1), 'stone'), R=rz(t), soft=7.)
+    p.m.mesh(pillow([(-.8, 0), (.8, 0), (.8, 2.42)] + [(math.cos(t) * .8, 2.42 + math.sin(t) * .7) for t in np.linspace(.2, pi - .2, 9)] + [(-.8, 2.42)], .03, .14), dk, 'root', (0, .02, -.2)); [p.box((0, .2 - .06 * i, .42 - .24 * i), (.85 - .04 * i, .07, .15), c('#a79fc6', -.09 * i, 'stone'), soft=8.) for i in range(3)]
+    p.ball((0, 3.32, .16), .16, go); p.ball((0, 3.32, .28), .08, c('bulb', 0, 'skin', '#ffe7a0'), glow=True)
+    b = p.m.bone('gate', (0, 0, .14), 'root')
+    for x in np.linspace(-.6, .6, 5): p.rod((x, .3, .14), (x, 2.4 + .5 * math.cos(x * 1.5), .14), .045, ir, b); p.m.mesh(spike(.16, .07, 6), go, b, (x, 2.4 + .5 * math.cos(x * 1.5), .14))
+    for y in (.75, 1.75): p.rod((-.74, y, .14), (.74, y, .14), .05, go, b)
+    p.box((0, 1.25, .22), (.22, .25, .09), go, b, soft=5.); p.ball((0, 1.29, .32), (.05, .05, .03), dk, b); p.box((0, 1.2, .32), (.022, .08, .03), dk, b); return p
+def d_entrance_arch():
+    """the dungeon's way in for narrow streets: a lit archway, steps going down, the show's eye over it"""
+    p = P(); c = p.c; rnd = random.Random(4); go = c('accent', 0, 'metal', '#ffb52e'); dk = c('#171022', 0, 'skin'); bu = c('bulb', 0, 'skin', '#ffe9a0')
+    [p.box((x, .06, z), A(.24, .09, .2) * rnd.uniform(.85, 1.1), c('#8f8aa3', rnd.uniform(-.15, .1), 'stone'), R=ry(rnd.uniform(-.3, .3)), soft=7.) for x, z in ((-1.0, .5), (-.55, .66), (0, .7), (.55, .66), (1.0, .5))]
+    p.m.mesh(pillow([(-.86, 0), (.86, 0), (.86, 2.3)] + [(math.cos(t) * .86, 2.3 + math.sin(t) * .8) for t in np.linspace(.2, pi - .2, 9)] + [(-.86, 2.3)], .03, .14), dk, 'root', (0, .02, -.18)); [p.box((0, .22 - .07 * i, .4 - .2 * i), (.82 - .04 * i, .07, .14), c('#a59fbd', -.12 * i, 'stone'), soft=8.) for i in range(3)]
+    for s in (1, -1): p.box((s * .98, 1.2, 0), (.2, 1.22, .22), c('#5b5378', 0, 'stone'), soft=8., n=5); p.box((s * .98, .2, 0), (.27, .2, .28), c('#7b7498', 0, 'stone'), soft=8.); p.box((s * .98, 2.42, 0), (.26, .1, .28), go, soft=8.)
+    arc = [(math.cos(t) * .98, 2.5 + math.sin(t) * .82, 0) for t in np.linspace(0, pi, 9)]; p.m.mesh(tube(arc, .17, 9, 28), c('#4a2f6a', 0, 'metal'), 'root')
+    for t in np.linspace(.15, pi - .15, 8): p.ball((math.cos(t) * .98, 2.5 + math.sin(t) * .82, .18), .07, bu, glow=True, n=2)
+    p.m.mesh(pillow([(-.5, 0), (-.24, .24), (0, .32), (.24, .24), (.5, 0), (.24, -.24), (0, -.32), (-.24, -.24)], .13, .12), c('#fff4e0', 0, 'gloss'), 'root', (0, 3.42, .1)); p.ball((0, 3.42, .25), (.19, .19, .08), c('accent2', 0, 'gloss', '#ff3d7f')); p.ball((0, 3.42, .32), (.09, .09, .05), c('#1a1026', 0, 'gloss')); p.ball((.04, 3.47, .36), (.03, .03, .02), c('#ffffff'), glow=True, n=2); return p
 def d_loot_box():
     """painted by tier (content/loot-boxes.js): body, trim, glow"""
     p = P(); c = p.c; bo = c('body', 0, 'wood', '#7a4a2e'); bd = c('body', -.2, 'wood', '#7a4a2e'); tr = c('trim', 0, 'metal', '#d08a4a'); gl = c('glow', 0, 'skin', '#ffb070'); lid = p.m.bone('lid', (0, .78, -.5), 'root')

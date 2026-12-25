@@ -41,3 +41,22 @@ export function demoTile(z, tx, ty) {
   { const r = []; for (let y = Y0 - 60; y <= Y1 + 60; y += 30) r.push(RX + river(y) - RW, y); for (let y = Y1 + 60; y >= Y0 - 60; y -= 30) r.push(RX + river(y) + RW, y); poly(water, { class: 'river' }, r); }
   const out = new W(); for (const [n, f] of [['landuse', use], ['park', parks], ['water', water], ['transportation', roads], ['building', bld]]) { const l = layer(n, f); if (l) out.by(3, l); } return new Uint8Array(out.b);
 }
+/* ---------- OLD TOWN (?town=old): crooked blocks of houses that touch, lanes about 11 metres from wall to wall, closed courtyards
+   and a square here and there. The hardest place to find room in: docs/MAP-THINGS.md ---------- */
+export function oldTownTile(z, tx, ty) {
+  const tm = tileMetres(z, ty), k = EXT / tm, ox = (tx % 64) * tm, oy = (ty % 64) * tm, X0 = ox - 90, Y0 = oy - 90, X1 = ox + tm + 90, Y1 = oy + tm + 90, U = 74, V = 62, turn = .43, ct = Math.cos(turn), st = Math.sin(turn);
+  const node = (i, j) => { const x = i * U + (hash2(i, j, 21) - .5) * 26, y = j * V + (hash2(j, i, 22) - .5) * 22; return [x * ct - y * st, x * st + y * ct]; }, px = (r) => r.flatMap(([x, y]) => [Math.round((x - ox) * k), Math.round((y - oy) * k)]), seen = (r) => r.some(([x, y]) => x > X0 && x < X1 && y > Y0 && y < Y1);
+  const ring = (r) => { let a = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a < 0 ? [...r].reverse() : r; }, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const shrink = (q, d) => { const n = q.length, L = q.map((p, i) => { const r = q[(i + 1) % n], l = Math.hypot(r[0] - p[0], r[1] - p[1]), nx = -(r[1] - p[1]) / l, ny = (r[0] - p[0]) / l; return [p[0] + nx * d, p[1] + ny * d, (r[0] - p[0]) / l, (r[1] - p[1]) / l]; }); return L.map((b, i) => { const a = L[(i + n - 1) % n], c = a[2] * b[3] - a[3] * b[2], t = ((b[0] - a[0]) * b[3] - (b[1] - a[1]) * b[2]) / c; return [a[0] + a[2] * t, a[1] + a[3] * t]; }); };
+  const roads = [], use = [], bld = [], poly = (list, p, ...rs) => list.push({ t: 3, p, g: rs.map((r, i) => px(i ? [...ring(r)].reverse() : ring(r))) }), c = [X0, X1].flatMap((x) => [Y0, Y1].map((y) => [(x * ct + y * st) / U, (y * ct - x * st) / V]));
+  const i0 = Math.floor(Math.min(...c.map((p) => p[0]))) - 1, i1 = Math.ceil(Math.max(...c.map((p) => p[0]))) + 1, j0 = Math.floor(Math.min(...c.map((p) => p[1]))) - 1, j1 = Math.ceil(Math.max(...c.map((p) => p[1]))) + 1;
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    const q = [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)]; if (!seen(q)) continue; const h = hash2(i, j, 31), big = (n) => ((n % 6) + 6) % 6 === 0, wide = big(j) ? 1.8 : 0;
+    roads.push({ t: 2, p: { class: big(j) ? 'secondary' : hash2(i, j, 33) < .25 ? 'path' : 'minor' }, g: [px([q[0], q[1]])] }, { t: 2, p: { class: hash2(i, j, 34) < .25 ? 'service' : 'minor' }, g: [px([q[0], q[3]])] }); poly(use, { class: 'residential' }, q);
+    const b = shrink(q, 5.6 + wide), R = prng(Math.floor(hash2(i, j, 35) * 1e9)); if (h < .06) { poly(bld, { render_height: 26, render_min_height: 0 }, shrink(b, 15)); continue; }   // a square with a church
+    if (h < .2) { poly(bld, { render_height: 17, render_min_height: 0 }, b, shrink(b, 10 + R() * 3)); continue; }   // one big house round a courtyard
+    const inn = shrink(b, 9 + R() * 4); for (let s = 0; s < 4; s++) { const a = b[s], e = b[(s + 1) % 4], a2 = inn[s], e2 = inn[(s + 1) % 4], n = 3 + Math.floor(R() * 3); let t = 0; for (let m = 0; m < n; m++) { const u = m === n - 1 ? 1 : (m + 1) / n + (R() - .5) * .1; if (R() > .04) poly(bld, { render_height: Math.round(9 + R() * 11), render_min_height: 0 }, [mix(a, e, t), mix(a, e, u), mix(a2, e2, u), mix(a2, e2, t)]); t = u; } }
+    if (R() < .4) { const m = shrink(inn, 7); poly(bld, { render_height: 5, render_min_height: 0 }, [m[0], m[1], mix(m[1], m[2], .4), mix(m[0], m[3], .4)]); }   // a shed in the yard
+  }
+  const out = new W(); for (const [n, f] of [['landuse', use], ['transportation', roads], ['building', bld]]) { const l = layer(n, f); if (l) out.by(3, l); } return new Uint8Array(out.b);
+}

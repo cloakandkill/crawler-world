@@ -20,7 +20,7 @@ export const redress = () => hero && wear(hero, LT.wornItems()), restyle = () =>
 export const today = () => new Date().toDateString();
 const face = () => snap('hob:' + RM.id, () => sculpt('models/rooms/hob.glb', RM.def.keeper.colours), { yaw: .25, face: true, zoom: .8 });
 const DO = {
-  exit: () => G.leaveRoom(), boxes: () => SC.boxes(G.openBox), screens: () => SC.show(), bag: () => SC.bag(), wardrobe: () => G.customize(),
+  exit: () => G.leaveRoom(), boxes: () => SC.boxes(G.openBox), screens: () => SC.show(), bag: () => SC.bag(), wardrobe: () => G.customize(), wardrobe: () => G.customize(),
   rest: () => SC.rest({ done: (r) => { UI.hudTick(); UI.toast(r.healed ? 'Good as new' : r.hurt ? `Rested. A rest heals you again in ${SC.mins(r.wait)}` : 'Rested. Nice chair, that', 2.8); emit('room.rested', { room: RM.id, healed: r.healed }); } }),
   board: () => SC.board(RM.place, { move: G.moveRoom }), door: () => (SC.ROOM_DOORS.length ? SC.ROOM_DOORS[0].act(RM.place) : UI.toast('Boarded up. Something is being built back there', 2.8)),
   /* the keeper: the day's free drink, then the counter (js/ui/shop.js) */
@@ -38,5 +38,5 @@ export const walkAnd = (job) => RM.view.goTo(job, () => use(job));
 /* once a second: what's on the televisions */
 export function screens(day) { RM.view?.show([{ top: 'Watching', big: fmt(viewers()), colour: ink('pink') }, { top: day ? 'Day' : 'Floor', big: day || String(S.floor.number), colour: ink('acid') }, { top: 'Tonight', big: RM.def?.special || 'YOU', colour: ink('cyan') }]); }
 /* names over things */
-const LABEL = { exit: ['stairs', 'Back outside'], boxes: ['box', 'Open boxes'], rest: ['heart', 'Rest'], board: ['help', 'Notices'], wardrobe: ['eye', 'Change your look'] };
+const LABEL = { exit: ['stairs', 'Back outside'], boxes: ['box', 'Open boxes'], rest: ['heart', 'Rest'], board: ['help', 'Notices'], wardrobe: ['eye', 'Change your look'], wardrobe: ['eye', 'Change your look'] };
 export function tags(W, H, memo) { const out = []; for (const { s, x, y, front } of RM.view.tagsAt(W, H)) { let ic = LABEL[s.job]?.[0], txt = LABEL[s.job]?.[1], c = ink('bone'); if (s.job === 'keeper') { txt = RM.def.keeper.name + ': food'; ic = 'can'; c = RM.def.sign.colour; } if (s.job === 'guide') { txt = GUIDES[guideHere()]?.short; c = ink('acid'); } if (s.job === 'boxes') { if (S.boxes.length) txt += ` (${S.boxes.length})`; c = ink('amber'); } if (s.job === 'door' && SC.ROOM_DOORS.length) { txt = SC.ROOM_DOORS[0].label; ic = 'door'; c = ink('violet'); } if (!txt || !front || x < -30 || x > W + 30 || y > H - 110) continue; out.push({ id: 'r:' + s.job, x: Math.max(52, Math.min(W - 52, x)), y: Math.max(y, 186), cls: 'place', colour: c, html: memo('r' + s.job + txt + RM.id, () => (ic ? [UI.icon(ic), txt] : [txt])) }); } return out; }

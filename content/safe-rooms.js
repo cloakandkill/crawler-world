@@ -22,7 +22,7 @@
             (0, 0 is the middle, z grows towards you), `turn` in quarter
             turns, `size`, and colours main / accent / accent2. A `job`
             makes it do something:
-              exit  boxes  rest  screens  bag  board  door
+              exit  boxes  rest  screens  bag  wardrobe  board  door
             Every room needs exit, boxes, rest and board (the checker looks).
    ===================================================================== */
 export const HOBS = 'Hobs are small, hairy and house-proud. Nobody hired them. They came with the buildings.';

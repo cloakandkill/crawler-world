@@ -2,7 +2,8 @@
    Everything without `get` in content/customize/wardrobe.js is everybody's from the start. */
 import { S, save } from '../core/save.js'; import { on, emit } from '../core/events.js'; import WARD from '../../content/customize/wardrobe.js'; import ACH from '../../content/achievements.js'; import LOOT from '../../content/loot-boxes.js'; import SCREEN from '../../content/customize/screen.js'; import { ITEM } from './look.js';
 const mine = () => { const w = (S.wardrobe ||= {}); w.own ||= []; w.fresh ||= []; w.looks ||= []; return w; }, TIERS = Object.keys(LOOT.tiers);
-export const owns = (id) => { const g = ITEM[id]?.get; return !g || mine().own.includes(id) || !!(g.achievement && S.achievements[g.achievement]); };
+let all = false; export const unlockAll = (on = true) => { all = on; };      // for testing: everything can be worn, nothing is given
+export const owns = (id) => { const g = ITEM[id]?.get; return !g || all || mine().own.includes(id) || !!(g.achievement && S.achievements[g.achievement]); };
 export const isFresh = (id) => mine().fresh.includes(id), seen = (id) => { const w = mine(); if (w.fresh.includes(id)) { w.fresh = w.fresh.filter((x) => x !== id); save(); } }, freshCount = () => mine().fresh.length;
 /* how to get something, in words */
 export const howTo = (id) => { const g = ITEM[id]?.get, W = SCREEN.words.earned; if (!g) return ''; if (g.achievement) { const a = ACH.find((x) => x.id === g.achievement); return W.achievement + (a ? `${a.name}. ${a.about}` : g.achievement); } return W.box + LOOT.tiers[g.box].name + W.boxLine; };

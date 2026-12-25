@@ -8,7 +8,7 @@
    ===================================================================== */
 import SET from '../content/settings.js'; import { WM } from './map/worldmap.js'; import { routeTo } from './map/path.js'; import { emit } from './core/events.js'; import { S, save } from './core/save.js'; import { tire } from './core/stats.js'; import STATS from '../content/stats.js'; import { clamp, dist, metresBetween } from './util.js';
 const W = SET.walk, SAFE = SET.safety;
-export const ME = { x: 0, z: 0, lat: SET.defaultPlace.lat, lon: SET.defaultPlace.lon, dir: 0, moving: false, speed: 0, mode: 'tap', route: null, goal: null, still: 0, walked: 0, tooFast: false, ready: false, gps: { on: false, state: 'off', acc: 0, at: 0, kmh: 0 }, onShift: [] };
+export const ME = { x: 0, z: 0, lat: SET.defaultPlace.lat, lon: SET.defaultPlace.lon, dir: 0, moving: false, speed: 0, mode: 'tap', route: null, goal: null, pace: 1, still: 0, walked: 0, tooFast: false, ready: false, gps: { on: false, state: 'off', acc: 0, at: 0, kmh: 0 }, onShift: [] };
 let watch = null, fix = null, anchor = null, slowFor = 0, stillSince = 0;
 export const mayTap = () => SET.tapToWalk === 'everyone' || (SET.tapToWalk === 'owner' && ownerPhone());
 function ownerPhone() { try { if (new URLSearchParams(location.search).has('owner')) localStorage.setItem('crawler-world/owner', '1'); return localStorage.getItem('crawler-world/owner') === '1'; } catch (e) { return false; } }
@@ -43,7 +43,7 @@ export function walkTick(dt) {
     const G = W.gps, m = WM.toMap(fix.lat, fix.lon); if (m.shift) shifted(m.shift); if (!anchor || dist(anchor[0], anchor[1], m.x, m.z) > 400) { anchor = [m.x, m.z]; if (dist(ME.x, ME.z, m.x, m.z) > 400) { ME.x = m.x; ME.z = m.z; } }
     const dead = clamp(fix.acc * G.deadZone, G.minMetres, G.maxMetres); if (dist(anchor[0], anchor[1], m.x, m.z) > dead || ME.speed > G.walkSpeed) { anchor[0] = m.x; anchor[1] = m.z; } const k = 1 - Math.exp(-dt * G.follow); ME.x += (anchor[0] - ME.x) * k; ME.z += (anchor[1] - ME.z) * k;
   } else if (ME.route?.length) {
-    let left = W.tapSpeed * dt; while (left > 0 && ME.route.length) { const [tx, tz] = ME.route[0], d = dist(ME.x, ME.z, tx, tz); if (d <= left) { ME.x = tx; ME.z = tz; ME.route.shift(); left -= d; } else { ME.x += (tx - ME.x) / d * left; ME.z += (tz - ME.z) / d * left; left = 0; } } if (!ME.route.length) { ME.route = null; emit('walk.arrived'); }
+    let left = W.tapSpeed * (ME.pace || 1) * dt; while (left > 0 && ME.route.length) { const [tx, tz] = ME.route[0], d = dist(ME.x, ME.z, tx, tz); if (d <= left) { ME.x = tx; ME.z = tz; ME.route.shift(); left -= d; } else { ME.x += (tx - ME.x) / d * left; ME.z += (tz - ME.z) / d * left; left = 0; } } if (!ME.route.length) { ME.route = null; emit('walk.arrived'); }
   }
   /* only tapping tires you, and only down in the dungeon. Going back to GPS moves you but gives nothing back */
   const step = dist(ox, oz, ME.x, ME.z); if (ME.mode === 'tap' && step > 0 && step < 60 && S.floor.number > 0) tire(step * STATS.stamina.per100Metres / 100, 'walk');
