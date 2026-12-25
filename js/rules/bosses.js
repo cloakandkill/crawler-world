@@ -12,7 +12,7 @@ export default {
     for (const p of list) {
       if (Date.now() - (S.lairs[p.key] || 0) < (o.backAfterHours ?? 20) * 36e5) continue; const at = WM.at(p.lat, p.lon); if (FL.places.some((q) => dist(q.x, q.z, at.x, at.z) < 45) || FL.monsters.some((q) => q.lair && q.lair !== p.key && dist(q.x, q.z, at.x, at.z) < 60)) continue;
       here.add(p.key); let m = FL.monsters.find((q) => q.lair === p.key); if (!m) { const type = o.list[hash32(p.key + S.floor.seed) % o.list.length]; FL.monsters.push(m = { id: 'lair:' + p.key, type, level: MONSTERS[type].level, boss: true, lair: p.key, kind: o.kind, x: at.x, z: at.z, born: g.time }); }
-      m.x = at.x; m.z = at.z; if (dist(at.x, at.z, ME.x, ME.z) < NEAR && !o.told[p.key]) { o.told[p.key] = true; emit('boss.near', { monster: m.type, tier: MONSTERS[m.type].tier, levelGap: m.level - S.hero.level }); }
+      if (!m.away) { m.x = at.x; m.z = at.z; } m.hx = at.x; m.hz = at.z; if (dist(at.x, at.z, ME.x, ME.z) < NEAR && !o.told[p.key]) { o.told[p.key] = true; emit('boss.near', { monster: m.type, tier: MONSTERS[m.type].tier, levelGap: m.level - S.hero.level }); }
     }
     for (const m of FL.monsters.filter((q) => q.lair && q.kind === o.kind && !here.has(q.lair))) { g.world.drop(m.id); FL.monsters.splice(FL.monsters.indexOf(m), 1); }
   },
