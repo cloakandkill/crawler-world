@@ -1,51 +1,8 @@
 """
-CRAWLER WORLD: beards, eyewear, and what hangs on necks, hands, waists and backs (guide: docs/HEROES.md).
+CRAWLER WORLD: eyewear, and what hangs on necks, hands, waists and backs (guide: docs/HEROES.md).
 push = how a piece moves out over thick clothes underneath: 'out' (all round the body), 'back' (straight backwards)
 """
 from bits import *; import body as _B
-# ====================================================================== beards: a coat of hair laid on the jaw
-MO = A(0, 2.189, .2)
-def beard(name, line, thick, add=None, tris=1300, low=2.075, strands=70., streak=.0045, moust=None, hole=(.046, .0125), res=.0075, sharp=2):
-    """line: how high it reaches [(angle from the front in degrees, height)]. thick(angle, height) -> how thick in model units"""
-    o = Thing(name, 'beard', 6, bone='head'); C = Clay(.03)
-    if add: add(C)
-    def f(P):
-        a = np.degrees(np.arctan2(np.abs(P[:, 0]), P[:, 2] + .02)); y = P[:, 1]; top = np.interp(a, [k[0] for k in line], [k[1] for k in line]); m = ss(top - y, -.004, .016) * ss(y, low, low + .03) * ss(np.interp(a, [k[0] for k in line][-1:], [0.]) + line[-1][0] + 4 - a, 0, 6); t = thick(a, y) * m
-        if moust is not None: x = np.abs(P[:, 0]); mm = ss(np.interp(x, moust[0], moust[1]) - y, -.003, .008) * ss(y - np.interp(x, moust[0], moust[2]), -.003, .006) * (x < moust[0][-1]) * (P[:, 2] > .1); t = np.maximum(t, mm * moust[3])
-        q = HEAD_F(P) - t + .008 * (t < .003); q = smax(q, -ell(P, MO, (*hole, .06)), .004)
-        if C.S: q = smin(q, C(P), .02)
-        w = noise(P, 13, 3); return q + streak * np.cos(P[:, 0] * strands + w * 1.4 + a * .02) * ss(t, .0, .012) * .8 + .0015
-    lo, hi = A(-.22, 1.72 if C.S else 2.0, -.08), A(.22, 2.36, .34 if C.S else .3); h = lambda V: np.where(np.cos(V[:, 0] * strands + noise(V, 13, 3) * 1.4) > .55, -.16, 0.); VF = mesh(f, res, tris, lo, hi, sharp=sharp); o.add(VF, 'hair', 0, 'hair', 'head' if not C.S else (lambda V: weights(V, np.ones(len(V)))), field=f, ao=.7, pat=False, shades=h, region=0); return o
-FULL = [(0, 2.168), (12, 2.17), (16, 2.205), (28, 2.2), (52, 2.215), (74, 2.245), (88, 2.33), (100, 2.34)]; STA = ([0, .012, .03, .048, .06], [2.222, 2.226, 2.219, 2.2, 2.18], [2.2, 2.199, 2.196, 2.178, 2.16])
-@piece
-def beard_short(): return beard('beard_short', FULL, lambda a, y: .014 + 0 * a, moust=(*STA, .013), tris=1300)
-@piece
-def beard_full(): return beard('beard_full', FULL, lambda a, y: .034 - .012 * ss(a, 50, 95) + .01 * ss(y, 2.16, 2.1) * ss(a, 60, 20), moust=(*STA, .02), low=2.06, tris=1500)
-@piece
-def beard_long(): return beard('beard_long', FULL, lambda a, y: .032 - .01 * ss(a, 50, 95), lambda c: c.limb([(0, 2.11, .13), (0, 2.0, .16), (0, 1.88, .175), (.004, 1.8, .165)], [.082, .076, .05, .012]), moust=(*STA, .022), tris=1700, res=.0085)
-@piece
-def beard_goatee(): return beard('beard_goatee', [(0, 2.168), (9, 2.17), (13, 2.2), (18, 2.19), (24, 2.1)], lambda a, y: .02 + 0 * a, lambda c: c.limb([(0, 2.105, .165), (0, 2.06, .185), (0, 2.02, .185)], [.028, .022, .005]), moust=(*STA, .012), tris=700)
-@piece
-def beard_moustache(): return beard('beard_moustache', [(0, 1.5), (5, 1.5)], lambda a, y: 0 * a, moust=([0, .012, .03, .05, .068], [2.223, 2.23, 2.226, 2.206, 2.172], [2.199, 2.197, 2.19, 2.168, 2.15], .02), tris=600, res=.0055, hole=(.03, .006))
-@piece
-def beard_handlebar():
-    def add(c):
-        for s in (1, -1): c.limb([(s * .008, 2.212, .232), (s * .04, 2.206, .222), (s * .075, 2.19, .198), (s * .098, 2.206, .19), (s * .094, 2.226, .19)], [.014, .017, .012, .008, .003], .008)
-    return beard('beard_handlebar', [(0, 1.5), (5, 1.5)], lambda a, y: 0 * a, add, tris=800, res=.005, streak=.002)
-@piece
-def beard_chops(): return beard('beard_chops', [(0, 1.5), (27, 1.5), (30, 2.18), (44, 2.225), (60, 2.24), (76, 2.26), (90, 2.33), (100, 2.34)], lambda a, y: .03 - .008 * ss(a, 60, 95), low=2.09, tris=1200)
-@piece
-def beard_braided():
-    def add(c):
-        c.ball((0, 2.09, .16), (.05, .04, .04)); y = 2.05
-        for i in range(7): c.ball(((-1) ** i * .012, y - i * .034, .18 - i * .003), (.026 - i * .0014, .024, .022), .008)
-        c.ball((0, y - 7.4 * .034, .16), (.017, .035, .015), .006)
-    o = beard('beard_braided', FULL, lambda a, y: .02 + 0 * a, add, moust=(*STA, .015), tris=1700, res=.0075); hoop(o, (0, 1.822, .162), (.017, .017), .007, 'main', 'metal', rot(90), W='head'); return o
-@piece
-def beard_wizard(): return beard('beard_wizard', FULL, lambda a, y: .036 - .01 * ss(a, 50, 95), lambda c: (c.limb([(0, 2.1, .13), (.0, 1.95, .19), (.03, 1.78, .21), (-.01, 1.62, .2), (.02, 1.52, .19)], [.095, .095, .07, .038, .006]), [c.limb([(s * .02, 2.21, .23), (s * .07, 2.15, .21), (s * .1, 2.04, .21)], [.017, .017, .003], .01) for s in (1, -1)]), moust=(*STA, .02), tris=2000, res=.0095) if False else beard('beard_wizard', FULL, lambda a, y: .036 - .01 * ss(a, 50, 95), lambda c: (c.limb([(0, 2.1, .13), (.0, 1.98, .185), (.02, 1.86, .2), (-.01, 1.78, .19)], [.095, .092, .06, .012]), [c.limb([(s * .02, 2.21, .23), (s * .07, 2.15, .21), (s * .1, 2.04, .21)], [.017, .017, .003], .01) for s in (1, -1)]), moust=(*STA, .02), tris=1900, res=.009)
-@piece
-def beard_forked(): return beard('beard_forked', FULL, lambda a, y: .026 - .008 * ss(a, 50, 95), lambda c: [c.limb([(s * .035, 2.1, .14), (s * .05, 2.02, .17), (s * .062, 1.93, .175)], [.048, .036, .005], .012) for s in (1, -1)], moust=(*STA, .018), tris=1500, res=.008)
-
 # ====================================================================== on the face
 EX, EY = .079, 2.32
 def glasses(name, pts=None, r=(.05, .042), th=.0052, src='main', mat='gloss', lens=None, glass='trim', z=.236, y=EY - .002, w=EX, wrap=16, arms=True, lensmat='glass', bridge=.016, tilt=0., n=22):

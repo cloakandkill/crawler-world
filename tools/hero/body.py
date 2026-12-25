@@ -7,7 +7,7 @@ from clay import *
 EYE = (.079, 2.322)                      # the middle of an eye, seen from the front
 def rot(x=0, y=0, z=0): return ry(D(y)) @ rx(D(x)) @ rz(D(z))
 
-def head_clay():
+def head_clay(nose=True, ears=True):
     g = Clay(.03)
     g.ball((0, 2.375, -.03), (.186, .19, .212)); g.ball((0, 2.33, .03), (.168, .17, .165), .05)                       # skull, face
     g.box((0, 2.215, .045), (.101, .088, .108), .076, .07); g.ball((0, 2.125, .122), (.06, .042, .052), .05); g.both(lambda s: g.cone((s * .035, 2.135, .12), (s * .09, 2.172, .02), .043, .049, .05))                # jaw, chin
@@ -18,13 +18,16 @@ def head_clay():
     g.both(s_)
     g.both(lambda s: g.ball((s * .08, 2.318, .232), (.058, .036, .044), .035, rot(0, s * 18, 0), cut=True))                # eye sockets
     g.both(lambda s: g.ball((s * .079, 2.32, .1455), (.052, .046, .046), .012))                                         # eyeballs behind the lids
-    g.cone((0, 2.36, .178), (0, 2.262, .235), .0155, .0235, .03); g.ball((0, 2.252, .236), (.025, .022, .025), .014)       # nose
-    g.both(lambda s: g.ball((s * .024, 2.246, .216), (.0165, .0155, .02), .012)); g.both(lambda s: g.ball((s * .0125, 2.231, .23), (.0075, .008, .011), .006, cut=True))
+    if nose:                                                                                                       # one closed shape: nostrils are painted under it (nostrils()), never cut into it
+        g.cone((0, 2.362, .176), (0, 2.264, .234), .0165, .0225, .03); g.ball((0, 2.254, .236), (.0245, .021, .0245), .016)
+        g.cone((0, 2.345, .165), (0, 2.258, .205), .017, .027, .02)                                                # solid all the way back into the face: without it you see through behind the nostrils
+        g.both(lambda s: g.ball((s * .0235, 2.2475, .217), (.0165, .015, .0195), .014))
     g.ball((0, 2.19, .158), (.07, .05, .045), .035)                                                                    # round the mouth
     g.ball((0, 2.2, .1965), (.042, .0095, .013), .014); g.ball((0, 2.178, .1965), (.036, .0115, .014), .014); g.box((0, 2.1895, .216), (.05, .0014, .016), .001, .007, cut=True)   # lips
     def ear(s):
         R = rot(4, s * -22, s * -6); c = A(s * .192, 2.305, -.028); g.ball(c, (.02, .054, .036), .016, R); g.ball(c + A(s * .017, .008, .012), (.011, .036, .021), .01, R, cut=True); g.ball(c + A(s * .006, -.04, .008), (.013, .017, .016), .012, R); g.ball(c + A(s * -.002, -.002, .03), (.008, .014, .009), .01)
-    g.both(ear); return g
+    if ears: g.both(ear)
+    return g
 def neck(g):
     g.cone((0, 1.9, -.035), (0, 2.16, -.035), .088, .08, .05)
     g.both(lambda s: g.cone((s * .03, 1.955, .055), (s * .088, 2.17, -.03), .017, .018, .03)); g.ball((0, 2.045, .045), (.018, .025, .02), .03)
@@ -87,13 +90,22 @@ def body_weights(P):
 def soft_cheeks(V, k=.72):
     """light falls on the cheeks as if they were rounder than they are, so that a face has no hard patches of shade"""
     g = Clay(.1); g.ball((0, 2.365, -.02), (.19, .2, .21)); g.ball((0, 2.215, .05), (.125, .14, .145)); n = grad(WHOLE, V, .004); m = grad(g, V, .01); x, y, z = np.abs(V[:, 0]), V[:, 1], V[:, 2]
-    w = k * ss(x, .032, .06) * ss(z, .0, .07) * ss(y, 2.09, 2.125) * ss(y, 2.312, 2.28) * ss(x, .185, .165); n = n * (1 - w)[:, None] + m * w[:, None]; return n / np.linalg.norm(n, axis=1)[:, None]
+    w = k * off_nose(V) * ss(x, .012, .034) * ss(z, .0, .07) * ss(y, 2.09, 2.125) * ss(y, 2.312, 2.28) * ss(x, .185, .165); n = n * (1 - w)[:, None] + m * w[:, None]; return n / np.linalg.norm(n, axis=1)[:, None]
+NOSELESS, EARLESS = head_clay(nose=False), head_clay(ears=False)
+def off_nose(V): return ss(NOSELESS(V), .007, .0015)                     # 1 on the cheeks and lip, 0 on the nose itself
+def nostrils(P): return np.where((P[:, 1] < 2.247) & (P[:, 2] > .19), np.sqrt(((np.abs(P[:, 0]) - .0135) / .0078) ** 2 + ((P[:, 2] - .2285) / .0105) ** 2) - 1, 4.) * .008
+def solid_head():
+    """stops the build when anything goes straight through the head (a gap behind the nose, say)"""
+    from skimage.measure import euler_number
+    g = np.stack(np.meshgrid(np.arange(-.26, .26, .004), np.arange(2.1, 2.6, .004), np.arange(-.27, .3, .004), indexing='ij'), -1); n = 1 - euler_number(WHOLE(g.reshape(-1, 3)).reshape(g.shape[:3]) < 0, 3)
+    if n: raise ValueError(f'{n} hole(s) straight through the head: look behind the nose and the ears')
 def make(quality=1.):
     """the skin, cut into parts so that the face and hands get the most triangles"""
-    o = Out('body'); q = quality; W_ = body_weights; ov = .02
+    solid_head(); o = Out('body'); q = quality; W_ = body_weights; ov = .02
     hs = lambda P: np.maximum(arm_t(P, 1)[0] * (P[:, 0] > 0), arm_t(P, -1)[0] * (P[:, 0] < 0)); isarm = lambda P: np.maximum(arm_share(P, 1)[0] * (P[:, 0] > 0), arm_share(P, -1)[0] * (P[:, 0] < 0)) > .5
     lip = lambda P: np.where(P[:, 2] > .15, np.sqrt((P[:, 0] / .047) ** 2 + ((P[:, 1] - 2.1885) / .0235) ** 2) - 1, 9.) * .02
-    V, F = mesh(WHOLE, .0078, int(6200 * q), (-.26, 2.06, -.27), (.26, 2.6, .3), lambda P: P[:, 1] > 2.085); o.add((V, F), 'skin', 0, 'human', W_, N=soft_cheeks(V), field=WHOLE, ao=1.05, pat=False, ao_min=.2)
+    V, F = mesh(WHOLE, .0066, int(7600 * q), (-.26, 2.06, -.27), (.26, 2.6, .3), lambda P: P[:, 1] > 2.085); o.add((V, F), 'skin', 0, 'human', W_, N=soft_cheeks, field=WHOLE, ao=1.05, pat=False, ao_min=.2, paint=[(nostrils, 'skin', -.62)])
+    f = o.parts[-1]; x, y, z = np.abs(f['V'][:, 0]), f['V'][:, 1], f['V'][:, 2]; w = ss(x, .075, .05) * ss(z, .13, .16) * ss(y, 2.205, 2.216) * ss(y, 2.33, 2.3); f['O'] = np.maximum(f['O'], .8 * w)            # no black pits beside the nose
     cut = ARM_L[2] + .012
     V, F = mesh(WHOLE, .0135, int(6400 * q), (-.92, .95, -.3), (.92, 2.15, .3), lambda P: (P[:, 1] < 2.085 + ov) & np.where(isarm(P), hs(P) < cut + ov, P[:, 1] > 1.06 - ov)); o.add((V, F), 'skin', 0, 'human', W_, field=WHOLE, pat=False, ao_min=.2)
     for s in (1, -1):

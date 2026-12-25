@@ -80,6 +80,10 @@ export default {
     { id: 'beard_braided', slot: 'beard', name: 'Braided beard', part: 'beard_braided', colours: ['#d8a04a'] },
     { id: 'beard_wizard', slot: 'beard', name: 'Wizard beard', part: 'beard_wizard' },
     { id: 'beard_forked', slot: 'beard', name: 'Forked beard', part: 'beard_forked' },
+    { id: 'beard_boxed', slot: 'beard', name: 'Boxed beard', part: 'beard_boxed' },
+    { id: 'beard_vandyke', slot: 'beard', name: 'Van Dyke', part: 'beard_vandyke' },
+    { id: 'beard_walrus', slot: 'beard', name: 'Walrus', part: 'beard_walrus' },
+    { id: 'beard_twoplaits', slot: 'beard', name: 'Two plaits', part: 'beard_twoplaits', colours: ['#d8a04a'] },
     /* ---------- tops ---------- */
     { id: 'tee_plain', slot: 'top', name: 'Plain tee', part: 'top_tee', colours: ['#2b2838', '#2b2838', '#ffffff'] },
     { id: 'tee_still', slot: 'top', name: 'Still Here tee', part: 'top_tee', colours: ['#d8433c', '#b8302e', '#fff2d2'], print: 'still', printColours: ['#fff2d2', '#fff2d2', '#120a12'] },
