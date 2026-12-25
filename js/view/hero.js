@@ -39,7 +39,7 @@ export function dropHero(holder) { const u = holder?.userData; if (!u?.mesh) ret
 const HOLD = [[0, 0, 0], [.95, 0, .3], .78], GLOVE = [[.03, -.06, .02], [0, 0, .5], .62], SHIELD = [[.09, -.2, .02], [0, 1.3, .4], .8];
 const SPOT = { head: ['hat', [0, .1, 0], [0, 0, 0], .43], body: ['chest', [0, .1, .185], [0, 0, 0], .72], back: ['back', [0, .06, 0], [0, 0, 0], .8] };
 /* boots on the foot, pads on the shin: `on` on the item */
-const FEET = { foot: [[0, .06, 0], [0, 0, 0], .72], shin: [[0, 0, 0], [0, 0, 0], .62] };
+const FEET = { foot: [[0, .05, 0], [0, 0, 0], .68], shin: [[0, -.1, 0], [0, 0, 0], .62] };
 const gearOf = (it) => it && (ITEMS.weapons[it.item] || ITEMS.armour[it.item]);
 function hidden(worn = {}) { const h = {}, d = gearOf(worn.head); if (d?.model) { h.hat = true; if (d.hides?.includes('hair')) h.hair = true; if (d.hides?.includes('glasses')) h.eyewear = true; } if (gearOf(worn.back)?.model) h.back = true; if (gearOf(worn.hands)?.model) h.hands = true; return h; }
 export function wear(holder, worn = {}, done = false) {

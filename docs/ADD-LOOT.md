@@ -15,7 +15,7 @@
 A weapon with `ammo: 'pebble'` throws that model instead of itself; `boom: true` makes it land with a bang.
 
 **Armour:** copy one in `armour`; `slot` is `head`, `body`, `back`, `hands`, `legs` or `extra` (rings, belts, badges).
-`arm: 'L'` puts it on one arm (a shield); `bone: 'hips'` says what an extra hangs on.
+`arm: 'L'` puts it on one arm (a shield); `bone: 'belt'` says what an extra hangs on. `garment` says what kind of clothing it is.
 **Magic:** `effects: ['spite']` gives every one of them an effect. Effects, drawbacks, one of a kind pieces and what boxes roll at random:
 [Magic gear](MAGIC-GEAR.md).
 **Stats:** `stats: { strength: 1 }` on a weapon or armour adds to the wearer's stats, more at higher tiers ([STATS.md](STATS.md)).

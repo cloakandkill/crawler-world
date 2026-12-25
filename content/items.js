@@ -12,6 +12,10 @@
      hold: [[x, y, z], [turn x, y, z], size] in the hand, if it sits badly.
    armour: `slot` is head, body, back, hands, legs or extra (rings, belts, badges);
      `armour` works like power.
+   garment: what kind of clothing it is, so the hero knows what it replaces: helmet hat
+     crown tiara goggles · plate vest jacket shirt box · cape cloak pack bib · gloves mitts
+     gauntlet shield · boots shoes slippers pads · belt necklace collar ring anklet shorts
+     bag charm. on: 'foot' or 'shin' = where legs gear sits.
    effects: magic every one of these has, from content/effects.js. What a box can
      roll on top is in content/rolls.js, and one of a kind gear in content/uniques.js.
      wear: the same three numbers as hold, for where it sits.
@@ -149,7 +153,7 @@ const ITEMS = {
         { id: 'swig', name: 'Have a Swig', hurts: .3, ring: .95, rest: 3, heal: .22, about: 'Heals you. We are not doctors' },
       ],
     },
-    war_gauntlet: {
+    war_gauntlet: { garment: 'gauntlet',
       effects: ['iron_punch'], name: 'War Gauntlet', power: 7.5, stats: { strength: 1 }, model: 'war_gauntlet', icon: 'gauntlet', swing: 'punch', tier: 'gold',
       about: 'One glove. The other one is out there, winning without you.',
       hold: [[0, .1, 0], [3.14, 0, .55], .62],
@@ -226,35 +230,35 @@ const ITEMS = {
     },
   },
   armour: {
-    cone_helm:   { name: 'Traffic Cone Helm', slot: 'head', armour: 3, stats: { constitution: 1 }, model: 'cone_helm', main: '#ff7a2a', icon: 'helm', about: 'Visible from space, where most of your viewers are.' },
-    stop_plate:  { name: 'Stop Sign Breastplate', slot: 'body', armour: 5, stats: { constitution: 1 }, model: 'stop_plate', main: '#d8323c', icon: 'plate', about: 'A clear message. Monsters mostly cannot read.' },
-    duvet_cape:  { name: 'Duvet Cape', slot: 'back', armour: 3, stats: { constitution: 1 }, model: 'duvet_cape', main: '#7a8fe0', icon: 'cape', about: 'Four and a half tog of raw power.' },
-    oven_mitts:  { name: 'Battle Oven Mitts', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'oven_mitt', main: '#e0566a', icon: 'mitts', about: 'Rated to 220 degrees and one Lampjaw.' },
-    colander_helm: { name: 'Colander Helm', slot: 'head', armour: 3, stats: { intelligence: 1 }, model: 'colander_helm', main: '#c9d6e8', icon: 'helm', about: 'Full of holes, like most plans. Comes with spaghetti.' },
-    pigeon_hat:  { name: 'Occupied Hat', slot: 'head', armour: 3.5, stats: { charisma: 1 }, model: 'pigeon_hat', main: '#8c93b8', icon: 'bird', about: 'The pigeon came with it. The pigeon outranks you.' },
-    knight_helm: { name: 'Tuskling Knight’s Helm', slot: 'head', armour: 4.5, stats: { strength: 1 }, model: 'knight_helm', main: '#aab4cc', icon: 'helm', tier: 'silver', about: 'Made for a pig. Roomy round the nose.' },
-    lampshade_crown: { name: 'Lampshade Crown', slot: 'head', armour: 4, stats: { charisma: 2 }, model: 'lampshade_crown', main: '#ff6a3a', icon: 'crown', tier: 'gold', about: 'Goblin royalty. Uses a screw-in bulb.' },
-    trollskin_shirt: { effects: ['regrowth'], name: 'Trollskin Shirt of Pummeling', slot: 'body', armour: 7, stats: { strength: 2 }, model: 'trollskin_shirt', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
-    duct_tape_vest: { name: 'Duct Tape Vest', slot: 'body', armour: 4.5, stats: { dexterity: 1 }, model: 'duct_tape_vest', main: '#aab4c8', icon: 'tape', about: 'Holds you together. Holds everything together.' },
-    llama_gilet: { name: 'Bad Llama Gilet', slot: 'body', armour: 5.5, stats: { charisma: 1 }, model: 'llama_gilet', main: '#fff2dc', icon: 'plate', tier: 'silver', about: 'Still warm. Still judging you.' },
-    nightgaunt_cloak: { effects: ['shadow'], name: 'Nightgaunt Cloak of Stoutness', slot: 'back', armour: 5, stats: { constitution: 2 }, model: 'nightgaunt_cloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
-    bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', armour: 2.5, stats: { charisma: 1 }, model: 'bin_bag_cape', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
-    dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', armour: 4, stats: { intelligence: 1 }, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
-    fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', armour: 2.5, stats: { dexterity: 1 }, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
-    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', about: 'Elbow length, for elbow jobs.' },
-    gnoll_shield: { effects: ['hedgehog:.5'], name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.1, -.16, .03], [0, 1.25, .35], .6], about: 'For keeping crowds back. You’re the one with the shield now.' },
+    cone_helm:   { name: 'Traffic Cone Helm', slot: 'head', garment: 'helmet', armour: 3, stats: { constitution: 1 }, model: 'cone_helm', main: '#ff7a2a', icon: 'helm', about: 'Visible from space, where most of your viewers are.' },
+    stop_plate:  { name: 'Stop Sign Breastplate', slot: 'body', garment: 'plate', armour: 5, stats: { constitution: 1 }, model: 'stop_plate', main: '#d8323c', icon: 'plate', about: 'A clear message. Monsters mostly cannot read.' },
+    duvet_cape:  { name: 'Duvet Cape', slot: 'back', garment: 'cape', armour: 3, stats: { constitution: 1 }, model: 'duvet_cape', main: '#7a8fe0', icon: 'cape', about: 'Four and a half tog of raw power.' },
+    oven_mitts:  { name: 'Battle Oven Mitts', slot: 'hands', garment: 'mitts', armour: 2, stats: { strength: 1 }, model: 'oven_mitt', main: '#e0566a', icon: 'mitts', about: 'Rated to 220 degrees and one Lampjaw.' },
+    colander_helm: { name: 'Colander Helm', slot: 'head', garment: 'helmet', armour: 3, stats: { intelligence: 1 }, model: 'colander_helm', main: '#c9d6e8', icon: 'helm', about: 'Full of holes, like most plans. Comes with spaghetti.' },
+    pigeon_hat:  { name: 'Occupied Hat', slot: 'head', garment: 'hat', armour: 3.5, stats: { charisma: 1 }, model: 'pigeon_hat', main: '#8c93b8', icon: 'bird', about: 'The pigeon came with it. The pigeon outranks you.' },
+    knight_helm: { name: 'Tuskling Knight’s Helm', slot: 'head', garment: 'helmet', armour: 4.5, stats: { strength: 1 }, model: 'knight_helm', main: '#aab4cc', icon: 'helm', tier: 'silver', about: 'Made for a pig. Roomy round the nose.' },
+    lampshade_crown: { name: 'Lampshade Crown', slot: 'head', garment: 'hat', armour: 4, stats: { charisma: 2 }, model: 'lampshade_crown', main: '#ff6a3a', icon: 'crown', tier: 'gold', about: 'Goblin royalty. Uses a screw-in bulb.' },
+    trollskin_shirt: { effects: ['regrowth'], name: 'Trollskin Shirt of Pummeling', slot: 'body', garment: 'shirt', armour: 7, stats: { strength: 2 }, model: 'trollskin_shirt', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
+    duct_tape_vest: { name: 'Duct Tape Vest', slot: 'body', garment: 'vest', armour: 4.5, stats: { dexterity: 1 }, model: 'duct_tape_vest', main: '#aab4c8', icon: 'tape', about: 'Holds you together. Holds everything together.' },
+    llama_gilet: { name: 'Bad Llama Gilet', slot: 'body', garment: 'jacket', armour: 5.5, stats: { charisma: 1 }, model: 'llama_gilet', main: '#fff2dc', icon: 'plate', tier: 'silver', about: 'Still warm. Still judging you.' },
+    nightgaunt_cloak: { effects: ['shadow'], name: 'Nightgaunt Cloak of Stoutness', slot: 'back', garment: 'cloak', armour: 5, stats: { constitution: 2 }, model: 'nightgaunt_cloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
+    bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', garment: 'cape', armour: 2.5, stats: { charisma: 1 }, model: 'bin_bag_cape', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
+    dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', garment: 'pack', armour: 4, stats: { intelligence: 1 }, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
+    fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', garment: 'gloves', armour: 2.5, stats: { dexterity: 1 }, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
+    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', garment: 'gloves', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', about: 'Elbow length, for elbow jobs.' },
+    gnoll_shield: { effects: ['hedgehog:.5'], name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', garment: 'shield', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.1, -.16, .03], [0, 1.25, .35], .6], about: 'For keeping crowds back. You’re the one with the shield now.' },
     /* legs */
-    wellies:     { name: 'Rubber Boots', slot: 'legs', armour: 2, stats: { constitution: 1 }, model: 'boot', main: '#3f9a4a', icon: 'foot', about: 'Waterproof. Bloodproof. Dignity gets in at the top.' },
-    bath_slippers: { name: 'Hotel Slippers', slot: 'legs', armour: 1.5, stats: { dexterity: 1 }, model: 'slipper', main: '#fff2dc', icon: 'foot', about: 'Property of a hotel that isn’t there any more.' },
-    shin_pads:   { name: 'Goalkeeper’s Kneepads', slot: 'legs', armour: 2.5, stats: { strength: 1 }, model: 'kneepad', main: '#23b8c8', icon: 'plate', about: 'Saved four penalties and one life. Not yours, yet.' },
-    dance_shoes: { name: 'Ballroom Shoes', slot: 'legs', armour: 1.8, stats: { charisma: 1 }, model: 'dance_shoe', main: '#c81e3a', icon: 'foot', about: 'Second place, regional finals. They still talk about first.' },
-    work_boots:  { name: 'Steel-Toe Boots', slot: 'legs', armour: 3.2, stats: { strength: 1 }, model: 'boot', main: '#8a5a34', icon: 'foot', tier: 'silver', about: 'For kicking things that weigh more than you.' },
+    wellies:     { name: 'Rubber Boots', slot: 'legs', garment: 'boots', armour: 2, stats: { constitution: 1 }, model: 'boot', main: '#3f9a4a', icon: 'foot', about: 'Waterproof. Bloodproof. Dignity gets in at the top.' },
+    bath_slippers: { name: 'Hotel Slippers', slot: 'legs', garment: 'slippers', armour: 1.5, stats: { dexterity: 1 }, model: 'slipper', main: '#fff2dc', icon: 'foot', about: 'Property of a hotel that isn’t there any more.' },
+    shin_pads:   { name: 'Goalkeeper’s Kneepads', slot: 'legs', garment: 'pads', on: 'shin', armour: 2.5, stats: { strength: 1 }, model: 'kneepad', main: '#23b8c8', wear: [[0, -.1, 0], [0, 0, 0], .62], icon: 'plate', about: 'Saved four penalties and one life. Not yours, yet.' },
+    dance_shoes: { name: 'Ballroom Shoes', slot: 'legs', garment: 'shoes', armour: 1.8, stats: { charisma: 1 }, model: 'dance_shoe', main: '#c81e3a', icon: 'foot', about: 'Second place, regional finals. They still talk about first.' },
+    work_boots:  { name: 'Steel-Toe Boots', slot: 'legs', garment: 'boots', armour: 3.2, stats: { strength: 1 }, model: 'boot', main: '#8a5a34', icon: 'foot', tier: 'silver', about: 'For kicking things that weigh more than you.' },
     /* extras: rings, belts and whatever else you can hang on a person */
-    key_ring:    { name: 'Ring of Somebody’s Keys', slot: 'extra', bone: 'hips', armour: .8, stats: { dexterity: 1 }, model: 'anklet', main: '#c9d6e8', wear: [[.42, -.02, .1], [1.4, 0, .3], .6], icon: 'key', about: 'Eleven keys. No doors. A real sense of responsibility.' },
-    swimming_medal: { name: 'Swimming Medal', slot: 'extra', bone: 'spine', armour: .8, stats: { constitution: 1 }, model: 'necklace', main: '#d8323c', wear: [[0, .62, .12], [.12, 0, 0], 1.3], icon: 'star', about: 'Twenty-five metres, 1998. Nobody can take that away.' },
-    hip_pouch:   { name: 'Hip Pouch', slot: 'extra', bone: 'hips', armour: .8, stats: { charisma: 1 }, model: 'purse', main: '#23e5e8', wear: [[0, .0, .5], [0, 0, 0], .55], icon: 'bag', about: 'The fashion people said never again. The fashion people are gone.' },
-    big_belt:    { name: 'Belt With a Big Buckle', slot: 'extra', bone: 'hips', armour: 1.2, stats: { strength: 1 }, model: 'belt', main: '#6a4428', wear: [[0, .02, .02], [0, 0, 0], 1.32], icon: 'plate', tier: 'silver', about: 'The buckle is bigger than the problem it solves.' },
-    mood_ring:   { name: 'Mood Ring', slot: 'extra', bone: 'arm.L', armour: .6, stats: { intelligence: 1 }, model: 'toe_ring', main: '#4ac8a0', icon: 'spark', wear: [[.12, -.62, .06], [0, 0, 0], .5], about: 'It’s gone black. It was sold as black. It’s fine.' },
+    key_ring:    { name: 'Ring of Somebody’s Keys', slot: 'extra', garment: 'charm', bone: 'belt', armour: .8, stats: { dexterity: 1 }, model: 'anklet', main: '#c9d6e8', wear: [[.26, -.12, .08], [1.4, 0, .3], .4], icon: 'key', about: 'Eleven keys. No doors. A real sense of responsibility.' },
+    swimming_medal: { name: 'Swimming Medal', slot: 'extra', garment: 'necklace', bone: 'chest', armour: .8, stats: { constitution: 1 }, model: 'necklace', main: '#d8323c', wear: [[0, .24, .06], [.1, 0, 0], .62], icon: 'star', about: 'Twenty-five metres, 1998. Nobody can take that away.' },
+    hip_pouch:   { name: 'Hip Pouch', slot: 'extra', garment: 'bag', bone: 'belt', armour: .8, stats: { charisma: 1 }, model: 'purse', main: '#23e5e8', wear: [[0, -.03, .24], [0, 0, 0], .36], icon: 'bag', about: 'The fashion people said never again. The fashion people are gone.' },
+    big_belt:    { name: 'Belt With a Big Buckle', slot: 'extra', garment: 'belt', bone: 'belt', armour: 1.2, stats: { strength: 1 }, model: 'belt', main: '#6a4428', wear: [[0, 0, 0], [0, 0, 0], .76], icon: 'plate', tier: 'silver', about: 'The buckle is bigger than the problem it solves.' },
+    mood_ring:   { name: 'Mood Ring', slot: 'extra', garment: 'ring', bone: 'handR', armour: .6, stats: { intelligence: 1 }, model: 'toe_ring', main: '#4ac8a0', wear: [[-.02, -.1, .02], [0, 0, 0], .2], icon: 'spark', about: 'It’s gone black. It was sold as black. It’s fine.' },
   },
   snacks: {
     flat_cola:   { name: 'Flat Cola', heals: .4, icon: 'can', colour: '#d8433c', chance: { bronze: 6, silver: 5, gold: 3 }, about: 'Gives back 40% of your health and none of the fizz.' },

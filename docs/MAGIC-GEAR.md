@@ -63,7 +63,8 @@ squeakers: { name: 'The Squeakers', slot: 'legs', from: 'ours', tier: 'gold', ef
 | `play` | one line on how to use it, shown on its card |
 | `cursed: true` | won't come off until a Safe Room keeper lifts the curse (free, tab **Curses**) |
 | `fleeting: true` | turns to dust when taken off |
-| `bone`, `wear` | where it hangs and how it sits: `[[x, y, z], [turn, turn, turn], size]`. Look: `node tools/preview.mjs --wear squeakers` |
+| `bone`, `wear` | where it hangs and how it sits: `[[x, y, z], [turn, turn, turn], size]`. Look: `node tools/hero/gear.mjs --gear squeakers` ([HEROES.md](HEROES.md)) |
+| `garment` | `boots`, `plate`, `crown` … what it replaces on the hero |
 
 You never find a second one of a piece you own.
 
