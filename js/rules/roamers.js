@@ -5,7 +5,7 @@
    sees    closer than this it stops what it's doing and comes to you, so nobody has to run after it
    waits   seconds it stands in front of you before it gets bored and wanders off for a while
    backAfterMinutes   how long it stays away once beaten (minutes on the clock) */
-import MONSTERS from '../../content/monsters.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { routeTo } from '../map/path.js'; import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import { dist } from '../util.js';
+import MONSTERS from '../../content/monsters.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { routeTo } from '../map/path.js'; import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import { dist } from '../util.js'; import { STREET } from '../streets.js';
 const GONE = 420, STOP = 13, SULK = 90;
 export default {
   start(g, o) { o.told = {}; S.roamed ||= {}; },
@@ -25,8 +25,8 @@ export default {
     }
   },
   draw(g, o, dt) {
-    if (g.busy()) return; for (const m of FL.monsters) {
-      if (!m.roam || !o.list.includes(m.type)) continue; m.moving = false; let left = (o.speed ?? 6) * (m.mood === 'come' ? 1.5 : 1) * dt; if (m.mood === 'come' && dist(m.x, m.z, ME.x, ME.z) < STOP) left = 0;
+    if (g.busy() || ME.tooFast) return; for (const m of FL.monsters) {
+      if (!m.roam || !o.list.includes(m.type)) continue; m.moving = false; let left = (m.mood !== 'come' ? o.speed ?? 6 : ME.mode === 'gps' ? STREET.speed : (o.speed ?? 6) * 1.5) * dt;   /* coming up to somebody who's really walking: at a stroll */ if (m.mood === 'come' && dist(m.x, m.z, ME.x, ME.z) < STOP) left = 0;
       while (left > 0 && m.route?.length) { const [x, z] = m.route[0], d = dist(m.x, m.z, x, z); if (d > .01) m.face = Math.atan2(x - m.x, z - m.z); if (d <= left) { m.x = x; m.z = z; m.route.shift(); left -= d; } else { m.x += (x - m.x) / d * left; m.z += (z - m.z) / d * left; left = 0; } m.moving = true; }
       if (!m.moving) m.face = Math.atan2(ME.x - m.x, ME.z - m.z);
     }

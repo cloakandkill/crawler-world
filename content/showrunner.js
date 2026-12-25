@@ -28,6 +28,17 @@ export default {
     { say: 'Aaand cut. Pick them up, dust them off, put them back.' }, { say: 'We’ll fix that in the edit. We will not. It was too good.' }, { say: 'You lost to a {monster}. That’s going on a mug.' }, { say: 'Good news: you’re not dead for long.' },
   ] },
   'fight.fled': { chance: .9, lines: [{ say: 'And they’re running. In a circle, but with feeling.' }, { say: 'Tactical! I’m being told it isn’t tactical.' }, { say: 'The {monster} waved. That’s nice. That’s embarrassing.' }] },
+  /* being noticed and chased (content/tempers.js). onFoot: true = walking for real: these lines never hurry anybody */
+  'chase.started': { chance: .55, lines: [
+    { say: 'Something’s coming. It isn’t bringing flowers.', if: { onFoot: false } }, { say: 'You have a follower! Not the good kind.', if: { onFoot: false } }, { say: 'The {monster} would like a word. The word is “aargh”.', if: { onFoot: false } }, { say: 'And there’s the music. I love this bit.', if: { onFoot: false } }, { say: 'They’ve brought friends. That’s nice, that they have friends.', if: { onFoot: false, temper: 'pack' } },
+    { say: 'The {monster} is after you, at a dawdle. No rush. Stop whenever you like, it loses interest.', if: { onFoot: true } }, { say: 'You’re being followed very, very slowly. Stand still and it forgets why.', if: { onFoot: true } }, { say: 'It’s coming. It has short legs. Mind the kerb, not the monster.', if: { onFoot: true } },
+  ] },
+  'chase.lost': { chance: .5, lines: [
+    { say: 'It’s lost you. It’s asking a wall.' }, { say: 'Gone! The {monster} is telling everyone it let you go.' }, { say: 'It has stopped to think. That’ll be the rest of its afternoon.', if: { how: ['tired', 'time'] } }, { say: 'It went home. It has a corner to look after.', if: { how: 'home' } }, { say: 'Into the Safe Room! It’s reading the sign on the door. Slowly.', if: { how: 'room' } }, { say: 'You stood still and it walked straight past. We’ve checked. You do look like a lamp post.', if: { how: 'still' } },
+  ] },
+  'ambush.made': { chance: .6, lines: [{ say: 'It never heard you. Neither did the sound engineer. He’s furious.' }, { say: 'From behind! The rules committee has fainted.' }, { say: 'The {monster} was having such a nice day.' }] },
+  'run.failed': { chance: .5, lines: [{ say: 'You ran. It was standing there. Those two facts met.' }, { say: 'Try the other direction. No, the other other one.' }] },
+  'monster.warned': { chance: .35, lines: [{ say: 'That’s its patch. It’s drawn a line. You’re on the line.' }, { say: 'The {monster} is asking politely. There’s no second politely.' }] },
   'boss.near': { chance: 1, lines: [
     { say: 'Something with wheels, coming this way. The crowd’s already doing the wave.', if: { monster: 'big_wheels_beryl' } }, { say: 'It’s on the move, and it knows your street.', if: { roams: true } }, { say: 'That’s the guard. Level seventy-five. He’s here for your safety. Mainly from him.', if: { monster: 'village_guard' } },
     { say: 'Careful. That corner belongs to somebody. He’s sitting on it.' }, { say: 'Boss on this street. Big one. I’m not supposed to point, so I’m pointing with my eyebrows.' },

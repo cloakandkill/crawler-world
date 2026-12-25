@@ -41,6 +41,7 @@ next push that ran `stamp_build.mjs`.
   players aren't told twice.
 - **A merge conflict** in `version.json`, `js/build.js` or `patch-notes.jsonl`: run `node tools/stamp_build.mjs` again. It writes all
   three from scratch.
+- **See it as players do:** [`system.html`](../system.html), without playing.
 - **The checker** complains when game files changed since the last push and no note came with them, when a note is half filled in, and
   when `patch-notes.jsonl` is behind the notes.
 

@@ -16,10 +16,16 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 
 | Event | Facts |
 |---|---|
-| `fight.started` | `monster`, `level`, `levelGap`, `boss`, `easy` |
+| `fight.started` | `monster`, `level`, `levelGap`, `boss`, `easy`, `opening` (`ambush`, `pounce` or empty) |
 | `fight.charmed` | `monster` (it liked you and missed its first turn) |
 | `spell.cast` | `spell` |
 | `fight.won`, `fight.lost`, `fight.fled` | `monster`, `levelGap`, `turns`, `hitsTaken`, `perfects`, `weapon`, `ownsWeapon`, `boss`, `easy`, `myHealth`, `spells` (how many you cast), `tired` (no stamina left) |
+| `monster.noticed`, `monster.warned` | `monster`, `levelGap`, `temper`, `boss`, `onFoot` (walking with GPS), `does` (`chase`, `warn`, `run`) · without `does` |
+| `chase.started`, `chase.caught` | the same (once for a whole pack) |
+| `chase.lost` | the same, `how` (`sight`, `far`, `tired`, `home`, `room`, and on real walks `still`, `time`), `seconds` |
+| `ambush.made` | `monster`, `levelGap`, `boss`, `onFoot` |
+| `run.failed` | `monster` (tried to leave a fight and couldn't) |
+| `sneak.on`, `sneak.off` | `onFoot` |
 | `boss.near` | `monster`, `tier`, `levelGap`, `roams` (a street-corner or roaming boss is within 120 m, once each) |
 | `roamer.saw` | `monster` (a roaming boss has noticed you and is on its way) |
 | `boss.beaten` | `monster`, `turns`, `tier` (`neighbourhood`, `borough` ...), `lair` (which corner; empty at a Stairwell), `roams` |
@@ -96,7 +102,7 @@ asked (counts as hidden), `true` or `false`; changing it announces `visible.chan
 
 ## Menus and popups
 `js/ui/ui.js`: `sheet({ title, body, foot })` opens a screen, `banner({ kick, name, say })` a poster,
-`toast(text)` a small note, `remark(text)` the Showrunner. Colours come from CSS variables such as
+`toast(text)` a small note, `remark(text)` the Showrunner (players know it as the System AI). `HEARD` gets a copy of every remark and banner ([SYSTEM-AI.md](SYSTEM-AI.md)). Colours come from CSS variables such as
 `var(--loud)` and `var(--ink-pink)`; see [STYLE-GUIDE.md](STYLE-GUIDE.md).
 
 ## A loading spot
