@@ -20,6 +20,7 @@ reload the game.
 | change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
 | change what the Showrunner says | `content/showrunner.js` | (at the top of the file) |
+| change the System AI: its button, menu, and what it says after an update | `content/system-ai.js` | [System AI](SYSTEM-AI.md) |
 | add a guide or a lesson | `content/guides.js` | [Add a guide](ADD-A-GUIDE.md) |
 | add a class or species (chosen on Floor 3) | `content/classes.js`, `content/species.js` | [Add a class](ADD-A-CLASS.md) |
 | add clothes, hats, hair colours, tattoos, prints, or change the Customize screen | `content/customize/` | [Customize](CUSTOMIZE.md) |
@@ -46,6 +47,7 @@ At the top of `content/settings.js`, one line each:
 - [`rooms.html`](../rooms.html): walk around every Safe Room
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
+- [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth
 - [`customize.html`](../customize.html): the Customize screen with everything unlocked. It saves nothing. `customize.html?first` shows it as new players see it
 - [`models.html`](../models.html): every monster, item and prop, turning

@@ -106,7 +106,7 @@ asked (counts as hidden), `true` or `false`; changing it announces `visible.chan
 
 ## Menus and popups
 `js/ui/ui.js`: `sheet({ title, body, foot })` opens a screen, `banner({ kick, name, say })` a poster,
-`toast(text)` a small white note near the top (its height is `--notes-top` in `css/ui.css`), `remark(text)` the Showrunner. Colours come from CSS variables such as
+`toast(text)` a small white note near the top (its height is `--notes-top` in `css/ui.css`), `remark(text)` the Showrunner (players know it as the System AI). `HEARD` gets a copy of every remark and banner ([SYSTEM-AI.md](SYSTEM-AI.md)). Colours come from CSS variables such as
 `var(--loud)` and `var(--ink-pink)`; see [STYLE-GUIDE.md](STYLE-GUIDE.md).
 
 ## A loading spot
