@@ -108,6 +108,14 @@ export default {
      Write it a list of its own soon: nothing new happens on these days */
   climb: { viewers: [1, 8], xp: [1, 2.2], levels: [0, 4], danger: [0, 5], hits: [1, 2.1], holds: [1, 1.7], dare: [0, .1], sky: [0, .7] },
 
+  /* what the Showrunner says on the way down, by when you leave */
+  sendOff: {
+    early: ['Leaving already? The band’s still tuning up. I’d hired a fountain.', 'And they’re gone. There was a whole week in that. I had notes.', 'Day {day} of {days}. The audience has gone to make a sandwich.'],
+    middle: ['Off so soon? You’ve missed the good bit. I’m not saying which bit.', 'Down they go, just as it was getting horrible. Pity.'],
+    last: ['You stayed to the end! The whole galaxy stood up. Several of them can’t sit back down.', 'And THAT is how you leave a floor. Slowly, and last, and covered in it.'],
+    fell: ['The floor left before you did. Very rude. Very good television.'],
+  },
+
   /* ---------- the words on the screens. {n}, {day}, {days}, {times} are filled in ---------- */
   words: {
     request: 'Crowd Request', stay: 'Stay', last: 'Last day',

@@ -5,14 +5,14 @@
    gold, days) and no pictures, for somebody who plays ten minutes a day and
    somebody who plays two hours, once leaving as soon as they can and once
    staying to the last day. Prints what each has when.
-     node tools/balance_days.mjs 40        40 plays of each instead of 12
+     node tools/balance_days.mjs 40        40 plays of each instead of 10
    Real people walk, chat and miss: go by the differences, not the exact numbers.
    ===================================================================== */
 import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), get = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 globalThis.localStorage = { getItem: () => null, setItem() { }, removeItem() { } }; globalThis.window = globalThis; globalThis.addEventListener ??= () => { }; globalThis.document = { addEventListener() { }, hidden: false };
 let clock = Date.parse('2027-03-01T18:00:00'); const realNow = Date.now; Date.now = () => clock; globalThis.setTimeout = () => 0;
-const PLAYS = +process.argv[2] || 12, C = async (n) => (await get('content/' + n + '.js')).default, [SET, ITEMS, MON, FLOORS, ACH, STATS] = await Promise.all(['settings', 'items', 'monsters', 'floors/index', 'achievements', 'stats'].map(C));
+const PLAYS = +process.argv[2] || 10, C = async (n) => (await get('content/' + n + '.js')).default, [SET, ITEMS, MON, FLOORS, ACH, STATS] = await Promise.all(['settings', 'items', 'monsters', 'floors/index', 'achievements', 'stats'].map(C));
 const { S } = await get('js/core/save.js'), EV = await get('js/core/events.js'), ST = await get('js/core/stats.js'), LT = await get('js/systems/loot.js'), SHOW = await get('js/systems/show.js'), GOLD = await get('js/systems/gold.js'), { fight } = await get('js/fight.js'), DAY = await get('js/systems/days.js');
 /* who turns up at a level: as whoAt in js/floor.js, which can't be read without the map */
 const whoAt = (table, level) => { const far = (id) => { const l = MON[id].levels; return l ? Math.max(0, l[0] - level, level - l[1]) : 0; }, ids = Object.keys(table), near = Math.min(...ids.map(far)), ok = ids.filter((id) => far(id) === near); let k = Math.random() * ok.reduce((a, id) => a + table[id], 0); return ok.find((id) => (k -= table[id]) <= 0) || ok[0]; };
@@ -36,7 +36,7 @@ const have = () => ({ level: S.hero.level, strong: strong(), gear: Math.round(ST
 async function life({ minutes, stay, sleeps, days, upTo }) {
   const s0 = JSON.parse(clean); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, s0); clock = Date.parse('2027-03-01T18:00:00'); const out = { over: 0, lost: {} }, lairs = {}; let real = 0;
   const floor = () => FLOORS.find((f) => f.number === S.floor.number), go = (n) => { Object.assign(S.floor, { number: n, playDays: [], patron: DAY.patronAt(n), key: null, told: 0, asks: {}, arrived: S.hero.level }); EV.emit('floor.entered', { number: n, first: true }); };
-  const down = (how) => { const f = S.floor.number, day = DAY.dayOf(); out['leave' + f] = { ...have(), day: real, fday: day, asks: (S.asked[f] || []).length }; EV.emit('floor.cleared', { number: f, day, fell: how === 'fell' }); go(f + 1); DAY.dayTick(true, clock); }; go(1);
+  const down = (how) => { const f = S.floor.number, day = DAY.dayOf(); out['leave' + f] = { ...have(), day: real, fday: day, asks: (S.asked[f] || []).length }; EV.emit('floor.cleared', { number: f, day, last: DAY.lastDay(), fell: how === 'fell' }); go(f + 1); DAY.dayTick(true, clock); }; go(1);
   while (real < days) {
     real++; const start = clock, end = clock + minutes * 6e4; if (DAY.dayTick(true, clock) === 'over') { if (S.beaten[S.floor.number] && floor().next) { out.fell = (out.fell || 0) + 1; down('fell'); } else { out.over++; S.beaten[S.floor.number] = 0; go(S.floor.number); } DAY.dayTick(true, clock); }
     ST.rest(clock); while (clock < end) {

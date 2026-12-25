@@ -4,7 +4,7 @@
    the days run out. Which day it is and what it does: js/systems/days.js.
    Everything you may want to change: content/days.js. Guide: docs/DAYS.md
    ===================================================================== */
-import DAYS from '../content/days.js'; import * as DAY from './systems/days.js'; import * as UI from './ui/ui.js'; import * as DUI from './ui/days.js'; import { ROOM_PANELS } from './ui/screens.js'; import { on } from './core/events.js'; import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { ME } from './walk.js'; import { sfx } from './audio.js'; import { propPic } from './view/snap.js'; import { wait } from './util.js';
+import DAYS from '../content/days.js'; import * as DAY from './systems/days.js'; import * as UI from './ui/ui.js'; import * as DUI from './ui/days.js'; import { ROOM_PANELS } from './ui/screens.js'; import { on } from './core/events.js'; import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { ME } from './walk.js'; import { sfx } from './audio.js'; import { propPic } from './view/snap.js'; import { pick, wait } from './util.js';
 let G = null, W = null, nextShake = 0; export const useGame = (g) => { G = g; W = g.world; };
 on('day.started', (f) => { if (f.day > 1) { const c = DAY.today(); UI.banner({ kick: f.last ? DAYS.words.last : `Day ${f.day} of ${f.days}`, name: c.name, say: c.say || c.tease }); } });
 on('request.step', (f) => UI.toast(`${f.ask}: ${f.n} of ${f.need}`, 2.6));
@@ -16,6 +16,8 @@ export function second(g) {
   if (!c.shake || !g.playing() || g.calm()) { nextShake = 0; return; } if (!nextShake) nextShake = g.time + 20; if (g.time < nextShake) return; nextShake = g.time + 55 + Math.random() * 60;
   sfx('rumble', .7); W.shake = Math.max(W.shake, .55); for (let i = 0; i < 4; i++) W.fx.dust(ME.x * .2 + (Math.random() - .5) * 12, 2.5, ME.z * .2 + (Math.random() - .5) * 12, { n: 5, r: .8, colour: '#a08fae', size: .8 });
 }
+/* what's said when you arrive downstairs, by when you left */
+export function sendOff(f) { const L = DAYS.sendOff, k = !f.days ? null : f.fell ? 'fell' : f.last ? 'last' : f.day <= f.days / 2 ? 'early' : 'middle'; return k ? DUI.fillIn(pick(L[k]), f) : null; }
 /* time's up and the Stairwell was open: down you go. descend: js/game.js */
 export async function fallDown(next, descend) {
   if (G.falling) return; G.falling = true; const floor = DAY.floorNow().name; while (UI.anyOpen() || UI.cutting()) await wait(.3); if (G.indoors()) await G.leaveRoom();

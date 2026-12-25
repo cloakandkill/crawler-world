@@ -27,7 +27,7 @@ export function hudTick() {
 export function setGoal(g) { H.goal.classList.toggle('off', !g); if (!g) return; if (H.gt.textContent !== g.text) H.gt.textContent = g.text; H.gm.textContent = g.metres == null ? '' : g.metres >= 1000 ? (g.metres / 1000).toFixed(1) + ' km' : Math.max(0, Math.round(g.metres / 5) * 5) + ' m'; H.way.classList.toggle('off', g.angle == null); if (g.angle != null) H.way.firstChild.style.transform = `rotate(${g.angle}rad)`; }
 /* { day, days, last, open } or null. open = how many Crowd Requests are waiting */
 export function setDay(d) { H.day.classList.toggle('off', !d); if (!d) return; const t = d.last ? `Last day of ${d.days}` : `Day ${d.day} of ${d.days}`; if (H.dayT.textContent !== t) H.dayT.textContent = t; H.day.classList.toggle('last', d.last); H.dayDot.classList.toggle('off', !d.open); }
-export function glow(name) { for (const [k, n] of Object.entries({ bag: H.bag, boxes: H.boxes, viewers: H.liveBox, menu: H.menu, system: H.system, goal: H.goal, stats: H.me })) n.classList.toggle('glow', k === name); }
+export function glow(name) { for (const [k, n] of Object.entries({ bag: H.bag, boxes: H.boxes, viewers: H.liveBox, menu: H.menu, system: H.system, goal: H.goal, stats: H.me, day: H.day })) n.classList.toggle('glow', k === name); }
 /* inside a Safe Room some of this is different */
 export const inRoom = (v) => root.classList.toggle('inroom', !!v);
 export const gpsButton = (v, words = 'Back to me') => { H.gps.classList.toggle('off', !v); if (H.gps.lastChild.textContent !== words) H.gps.lastChild.textContent = words; };
