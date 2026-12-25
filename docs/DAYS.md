@@ -54,13 +54,13 @@ people do this on real streets.
 |---|---|---|---|---|---|
 | **Before this (after 15 days):** 10 minutes a day, leaves at once | 36 | | 212 | 78 | 5,400 |
 | **Before this (after 15 days):** 10 minutes a day, stays | 23 | | 174 | 88 | 5,800 |
-| **Now:** 10 minutes a day, leaves at once | 24 | 536 | 179 | 66 | 7,100 |
-| **Now:** 10 minutes a day, stays | 27 | 753 | 243 | 105 | 22,800 |
-| **Now:** 2 hours a day, leaves at once | 31 | 871 | 206 | 82 | 6,000 |
-| **Now:** 2 hours a day, stays | 31 | 998 | 284 | 155 | 25,800 |
-| **Now:** 2 hours a day, stays and sleeps ahead | 34 | 1,213 | 303 | 149 | 23,600 |
+| **Now:** 10 minutes a day, leaves at once | 24 | 489 | 127 | 62 | 8,700 |
+| **Now:** 10 minutes a day, stays | 25 | 557 | 156 | 94 | 22,600 |
+| **Now:** 2 hours a day, leaves at once | 30 | 787 | 165 | 76 | 5,500 |
+| **Now:** 2 hours a day, stays | 31 | 861 | 196 | 155 | 24,000 |
+| **Now:** 2 hours a day, stays and sleeps ahead | 34 | 1,043 | 211 | 142 | 25,100 |
 
-Strength is damage times health. In the first week somebody who rushes down is still a few levels ahead, because deeper monsters are worth more;
+(“Now” counted again after boxes went mostly Bronze, [LOOT-ODDS.md](LOOT-ODDS.md).) Strength is damage times health. In the first week somebody who rushes down is still a few levels ahead, because deeper monsters are worth more;
 by the end of Floor 2 the one who stayed has passed them. Its players tap well and never chat, so go by the differences.
 
 ## From the books, and what's ours

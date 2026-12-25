@@ -58,8 +58,8 @@ An item can come out of any box of its tier or higher, and is then that better t
 - **Six tiers**, in this order: Bronze, Silver, Gold, Platinum, Legendary, Celestial [2].
 - **Where boxes come from:** achievements, bosses, quests, fans and sponsors [2]. Not from ordinary monsters.
 - **Bosses:** neighborhood Bronze, borough Silver, city Gold, better ones above that [2].
-- **Many early achievements give no box.** In one list of 35 from Floors 1 and 2, about 14 pay with a joke; among them Loot!, Level-Up, Baby!, You Monster!, Borough Boss! and You Found Stairs! [1]
-- **The heroes do well.** The same list has 5 Bronze, 4 Silver, 5 Gold, 2 Platinum and a Legendary box, because they're the stars and kept being first at things. Bronze Adventurer Boxes are called the standard box, one you open many of [1].
+- **Many early achievements give no box.** In one list of 35 from Floors 1 and 2, 17 give none, usually a joke instead; among them Loot!, Level-Up, Baby!, You Monster!, Borough Boss! and You Found Stairs! [1]
+- **The heroes do well.** The same list has 6 Bronze, 4 Silver, 5 Gold, 2 Platinum and a Legendary box, because they're the stars and kept being first at things. Bronze Adventurer Boxes are called the standard box, one you open many of [1].
 - **What's inside:** Bronze Adventurer: healing and mana potions, basic gear [1]. Bronze Weapon: a Toad Cudgel or a poker [1]. Silver Goblin: dynamite [1]. Gold Apparel: the Nightgaunt Cloak and the Trollskin Shirt [2]. Gold Brawler: the War Gauntlet [2]. Named enchanted gear is Gold or better in every case we found with a tier.
 - **Celestial:** 2,145 ever, in all seasons; never more than 18 in one [2].
 - **Not random:** the show picks what makes good television, a little to suit you [2].
