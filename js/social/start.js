@@ -7,7 +7,7 @@
    friends on the map.   What the game gives the social part: ./host.js
    For testing on a computer: ?emulator=1 (Firebase emulator, 127.0.0.1 only) · ?alone=1 (as if the file were empty)
    ===================================================================== */
-import { S, save, replaceSave } from '../core/save.js'; import { on, emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as UI from '../ui/ui.js'; import { MENU_ROWS, ROOM_PANELS, ROOM_DOORS, BAG_PANELS } from '../ui/screens.js'; import { startGold, gold } from '../systems/gold.js'; import { visible, setState } from '../core/visible.js'; import { ME } from '../walk.js'; import { wait, fmt, clamp } from '../util.js'; import { testing, testOnline } from '../dev/flag.js';
+import { S, save, replaceSave } from '../core/save.js'; import { on, emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as UI from '../ui/ui.js'; import { MENU_ROWS, ROOM_PANELS, ROOM_DOORS, BAG_PANELS } from '../ui/screens.js'; import { startGold, gold } from '../systems/gold.js'; import { visible, setState } from '../core/visible.js'; import { ME } from '../walk.js'; import { LINK } from '../systems/trip.js'; import { wait, fmt, clamp } from '../util.js'; import { testing, testOnline } from '../dev/flag.js';
 import SET from '../../content/settings.js'; import MONSTERS from '../../content/monsters.js'; import FLOORS from '../../content/floors/index.js'; import { SOCIAL as D } from '../../content/social.js'; import { TEXT } from '../../content/social-text.js'; import ACH from '../../content/achievements.js'; import LINES from '../../content/showrunner.js'; import VIEW from '../../content/viewers.js'; import SHOW from '../../content/social-show.js';
 const { el } = UI, Q = new URLSearchParams(location.search), T = (k, v = {}) => (TEXT[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''), NAMES = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
 
@@ -21,7 +21,7 @@ async function readConfig() {
 export async function join(game) {
   const { g } = game; let perks = {}, SOC = null; S.viewers.fans = 0; startGold({ more: () => perks.gold || 0, said: (n) => SOC && toast(T('gold.got', { n })) });
   const cfg = await readConfig(); if (!cfg) return; ACH.push(...SHOW.achievements); Object.assign(LINES, SHOW.lines); Object.assign(VIEW.excitement, SHOW.excitement); setState('signin'); (g.has ||= {}).players = true; document.head.append(el('link', { rel: 'stylesheet', href: 'css/social.css' }));
-  let user = null, net = null, offline = false; const [soc, AUTH, CLOUD, { connect }, { makeHost, store }, C, { icon, crest }, { startMap, shown }, { startFans }] = await Promise.all(['./index.js', '../auth.js', '../cloud.js', '../net.js', './host.js', './core.js', './art.js', './onmap.js', './fans.js'].map((f) => import(f))); SOC = soc;
+  let user = null, net = null, offline = false; const [soc, AUTH, CLOUD, { connect }, { makeHost, store, lookIn }, C, { icon, crest }, { startMap, shown }, { startFans }] = await Promise.all(['./index.js', '../auth.js', '../cloud.js', '../net.js', './host.js', './core.js', './art.js', './onmap.js', './fans.js'].map((f) => import(f))); SOC = soc;
 
   /* ---------- notes: over the social screen when it's open, later when a fight is on ---------- */
   const line = [], atTitle = () => !!document.getElementById('start'), over = () => !!document.querySelector('#sx:not(.off), #sxAsk, #authScreen'); let note = null, nextNote = 0;
@@ -37,6 +37,8 @@ export async function join(game) {
   BAG_PANELS.push(() => el('div.panel', { id: 'purse' }, el('i.pic', { html: icon('coins', 26) }), el('b', {}, fmt(gold())), el('span.dim', {}, T('gold.about'))));
   ROOM_PANELS.push({ id: 'guild', draw: () => { const G = C.F.guild; return el('button.row', { onclick: () => open('guild') }, el('i.pic', { html: G ? crest(G.crest, 44) : icon('guild', 34) }), el('div.g', {}, el('div.head', {}, G ? C.clean(G.name, 20) : T('room.none')), el('small', {}, T(G ? 'room.guild' : 'room.noneNote')))); } });
   ROOM_DOORS.push({ id: 'guild', label: T('room.door'), act: () => open('guild') });
+  /* Backstage: party members to visit (js/ui/backstage.js) */
+  Object.assign(LINK, { party: () => SOC.inParty(), list: () => SOC.mates(), door: (u) => SOC.mateDoor(u), welcome: (u) => (SOC.online() ? SOC.welcome(u) : null), open: () => open('party'), look: lookIn });
   function account() {
     const box = el('div', { id: 'cwAccount' }), field = el('input', { maxLength: 14, value: S.hero.name || '', placeholder: T('name.hint'), autocomplete: 'off', 'aria-label': T('name') }), body = el('div.rows', { style: 'gap:16px' }, el('div', {}, el('div.label.dim', { style: 'margin-bottom:8px' }, T('name')), el('div.cwName', {}, field, el('button.btn', { onclick: () => { const n = C.clean(field.value, 14); if (n.length < 2) return UI.toast(T('name.short')); S.hero.name = n; save(true); SOC.publish(); UI.toast(T('name.saved', { name: n })); } }, T('save')))), box);
     box.innerHTML = AUTH.menuHtml(); AUTH.wireMenu(box); UI.sheet({ title: T('account'), body });
@@ -74,7 +76,7 @@ export async function join(game) {
   const playing = () => S.sceneDone && !document.hidden && !atTitle() && !ME.tooFast && Date.now() - Math.max(touched, ME.movedAt || 0) < D.nearby.idleMinutes * 6e4; on('visible.changed', () => { SOC.visibleChanged(); if (visible() && !SOC.online()) toast(T('near.signIn'), 5000); });
   on('walk.tooFast', () => { SOC.close(); SOC.here(null, false); }); startFans(SOC, toast); startMap(game); let n = 0;
   setInterval(() => {
-    if (ME.moving) ME.movedAt = Date.now(); setState(SOC.online() ? 'ready' : 'signin');
+    if (ME.moving) ME.movedAt = Date.now(); setState(SOC.online() ? 'ready' : 'signin'); LINK.on = SOC.online();
     if (!SOC.online()) { S.viewers.fans = 0; perks = {}; return; } perks = SOC.perks(); S.viewers.fans = Math.round(perks.viewers || 0); 
     SOC.here({ lat: ME.lat, lon: ME.lon }, playing());
     if (g.covered && ME.gps.on && ME.gps.kmh > SET.safety.pauseAboveKmh) SOC.close();

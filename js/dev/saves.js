@@ -14,7 +14,7 @@ const P = 'crawler-world', AT = P + '/dev/', get = (k) => { try { return localSt
 const others = () => { const o = {}; try { for (const k of Object.keys(localStorage)) if (asideKey(k)) o[k] = get(k); } catch (e) { } return o; };
 
 /* reload and go on without the title screen. then = { open, start } for js/dev/main.js */
-export function again(then = {}, mode) { try { sessionStorage.setItem(AT + 'go', JSON.stringify({ mode, ...then })); } catch (e) { } location.reload(); return new Promise(() => { }); }
+export function again(then = {}, mode) { if (DEV.on) try { sessionStorage.setItem(AT + 'go', JSON.stringify({ mode, ...then })); } catch (e) { } location.reload(); return new Promise(() => { }); }
 export function goOn() { try { const t = sessionStorage.getItem(AT + 'go'); sessionStorage.removeItem(AT + 'go'); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 
 /* before leaving the real save: it's written down, and online play gets a moment to say goodbye and send it */

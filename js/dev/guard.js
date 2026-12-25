@@ -18,7 +18,7 @@ const SHARE = {
   seen: { players: true, here: true, spots: true },
   friends: { friends: plain, invites: true, blocks: true, blockedBy: true },
   chat: { 'friends/msgs': chat, 'parties/msgs': chat, 'guilds/msgs': chat, gchat: true },
-  party: { parties: true, invites: true },
+  party: { parties: true, invites: true, mates: true },              // mates: Backstage, the way to your party. Only if they let their party come
   duels: { duels: true },
 };
 /* what cheats must never reach, even from the real save */

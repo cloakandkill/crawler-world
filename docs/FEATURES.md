@@ -153,7 +153,7 @@ Each piece goes live by itself, and old saves keep working. **Alone / together**
 
 | # | Piece | Needs | New files | Alone / together | GPS / tap |
 |---|---|---|---|---|---|
-| **1** | **Boss maps**, and neighborhoods with their own monsters | | `content/maps.js` | same / each fighter gets a copy | same map; "Point me there" works for both |
+| **1** (live) | **Boss maps**, and neighborhoods with their own monsters | | `content/maps.js` | same / each fighter gets a copy | same map; "Point me there" works for both |
 | **2** | **Skills that grow by doing** | | `content/skills.js` | same / same | the walking skills grow on GPS only |
 | **3** | **More loot**: kinds of box, unique gear with enchantments *and silly drawbacks you can see*, accessories, upgrade scrolls. **Being built now**, in the creatures and gear task | | `content/effects.js` | same / trade what you don't use | same |
 | **4** | **Pets**: Floor 2's cage room, bond, levels, carrier | 3 | `content/pets.js` | company when alone / pets show beside friends | walking for real raises the bond faster |

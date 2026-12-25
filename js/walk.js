@@ -4,11 +4,12 @@
      tap: tap a street and your hero jogs there along the roads
    The numbers are in content/settings.js (walk, safety). The smoothing comes
    from EPIC (js/game.js, commit 1651905).
+   ME.away = true: you're visiting somebody through Backstage (js/systems/trip.js), so GPS doesn't move you.
    ME.x, ME.z are metres on the map; ME.lat, ME.lon the real place.
    ===================================================================== */
 import SET from '../content/settings.js'; import { WM } from './map/worldmap.js'; import { routeTo } from './map/path.js'; import { emit } from './core/events.js'; import { S, save } from './core/save.js'; import { tire } from './core/stats.js'; import STATS from '../content/stats.js'; import { clamp, dist, metresBetween } from './util.js';
 const W = SET.walk, SAFE = SET.safety;
-export const ME = { x: 0, z: 0, lat: SET.defaultPlace.lat, lon: SET.defaultPlace.lon, dir: 0, moving: false, speed: 0, mode: 'tap', route: null, goal: null, pace: 1, still: 0, walked: 0, tooFast: false, ready: false, gps: { on: false, state: 'off', acc: 0, at: 0, kmh: 0 }, onShift: [] };
+export const ME = { x: 0, z: 0, lat: SET.defaultPlace.lat, lon: SET.defaultPlace.lon, dir: 0, moving: false, speed: 0, mode: 'tap', route: null, goal: null, pace: 1, still: 0, walked: 0, tooFast: false, ready: false, away: false, gps: { on: false, state: 'off', acc: 0, at: 0, kmh: 0 }, onShift: [] };
 let watch = null, fix = null, anchor = null, slowFor = 0, stillSince = 0;
 export const mayTap = () => SET.tapToWalk === 'everyone' || (SET.tapToWalk === 'owner' && ownerPhone());
 function ownerPhone() { try { if (new URLSearchParams(location.search).has('owner')) localStorage.setItem('crawler-world/owner', '1'); return localStorage.getItem('crawler-world/owner') === '1'; } catch (e) { return false; } }
@@ -19,7 +20,7 @@ function shifted([dx, dz]) { ME.x += dx; ME.z += dz; if (ME.route) for (const p 
 export function startGps(patience = 14) {
   ME.gps.state = 'asking'; return new Promise((ok) => {
     if (!navigator.geolocation) { ME.gps.state = 'none'; return ok(false); } let first = true; const give = setTimeout(() => { if (first) { first = false; ME.gps.state = 'slow'; ok(false); } }, patience * 1000);
-    const got = (p) => { onFix(p); if (first && fix) { first = false; clearTimeout(give); ME.gps.on = true; ME.gps.state = 'on'; ME.mode = 'gps'; placeAt(fix.lat, fix.lon); ok(true); } else if (fix && ME.gps.state === 'slow') { ME.gps.on = true; ME.gps.state = 'on'; } };
+    const got = (p) => { onFix(p); if (first && fix) { first = false; clearTimeout(give); ME.gps.on = true; ME.gps.state = 'on'; if (!ME.away) { ME.mode = 'gps'; placeAt(fix.lat, fix.lon); } ok(true); } else if (fix && ME.gps.state === 'slow') { ME.gps.on = true; ME.gps.state = 'on'; } };
     const no = (e) => { if (e.code === 1) { ME.gps.state = 'refused'; if (first) { first = false; clearTimeout(give); ok(false); } } };
     if (watch != null) navigator.geolocation.clearWatch(watch); watch = navigator.geolocation.watchPosition(got, no, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   });
@@ -33,7 +34,7 @@ function onFix(p) {
 export function tapTo(x, z) { if (!mayTap() || ME.tooFast) return false; if (ME.mode === 'gps') { ME.mode = 'tap'; } ME.route = routeTo(ME.x, ME.z, x, z); return true; }
 export function stop() { ME.route = null; }
 /* back from tap to walk to your real position */
-export function followGps() { if (!fix) return false; ME.mode = 'gps'; placeAt(fix.lat, fix.lon); return true; }
+export function followGps() { if (!fix || ME.away) return false; ME.mode = 'gps'; placeAt(fix.lat, fix.lon); return true; }
 export const gpsPlace = () => fix && { lat: fix.lat, lon: fix.lon };
 export function walkTick(dt) {
   // too fast for walking: everything pauses until you've been slow for a while

@@ -114,6 +114,16 @@ export const SOCIAL = {
       "achievement":   { gold: 4 },
     },
     cutsPerDay: 30,
+    /* "Let my party come to me": the way through Backstage in Safe Rooms (docs/PARTY-TELEPORT.md).
+       Everybody is asked once, and nothing is shared until they say yes */
+    come: {
+      minutes: 3,                 // RULES (1 to 10): a lost connection closes your door after this long. Closing the game does it at once
+      refreshSeconds: 75,         // how often it is renewed (shorter than minutes above)
+      doorMetres: 640,            // only a Safe Room closer to you than this counts as "near you"
+      nearMetres: 700,            // party members closer than this see each other's exact spot
+      moveSeconds: 4,             // walking with GPS: the exact spot is sent this often at most. Tapping sends the route once
+      lookAgainSeconds: 20,       // how soon a closed door is tried again
+    },
     titles: ["Royal Shield", "Snack Bearer", "Chief Regret Officer", "Trap Finder (By Foot)", "Head of Loot", "Designated Screamer", "Camera Favorite", "Interim Hero"],
     names: ["The Backup Plan", "Bin-Lid Brigade", "Four Bad Ideas", "Stairs? What Stairs?", "Moderately Doomed", "The Understudies"],
   },

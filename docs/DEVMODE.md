@@ -29,7 +29,7 @@ Cheats like "Nothing hurts you", game speed and tried-out numbers are gone after
 | **Fight** | start one, ambushed or ambushing · win, lose or leave at once · perfect timing · what are my chances |
 | **World** | game speed · skip ahead hours or days · the floor's timer · end every wait · looks and light · **try any number** in the settings |
 | **Replay** | the opening, any lesson, every line, announcement, sound and screen · patch notes · make any event happen |
-| **Online** | online testing (below) · what's connected · pretend players |
+| **Online** | online testing (below) · what's connected · pretend players · a pretend party member, to try Backstage alone |
 | **Check** | copy a report · frame rate, exact position · outlines, ground and monsters drawn on the map · errors · preview pages |
 
 The search field at the top finds a tool by what it does ("cooldown", "teleport").

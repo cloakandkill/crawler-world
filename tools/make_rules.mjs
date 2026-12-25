@@ -21,6 +21,7 @@ const fill = {
   'nearby.seconds': whole(S.nearby.minutes, 'nearby.minutes', 1, 10) * 60 + 30,
   'nearby.exactSeconds': whole(S.nearby.exact.minutes, 'nearby.exact.minutes', 1, 5) * 60 + 30,
   'party.most': whole(S.party.most, 'party.most', 2, 12),
+  'party.comeSeconds': whole(S.party.come.minutes, 'party.come.minutes', 1, 10) * 60 + 30,
   'party.nameLetters': whole(S.party.nameLetters, 'party.nameLetters', 5, 40),
   'party.titleTotal': whole(S.party.titleLetters, 'party.titleLetters', 5, 40) * S.party.most,
   'trade.mostGold': whole(S.trade.mostGold, 'trade.mostGold', 0, 1000000),

@@ -5,7 +5,7 @@ export default {
   /* the big tabs and the small ones inside. `look` is where the camera goes: face, head, chest, body, legs, feet, hands, back */
   tabs: [
     { id: 'people', name: 'People', icon: 'people', parts: [['presets', 'Ready made', 'body'], ['saved', 'Saved looks', 'body']] },
-    { id: 'body', name: 'Body', icon: 'body', parts: [['types', 'Build', 'body'], ['skin', 'Skin', 'chest'], ['bodyFine', 'Fine tune', 'body']] },
+    { id: 'body', name: 'Body', icon: 'body', parts: [['types', 'Build', 'body'], ['skin', 'Skin', 'head'], ['bodyFine', 'Fine tune', 'body']] },
     { id: 'face', name: 'Face', icon: 'face', parts: [['eye', 'Eyes', 'face'], ['brow', 'Brows', 'face'], ['mouth', 'Mouth', 'face'], ['nose', 'Nose', 'face'], ['jaw', 'Shape', 'face'], ['age', 'Age', 'face'], ['faceFine', 'Fine tune', 'face']] },
     { id: 'hair', name: 'Hair', icon: 'hair', parts: [['hair', 'Hair', 'head'], ['beard', 'Beard', 'face'], ['stubble', 'Stubble', 'face']] },
     { id: 'marks', name: 'Marks', icon: 'marks', parts: [['skinmarks', 'Skin', 'face'], ['scars', 'Scars', 'face'], ['today', 'Today', 'face'], ['paint', 'Paint', 'face'], ['tattoos', 'Tattoos', 'chest'], ['grime', 'Dirt', 'body']] },

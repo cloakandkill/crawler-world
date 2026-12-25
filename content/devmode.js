@@ -28,7 +28,7 @@ export default {
     { id: 'fight', name: 'Fight', icon: 'swords' },
     { id: 'world', name: 'World', icon: 'clock' },
     { id: 'replay', name: 'Replay', icon: 'star' },
-    { id: 'online', name: 'Online', icon: 'hand' },
+    { id: 'online', name: 'Online', icon: 'twins' },
     { id: 'look', name: 'Check', icon: 'help' },
   ],
 
