@@ -34,7 +34,7 @@ After any change, run `node tools/check_social.mjs`. It lists misspelled rewards
 - **Party:** up to six. Health bars, level, weapon, a chat, and titles that only the leader gives. When one of you beats a boss, clears a floor or earns an achievement, the others get a cut, also if they were away.
 - **Going to each other:** through Backstage, the curtain in every Safe Room, to the Safe Room nearest a party member. Its own page: [PARTY-TELEPORT.md](PARTY-TELEPORT.md).
 - **Trades:** offer, answer, yes. Up to three things and gold on each side, at any distance.
-- **Fan Box vote:** friends pick one of three prizes for an hour. A tie, or no votes, is your pick.
+- **Fan Box vote:** friends pick one of three prizes for an hour. Then the box is sealed and waits with your other boxes, to be opened in a Safe Room. A tie, or no votes, and the show picks. About one in 40 lets you choose yourself (`youPick` in `content/fan-box.js`).
 - **Top Ten:** players this week, your friends, guilds, and deepest floor. The Top Ten get a Patron Box on their next visit after the week ends.
 - **Other players on the map:** everyone close by who said yes to being seen, as a hero with a pink name tag. Tap the tag to see them, bump fists or block.
 - **Gold:** from fights, achievements and floors. It pays for guilds and trades, and shows in the Bag.
@@ -156,7 +156,7 @@ await SOC.stop();                     // before signing out
 | `store()`, `save()` | an object inside the save for the social part, and saving it |
 | `toast(text)`, `badge(n)`, `emit(event, facts)` | a notice, the number on the Social button, an event for the Showrunner |
 | `avatar(look, size, uid)` | a portrait as HTML |
-| `fanPrize(raw)` | hands out a Fan Box prize |
+| `fanBox(things, winner, votes)` | puts a sealed Fan Box with the others and gives back its name. `things` are the three `raw`s, `winner` which one won |
 | `opened(bool)`, `ready()` | the social screen opened or closed · false while an invite link should wait (title, opening) |
 
 **Events it sends to the game:** `friend.added`, `friend.level`, `favorite.given`, `favorite.got`, `gift.sent`, `gift.opened`, `party.started`, `party.joined`, `party.cut`, `guild.founded`, `guild.joined`, `guild.level`, `guild.gave`, `hall.upgraded`, `chest.put`, `contract.done`, `trade.done`, `topten.placed`, `vote.opened`, `vote.cast`, `vote.decided`. Use them in achievements and Showrunner lines like any other event.

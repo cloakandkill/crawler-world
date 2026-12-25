@@ -15,7 +15,7 @@ books have a named boss, we have our own with the same job, level and idea.
 | `city` | from Floor 3 | Gold | planned for Floor 3 |
 | `province`, `country`, `floor` | later floors | Platinum, Legendary, Celestial | later |
 
-The Rent Collector keeps his Gold box, because he had it before this table.
+Every boss here gives the box of its rank (`byRank` in `content/loot-boxes.js`). All the odds: [LOOT-ODDS.md](LOOT-ODDS.md).
 
 ## Floor 1: in the game
 | Kind | Level in the books | Here | Note |

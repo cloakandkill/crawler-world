@@ -485,7 +485,7 @@ export default {
     name: 'The Rent Collector', title: 'Landlord of the first Stairwell', model: 'rent_collector', boss: true, tier: 'borough', scale: 1.15,
     colours: { body_c: '#86a85c', belly: '#dfe2a8', accent: '#ffc23a', extra: '#b43a50', eye: '#ffcf3a' }, glow: '#ffc23a',
     health: 161, power: 17.5, armour: 5, growth: .12, xp: 154, level: 7,
-    box: ['boss', 'gold'],
+    box: ['boss', 'silver'],
     about: 'He owns the stairs. He would like to discuss the stairs.',
     moves: [
       { name: 'Final Notice', weight: 3, hurts: 1, windUp: .95, tell: 'He raises the key' },
@@ -559,7 +559,7 @@ export default {
     name: 'The Dead End', title: 'The wall on the second Stairwell', model: 'dead_end', boss: true, tier: 'borough', scale: 1.04,
     colours: { body_c: '#a8553f', belly: '#c88a6a', accent: '#2a6ad8', extra: '#d8c8b0', eye: '#ffe04a' }, glow: '#ffe04a',
     health: 224, power: 25, armour: 8, growth: .11, xp: 200, level: 13,
-    box: ['boss', 'gold'],
+    box: ['boss', 'silver'],
     about: 'Every maze has one. This one gets up and walks over to you.',
     moves: [
       { name: 'No Through Road', weight: 3, hurts: 1.05, windUp: 1.05, tell: 'It leans' },
@@ -603,7 +603,7 @@ export default {
     name: 'Last Orders Len', title: 'Neighbourhood boss, closing up', model: 'last_orders', boss: true, tier: 'neighbourhood', scale: 1.05,
     colours: { body_c: '#a8705a', belly: '#e0b094', accent: '#ffc23a', extra: '#2a6a5a', eye: '#3a2418' }, glow: '#ffc23a',
     health: 226, power: 24, armour: 6, growth: .115, xp: 330, level: 13,
-    box: ['boss', 'silver'],
+    box: ['boss', 'bronze'],
     about: 'A walrus with a pub and no pub. He’s been calling time since the ceiling came down.',
     moves: [
       { name: 'Ding', weight: 3, hurts: .62, hits: 3, windUp: 1, gap: .6, tell: 'He lifts the bell' },
@@ -617,7 +617,7 @@ export default {
     name: 'Careful & Sons', title: 'Neighbourhood boss, house clearances', model: 'removal_bear', boss: true, tier: 'neighbourhood', scale: 1.04,
     colours: { body_c: '#5a4a78', belly: '#a898c8', accent: '#ffb71a', extra: '#35c8a0', eye: '#ffe04a' }, glow: '#ffb71a',
     health: 250, power: 28, armour: 8, growth: .11, xp: 420, level: 18,
-    box: ['boss', 'silver'],
+    box: ['boss', 'bronze'],
     about: 'There are no sons. There’s one bear, one wardrobe, and a list with your street on it.',
     moves: [
       { name: 'To Me', weight: 3, hurts: .8, hits: 2, windUp: 1, gap: .7, tell: 'It backs up. It’s beeping' },

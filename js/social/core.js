@@ -32,7 +32,7 @@ export const denied = (e) => e?.code === 'permission-denied';
 /* a failed action: says why in plain words */
 export function oops(what, e, key = 'err.now') {
   warn(what, e);
-  toast(e?.code === 'unavailable' || (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'err.offline' : key);
+  toast(e?.code === 'unavailable' || (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'err.offline' : e?.code === 'testing' ? 'err.testing' : key);
   return false;
 }
 /* two people changing the same thing at once: one of them is refused and simply tries again */
