@@ -7,7 +7,8 @@
 const KEY = 'crawler-world/save-v1';
 const fresh = () => ({
   v: 1, id: Math.random().toString(36).slice(2, 10), started: Date.now(),
-  hero: { look: null, name: '', level: 1, xp: 0, health: null },
+  hero: { look: null, name: '', level: 1, xp: 0, health: null, points: {}, stamina: null, mana: null, healAt: 0, boosts: [] },   // points: put into each stat. null = full
+  quick: null, bagView: { tab: 'all', sort: 'best' },
   bag: [], worn: { weapon: null, head: null, body: null, back: null, hands: null },
   snacks: { flat_cola: 1 }, boxes: [],
   floor: { number: 0, seed: Math.floor(Math.random() * 1e9), playDays: [], entered: 0, cleared: [], goal: 0, walked: 0, patron: 0 },
