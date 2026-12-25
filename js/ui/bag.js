@@ -24,7 +24,7 @@ export function bag({ inRoom = () => false, sells = () => false } = {}) {
   function drawList(tab) { if (tab.show === 'snacks') return fill(list, quickPart(), food()); fill(list, gear(tab)); }
   /* a new order or filter starts at the top of the list again, not somewhere in the middle */
   const toTop = () => { const n = s?.node, y = section?.offsetTop ?? 0; if (n && n.scrollTop > y) n.scrollTop = y; };
-  const quickPart = () => el('div', {}, label('Quick slots in a fight', S.quick ? el('button.link', { onclick: () => { B.quickAuto(); draw(); } }, 'Fill for me') : null), el('div.quick', {}, B.quick().map((k, i) => quickTile(k, { onclick: () => pickQuick(i) }))));
+  const quickPart = () => el('div', {}, label('Quick slots: first in Magic and Bag', S.quick ? el('button.link', { onclick: () => { B.quickAuto(); draw(); } }, 'Fill for me') : null), el('div.quick', {}, B.quick().map((k, i) => quickTile(k, { onclick: () => pickQuick(i) }))));
   const go = (id) => { sfx('tap'); V.tab = id; shown = BAG.page; save(); draw(); toTop(); };
   /* ---------- the bar that stays at the top: how it's sorted, turn it round, filter, search ---------- */
   function tools(tab) {
