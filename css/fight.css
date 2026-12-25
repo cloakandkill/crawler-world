@@ -13,10 +13,10 @@
 #fight .act.none { color: var(--ink-ash); } #fight .act.open { background: var(--loud); color: var(--ink-black); } #fight .act:active { transform: translate(2px, 2px); }
 #fight.busy .acts { visibility: hidden; }
 /* what Magic or Bag lists, in the place of your attacks */
-#fight .picks { display: grid; align-content: start; gap: 6px; padding: 6px; background: var(--ink-black); border-radius: var(--corner); box-shadow: 0 0 0 3px var(--loud), 5px 6px 0 3px rgba(12, 8, 13, .7); max-height: calc((var(--f-line, 54px) + 6px) * var(--f-lines, 3.4)); overflow: hidden auto; touch-action: pan-y; overscroll-behavior: contain; }
-#fight .pick { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: var(--f-line, 54px); padding: 6px 10px 6px 8px; text-align: left; background: var(--ink-night); border-radius: 5px; touch-action: pan-y; }
-#fight .pick > .ic { font-size: 26px; justify-self: center; color: var(--pc, var(--ink-bone)); } #fight .pick > .dish { width: 40px; height: 40px; margin: 0; }
-#fight .pick .head { font-size: 18px; line-height: 1.05; } #fight .pick small { display: block; font: 500 13px/1.2 var(--font-text); color: #cdbfae; margin-top: 2px; }
-#fight .pick .side { text-align: right; font: 800 14px/1.1 var(--font-label); white-space: nowrap; } #fight .pick .side small { font: 700 11px/1.1 var(--font-label); }
-#fight .pick:active { background: var(--ink-plum); } #fight .pick[disabled] > * { opacity: .45; } #fight .pick[disabled] .g { opacity: 1; } #fight .pick[disabled] .head { opacity: .5; } #fight .pick[disabled] small { color: var(--ink-amber); }
-#fight .picks > p { margin: 8px 6px; font: 500 15px/1.3 var(--font-text); }
+#fight .choices { scrollbar-width: none; display: flex; flex-direction: column; gap: 6px; padding: 6px; background: var(--ink-black); border-radius: var(--corner); box-shadow: 0 0 0 3px var(--loud), 5px 6px 0 3px rgba(12, 8, 13, .7); max-height: calc((var(--f-line, 54px) + 6px) * var(--f-lines, 3.4)); overflow: hidden auto; touch-action: pan-y; overscroll-behavior: contain; }
+#fight .choice { flex: none; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: var(--f-line, 54px); padding: 6px 12px 6px 8px; text-align: left; background: var(--ink-night); border-radius: 5px; touch-action: pan-y; }
+#fight .choice > .ic { font-size: 26px; justify-self: center; color: var(--pc, var(--ink-bone)); } #fight .choice > .dish { width: 40px; height: 40px; margin: 0; }
+#fight .choice .head { font-size: 18px; line-height: 1.05; } #fight .choice small { display: block; font: 500 13px/1.2 var(--font-text); color: #cdbfae; margin-top: 2px; }
+#fight .choice .side { text-align: right; font: 800 14px/1.1 var(--font-label); white-space: nowrap; } #fight .choice .side small { font: 700 11px/1.1 var(--font-label); }
+#fight .choice:active { background: var(--ink-plum); } #fight .choice[disabled] > * { opacity: .45; } #fight .choice[disabled] .g { opacity: 1; } #fight .choice[disabled] .head { opacity: .5; } #fight .choice[disabled] small { color: var(--ink-amber); }
+#fight .choices > p { margin: 8px 6px; font: 500 15px/1.3 var(--font-text); }

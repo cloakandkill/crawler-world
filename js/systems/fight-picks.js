@@ -4,6 +4,9 @@ import { S } from '../core/save.js'; import * as ST from '../core/stats.js'; imp
 const W = D.words, turns = (n) => (n === 1 ? W.turn : W.turns.replace('{n}', n));
 export const say = (text, n) => text.replace('{turns}', turns(n)).replace('{n}', n);
 
+/* what a spell does, in a few words: `short` in content/spells.js */
+export const spellWords = (sp) => (sp.short || sp.about).replace('{heal}', Math.round((sp.heal || 0) * 100) + '%');
+
 /* null = you can use it. Otherwise the reason you can't. f: the fight (js/fight.js) */
 function spellOff(id, f) {
   const sp = SPELLS[id]; if (f.rest[id]) return say(W.ready, f.rest[id]);

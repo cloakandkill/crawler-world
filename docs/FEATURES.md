@@ -43,7 +43,7 @@ Crawlers left: under 13 million at the start, 1.29 million after Floor 1, about 
 | Leaving Floor 2 | 13 | 13, after about 80 wins | fine |
 | Leaving Floor 3 | 27 | its monsters stop at 19, so XP runs thin past 20 | a **finale quest** worth 5 levels, instead of more hunting |
 | Highest level | 81 by Floor 9 | `maxLevel: 40` in `content/settings.js` | raise before Floor 5 opens |
-| Loot tier you usually see | bronze and silver on Floors 1 and 2, gold on 3, platinum on 4 [1] | the same, from bosses and Adventurer Boxes | keep; add *kinds* of box, not more tiers |
+| Loot tier you usually see | bronze and silver on Floors 1 and 2, gold on 3, platinum on 4 [1] | nearly all Bronze, by Jaden's wish ([Loot odds](LOOT-ODDS.md)) | keep; add *kinds* of box, not more tiers |
 | Drops | materials from nearly every monster [2] | a box from 1 in 5 | materials, with crafting |
 | Bosses | one per neighborhood, a map each [2] | the same, with maps | done here |
 | Guilds | Floor 6 | any floor from level 3 | keep: with three friends, waiting until Floor 6 is no fun |

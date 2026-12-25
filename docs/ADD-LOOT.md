@@ -19,7 +19,8 @@ A weapon with `ammo: 'pebble'` throws that model instead of itself; `boom: true`
 **Snack:** copy one in `snacks`; `heals: .4` gives back 40% (`stamina`, `mana` and a timed `boost` work too, see [STATS.md](STATS.md)), `chance` is how often it's in a box of each tier.
 Food and drink that keepers sell is in `content/food.js`: [Food and drink](ADD-FOOD.md).
 
-**Where it turns up.** With nothing else said, a new item is in every box at once. Two optional lines hold it back:
+**Where it turns up.** With nothing else said, a new item is Bronze and in every box at once. Two optional lines hold it back
+(which tier fits what: [Loot odds](LOOT-ODDS.md)):
 `floor: 2` = not before Floor 2. `tier: 'gold'` = only ever as a Gold item or better (about one weapon in three
 from a Gold box is one of these, so they feel special).
 
@@ -36,18 +37,21 @@ node tools/preview.mjs goblin_club --tier gold
 ```
 **Never rename or delete an item's id.** Somebody may have one in their bag.
 
-Boxes can be carried anywhere but open only in a Safe Room, on the bench.
+Boxes can be carried anywhere but open only in a Safe Room, on the bench. That holds for every kind, Fan Boxes too:
+`LOCK` in `js/systems/loot.js` is the one door they all go through.
 
 ## A Loot Box: `content/loot-boxes.js`
 ```js
-bronze: { items: 2, from: { weapon: 4, armour: 4, snack: 5 }, better: .08 },
+bronze: { items: 2, from: { weapon: 4, armour: 5, snack: 6 }, better: .03 },
 ```
-Two items; weapon, armour and snack in proportion 4 : 4 : 5; and an 8% chance that an item comes
-out a tier higher. `luckyAfter: 8` promises a better item at the latest every eighth box.
+Two items; weapon, armour and snack in proportion 4 : 5 : 6; and a 3% chance that an item comes
+out a tier higher. `luckyAfter: 12` promises a better item at the latest every twelfth box.
+
+How rare each tier is, and why: [Loot odds](LOOT-ODDS.md). Keep nearly everything Bronze.
 
 A new kind of box is a new entry in `boxes`. Boxes are given by achievements
 (`box: ['adventurer', 'gold']`), by bosses, by viewers (`patronBoxAt` in `content/viewers.js`)
-and by ordinary monsters now and then (`boxChance` in `content/settings.js`).
+and by ordinary monsters now and then (`boxChance` in `content/settings.js`, their tiers in `dropped`).
 
 Run `node tools/check.mjs`: it opens each box 10,000 times and prints what came out.
 The very first box always holds a weapon and something to wear, so nobody starts empty-handed.

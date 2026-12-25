@@ -60,9 +60,10 @@ export const fightsNow = (d = floorNow()) => { const t = today(), f = d.fights |
 /* a rule block with fromDay: 6 waits for Day 6 */
 export const ruleOn = (r) => !r.fromDay || (dayOf() || 1) >= r.fromDay;
 /* Loot Boxes: how often they drop (less from something you've outgrown) and how good they are. The normal odds are
-   fights.boxTiers in content/settings.js; a later day lifts a few of them one tier (boxLift in content/days.js) */
+   `dropped` in content/loot-boxes.js, floor by floor; a later day lifts a few of them one tier (boxLift in content/days.js) */
 const lift = (box, tier, k, rnd) => { const up = TIERS[TIERS.indexOf(tier) + 1]; return LOOT.boxes[box].tiers[up] && rnd() < DAYS.boxLift * k ? up : tier; };
-export const dropTier = (rnd = Math.random) => { const { silver, gold } = SET.fights.boxTiers, r = rnd(); return lift('adventurer', r < gold ? 'gold' : r < gold + silver ? 'silver' : 'bronze', today().better, rnd); };
+export const oddsOn = (n) => LOOT.dropped[Math.max(...Object.keys(LOOT.dropped).map(Number).filter((k) => k <= n))] || { silver: 0, gold: 0 };
+export const dropTier = (rnd = Math.random) => { const { silver, gold } = oddsOn(S.floor.number), r = rnd(); return lift('adventurer', r < gold ? 'gold' : r < gold + silver ? 'silver' : 'bronze', today().better, rnd); };
 export const dropChance = (level) => (SET.fights.boxChance + today().drops) * ST.worthIt(level);
 export const bossBox = ([box, tier], rnd = Math.random) => [box, lift(box, tier, today().bossBetter, rnd)];
 

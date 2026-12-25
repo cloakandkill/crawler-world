@@ -72,11 +72,13 @@ export class Arena {
      `room` is the free part of the screen, 0 to 1 from the top (js/ui/fight-ui.js) */
   fit(C, W, H, dt, k) {
     C.updateMatrixWorld(); const r = this.room, y = (x, h, z) => (1 - new THREE.Vector3(x, h, z).project(C).y) / 2; let zoom = 1, up = 0;
-    if (r && this.hero && this.foe) { const feet = y(HERO.x, 0, HERO.z + .35), head = Math.min(y(HERO.x, 2.2, HERO.z), y(FOE.x, (this.foe.userData.info?.height || 2) * this.foeK, FOE.z)); zoom = clamp((feet - head) / (r.bottom - r.top), 1, SCREEN.camera.widest); up = clamp(.5 + (feet - .5) / zoom - r.bottom, 0, Math.max(0, .48 + (head - .5) / zoom)); }   // heads win over shoes where both can't fit
+    if (r && this.hero && this.foe) { const feet = y(HERO.x, 0, HERO.z + .35), head = Math.min(y(HERO.x, 2.2, HERO.z), y(FOE.x, this.foeTop(), FOE.z)); zoom = clamp((feet - head) / (r.bottom - r.top), 1, SCREEN.camera.widest); up = clamp(.5 + (feet - .5) / zoom - r.bottom, 0, Math.max(0, .48 + (head - .5) / zoom)); }   // heads win over shoes where both can't fit
    
     const e = this.view && dt < 1 ? 1 - Math.exp(-dt * 9) : 1, v = this.view = { zoom: lerp(this.view?.zoom ?? zoom, zoom, e), up: lerp(this.view?.up ?? up, up, e) };
     C.fov = 2 * Math.atan(Math.tan(C.fov * Math.PI / 360) * lerp(1, v.zoom, k)) * 180 / Math.PI; C.updateProjectionMatrix(); if (v.up * k > .001) C.setViewOffset(W, H, 0, v.up * k * H, W, H);
   }
+  /* how high the monster really reaches, wings and hats included. Measured once it has loaded */
+  foeTop() { const m = this.foe, h = (m.userData.info?.height || 2) * this.foeK; if (m.userData.info && this.tallest?.m !== m) { const b = new THREE.Box3().setFromObject(m); this.tallest = { m, y: Number.isFinite(b.max.y) ? clamp(b.max.y, h, h * 1.5) : h }; } return this.tallest?.m === m ? this.tallest.y : h; }
   frame(dt, W, H) {
     this.t += dt; this.sky.u.t.value += dt * 3; for (const j of [...this.jobs]) { j.t += dt; const k = clamp(j.t / j.s, 0, 1); j.fn(k); if (k >= 1) { this.jobs.splice(this.jobs.indexOf(j), 1); j.ok(); } }
     this.shake = Math.max(0, this.shake - dt * 2.4); this.flash.intensity *= Math.exp(-dt * 9); this.crowdWow = Math.max(0, (this.crowdWow || 0) - dt * .9); const u = this.crowd.material.uniforms; u.t.value = this.t; u.wow.value = clamp(this.crowdWow, 0, 1); u.look.value.set(Math.sin(this.t * .7) * .5, -.35);

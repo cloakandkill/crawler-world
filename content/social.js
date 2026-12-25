@@ -68,8 +68,8 @@ export const SOCIAL = {
       { weight: 40, reward: { gold: [10, 25] } },
       { weight: 25, reward: { xp: [10, 20] } },
       { weight: 20, reward: { heal: 1 } },
-      { weight: 12, reward: { box: "adventurer", tier: "bronze" } },
-      { weight: 3,  reward: { box: "adventurer", tier: "silver" } },
+      { weight: 14, reward: { box: "adventurer", tier: "bronze" } },
+      { weight: 1,  reward: { box: "adventurer", tier: "silver" } },
     ],
   },
 
