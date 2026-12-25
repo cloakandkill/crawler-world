@@ -587,7 +587,7 @@ export default {
     dodge: { speed: 1.12, fake: .3 },
     name: 'Biscuit the Frenzied Gerbil', title: 'Neighbourhood boss', model: 'gerbil_wheel', boss: true, tier: 'neighbourhood', scale: 1.08,
     colours: { body_c: '#e0b070', belly: '#fff2dc', accent: '#ff2b7c', extra: '#c8d2e0', eye: '#ff3a3a' }, glow: '#ff5a9a',
-    health: 187, power: 24, armour: 3, growth: .115, xp: 240, level: 11,
+    health: 187, power: 22.5, armour: 3, growth: .115, xp: 240, level: 11,
     box: ['boss', 'bronze'],
     about: 'A class pet nobody took home for the summer. Eleven summers ago.',
     moves: [
