@@ -20,4 +20,6 @@
 {"id":"2026-12-25-customize-holds-the-news","build":"20261225.124821","title":"Update news waits while the Customize screen is open","hidden":true}
 {"id":"2026-12-25-customize-tidied","build":"20261225.124846","title":"Customize, tidied up","fixed":["On the Customize screen, names sit under their pictures, and a jacket or hat steps aside while you choose what is under it."]}
 {"id":"2026-12-25-maps-preview","build":"20261225.125013","title":"The boss maps preview page fits its toolbar","hidden":true}
-{"id":"2026-12-25-devmode","build":"20261225.125147","title":"Testing tools for the makers","hidden":true}
+{"id":"2026-12-25-safe-room-preview-flat","build":"20261225.125120","title":"Safe Room preview, flat view","hidden":true}
+{"id":"2026-12-25-customize-small-fixes","build":"20261225.125255","title":"Customize: small layout fixes","hidden":true}
+{"id":"2026-12-25-devmode","build":"20261225.125654","title":"Testing tools for the makers","hidden":true}

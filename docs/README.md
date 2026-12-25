@@ -46,7 +46,7 @@ At the top of `content/settings.js`, one line each:
 
 ## Look without playing
 - [`looks.html`](../looks.html): every floor's look on a made-up town, and a **Flatten** button
-- [`rooms.html`](../rooms.html): walk around every Safe Room
+- [`rooms.html`](../rooms.html): walk around every Safe Room (no 3D on your computer? it draws a flat version, also with `?flat=1`)
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`backstage.html`](../backstage.html): the Backstage screen with made-up party members, and the corridor
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
