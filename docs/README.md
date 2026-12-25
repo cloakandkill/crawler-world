@@ -25,6 +25,8 @@ reload the game.
 | add clothes, hats, hair colours, tattoos, prints, or change the Customize screen | `content/customize/` | [Customize](CUSTOMIZE.md) |
 | add a ready-made starting hero | `content/heroes.js` | [Customize](CUSTOMIZE.md) |
 | change how gear sits on a hero, or how heroes move | `content/items.js`, `js/view/moves.js` | [Heroes](HEROES.md) |
+| change what boss maps show and how far, the fog, neighborhoods | `content/maps.js` | [Boss maps](BOSS-MAPS.md) |
+| see everything the game still needs, and in what order | | [The whole plan](FEATURES.md) |
 | change every colour, letter and print effect | `content/theme.js` | [Style guide](STYLE-GUIDE.md) |
 | timers, tap to walk, walking, camera, fight difficulty | `content/settings.js` | (at the top of the file) |
 | change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
@@ -44,6 +46,7 @@ At the top of `content/settings.js`, one line each:
 - [`rooms.html`](../rooms.html): walk around every Safe Room
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
+- [`maps.html`](../maps.html): every boss map, anywhere on earth
 - [`customize.html`](../customize.html): the Customize screen with everything unlocked. It saves nothing. `customize.html?first` shows it as new players see it
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
