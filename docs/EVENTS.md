@@ -51,7 +51,9 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `room.rested`, `keeper.met` | `room`, `healed` (false while the healing is on its wait) · `room`, `gave` |
 | `visible.changed` | `visible` |
 | `stairwell.found`, `stairwell.moved` | |
-| `floor.entered`, `floor.cleared`, `floor.timeout` | `number`, `first`, `day` (on `floor.cleared`: which day of the floor's timer) |
+| `floor.entered`, `floor.cleared`, `floor.timeout` | `number`, `first` · on `floor.cleared`: `day`, `days`, `left`, `last` (left on the last day), `fell` (time ran out with the Stairwell open). Only the first time for each floor, after that it's `floor.again` |
+| `day.started`, `day.slept` | `number` (floor), `day`, `days`, `left`, `last`, `name` · `day` ([DAYS.md](DAYS.md)) |
+| `request.step`, `request.done` | `day`, `ask` (its text), `n`, `need` · `day`, `ask`, `box`, `tier`, `left` (still open) |
 | `wall.crossed` | `hurts` |
 | `guide.met`, `guide.lesson`, `guide.skipped` | `guide`, `lesson` |
 | `scene.finished`, `scene.skipped` | `scene`, `replay` |
@@ -80,7 +82,8 @@ mine.friends.push('abc'); save();
 | `quick`, `bagView` | quick slots (null = they fill themselves) · the open tab and sorting |
 | `worn` | item ids: `weapon`, `head`, `body`, `back`, `hands` |
 | `boxes` | unopened: `{ id, box, tier, why }` |
-| `floor` | `number`, `playDays`, `cleared`, … |
+| `floor` | `number`, `playDays`, `cleared`, … Which day it is: `dayOf()` in `js/systems/days.js` |
+| `asked`, `patrons`, `slept` | for each floor, which Crowd Requests and Patron Boxes have paid · the last sleep |
 | `achievements`, `viewers`, `stats`, `settings`, `guide` | as named |
 | `trip` | only while you're visiting a party member: where, and where home is (`js/systems/trip.js`) |
 | `ext` | one drawer for each thing that joins later |

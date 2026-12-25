@@ -16,6 +16,7 @@ export const fresh = () => ({
   floor: { number: 0, seed: Math.floor(Math.random() * 1e9), playDays: [], entered: 0, cleared: [], goal: 0, walked: 0, patron: 0 },
   sceneDone: false, entrance: null, moved: {}, beaten: {},
   achievements: {}, counts: {}, luck: {}, opened: 0,
+  asked: {}, patrons: {}, slept: null,          // for each floor: Crowd Requests that have paid, Patron Boxes that have come (js/systems/days.js)
   viewers: { hype: 0, best: 0, recent: {} },
   guide: { done: [], step: 0, met: [] },
   settings: { sound: 1, music: .6, calm: null, autoTiming: false, quality: 'auto' },

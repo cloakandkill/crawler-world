@@ -27,7 +27,7 @@ Cheats like "Nothing hurts you", game speed and tried-out numbers are gone after
 | **Give** | any item, food, box or achievement · dress me · one of everything |
 | **Spawn** | any monster or boss at any level · empty the street · nobody new · bosses come back · be hunted, or never noticed |
 | **Fight** | start one, ambushed or ambushing · win, lose or leave at once · perfect timing · what are my chances |
-| **World** | game speed · skip ahead hours or days · the floor's timer · end every wait · looks and light · **try any number** in the settings |
+| **World** | game speed · skip ahead hours or days · any day of the floor, Crowd Requests · end every wait · looks and light · **try any number** in the settings |
 | **Replay** | the opening, any lesson, every line, announcement, sound and screen · patch notes · make any event happen |
 | **Online** | online testing (below) · what's connected · pretend players · a pretend party member, to try Backstage alone |
 | **Check** | copy a report · frame rate, exact position · outlines, ground and monsters drawn on the map · errors · preview pages |

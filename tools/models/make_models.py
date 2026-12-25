@@ -184,8 +184,8 @@ def x_hob(u):
     m.mesh(sheet(G, .035), wh, 'chest'); q = A(G[4][3]) + A(0, 0, .02); m.mesh(pillow([(-.12, -.07), (.12, -.07), (.13, .06), (-.13, .06)], .025, .05), ac, 'chest', q)
     h, dd, bn, hr = u.handR; up = norm(A(-.18, 1, .2)); rod(u, h - up * .12, h + up * .42, .024, c('#7a5234', 0, 'wood'), bn); m.mesh(pillow([(-.1, 0), (.1, 0), (.12, .24), (-.12, .24)], .02, .05), c('#c9d6e8', 0, 'metal'), bn, h + up * .4, frame(up, FWD) @ rx(0) if False else None)
 EXTRA = {k[2:]: v for k, v in list(globals().items()) if k.startswith('x_')}
-import floor1, floor2, floor3, guides   # more creatures, one file a floor
-for f_ in (floor1, floor2, floor3, guides): MONSTERS.update(f_.MONSTERS); EXTRA.update(f_.EXTRA)
+import floor1, floor2, floor3, late, guides   # more creatures, one file a floor; late: the last days' bosses
+for f_ in (floor1, floor2, floor3, late, guides): MONSTERS.update(f_.MONSTERS); EXTRA.update(f_.EXTRA)
 
 # ================================================================ building a monster (the order matters: body, markings, face, parts)
 CLAY_FIRST = ('tail', 'tails', 'ruff')

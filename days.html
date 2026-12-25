@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: the days of a floor</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/days.css">
+<style>#bar { position: fixed; z-index: 30; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--ink-night); font: 700 14px var(--font-text); align-items: center; } #bar button, #bar select { font: inherit; color: var(--ink-bone); background: var(--ink-plum); border: 0; border-radius: 4px; padding: 9px 10px; } #ui { top: 100px; } @media (min-width: 900px) { #ui { top: 54px; } } #hud > :not(#day) { display: none !important; }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+<!-- a pretend save, so looking around here never touches your real one -->
+<script>{ const m = new Map(); Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) } }); }</script></head><body><div id="ui"></div><div id="bar"></div>
+<!-- Every day of every floor without playing. Data: content/days.js · guide: docs/DAYS.md · ?floor=2&day=7&show=stairs -->
+<script type="module">
+import FLOORS from './content/floors/index.js'; import { applyTheme, applyPair } from './js/ui/theme.js'; import * as UI from './js/ui/ui.js'; import { S } from './js/core/save.js'; import * as DAY from './js/systems/days.js'; import * as DUI from './js/ui/days.js';
+const Q = new URLSearchParams(location.search), { el } = UI, floors = FLOORS.filter((f) => f.timerDays); applyTheme(); UI.makeHud(() => DUI.daysScreen()); UI.hudOn(true); let floor = +(Q.get('floor') || floors[0].number), day = +(Q.get('day') || 1), show = Q.get('show') || 'day', done = false;
+function draw() {
+  document.querySelectorAll('.sheet').forEach((n) => n.remove()); const f = FLOORS.find((x) => x.number === floor); day = Math.min(day, f.timerDays); Object.assign(S.floor, { number: floor, playDays: [], asks: {}, patron: day > 4 ? 2 : day > 1 ? 1 : 0, key: null, seen: 0 }); S.asked = {}; S.beaten[floor] = 1; DAY.jumpTo(day); if (done) S.asked[floor] = Array.from({ length: day }, (_, i) => i + 1); applyPair(f.look);
+  UI.setDay({ day, days: f.timerDays, last: DAY.lastDay(), open: DAY.openRequests().length }); if (show === 'day') DUI.daysScreen(); else DUI.leaveScreen({ next: FLOORS.find((x) => x.id === f.next), pic: 'icons/icon-192.png', go: () => UI.toast('Down you go') });
+  document.getElementById('bar').replaceChildren(el('select', { onchange: (e) => { floor = +e.target.value; draw(); } }, floors.map((x) => el('option', { value: x.number, selected: x.number === floor }, `Floor ${x.number}`))), el('select', { onchange: (e) => { day = +e.target.value; draw(); } }, Array.from({ length: f.timerDays }, (_, i) => el('option', { value: i + 1, selected: i + 1 === day }, `Day ${i + 1}`))), el('button', { onclick: () => { show = show === 'day' ? 'stairs' : 'day'; draw(); } }, show === 'day' ? 'See the Stairwell question' : 'See the day'), el('button', { onclick: () => { done = !done; draw(); } }, done ? 'Requests: all done' : 'Requests: open'));
+}
+draw(); window.see = { S, DAY };
+</script></body></html>

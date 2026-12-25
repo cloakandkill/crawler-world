@@ -22,8 +22,8 @@ const row = (lat) => Math.floor(lat * LATM / D.everyMetres), col = (i, lon) => M
 export const landAt = (d, lat, lon) => { const i = row(lat); return make(d, i, col(i, lon)); };
 /* every neighborhood touching a box { s, n, w, e } */
 export function landsIn(d, b, most = 900) { const out = []; for (let i = row(b.s); i <= row(b.n); i++) for (let j = col(i, b.w), j1 = col(i, b.e); j <= j1; j++) { if (out.length >= most) return out; out.push(make(d, i, j)); } return out; }
-/* the floor's list of monsters with the locals made more likely */
-export function localTable(d, lat, lon) { if (D.times <= 1) return d.monsters; const t = { ...d.monsters }; for (const id of landAt(d, lat, lon).kinds) t[id] *= D.times; return t; }
+/* the floor's list of monsters with the locals made more likely. list = today's, when a day changes it (js/systems/days.js) */
+export function localTable(d, lat, lon, list = d.monsters) { if (D.times <= 1) return list; const t = { ...list }; for (const id of landAt(d, lat, lon).kinds) t[id] *= D.times; return t; }
 /* the levels a kind turns up at on this floor */
 export const levelsOf = (d, id) => { const l = MONSTERS[id].levels || d.levels; return [Math.max(l[0], d.levels[0]), Math.min(l[1], d.levels[1])]; };
 /* the local you'd most likely meet at this level; when two would do, the pickier one */

@@ -17,6 +17,7 @@ export default {
     { use: 'bosses', everyMetres: 380, list: ['the_upline'], backAfterHours: 20 },   // on her own street corners
     { use: 'roamers', list: ['gerbil_wheel'], ring: [90, 230], speed: 7, sees: 75, waits: 45, backAfterMinutes: 25 },   // walks the streets, and comes over when it sees you
     { use: 'bosses', everyMetres: 2600, list: ['rage_elemental'], backAfterHours: 200 },   // level 93. There so you learn to walk away
+    { use: 'roamers', fromDay: 7, list: ['removal_bear'], ring: [90, 220], speed: 5, sees: 75, waits: 60, backAfterMinutes: 25 },   // only out in the last days (docs/DAYS.md)
   ],
   boss: 'dead_end',                     // sits on every Stairwell here
   stairwells: { everyMetres: 620, hintAlways: true, openBesideAfterMetres: 900 },
