@@ -28,6 +28,13 @@ export default [
     say: 'There is a path. It’s the flat bit. You keep choosing the other bit.' },
   { id: 'paid_in_full', name: 'Paid in Full', about: 'Beat The Rent Collector.', when: 'boss.beaten', if: { monster: 'rent_collector' }, box: ['adventurer', 'gold'], icon: 'key',
     say: 'The Rent Collector is late. As in, the late Rent Collector. Thank you, I’ve been holding that one.' },
+  /* ---------- for staying (docs/DAYS.md) ---------- */
+  { id: 'last_one_out', name: 'Last One Out', about: 'Go down a Stairwell on the floor’s last day.', when: 'floor.cleared', if: { last: true, fell: false }, box: ['survivor', 'gold'], icon: 'stairs',
+    say: 'You turned the lights off and everything. There were no lights. You turned off a rat.' },
+  { id: 'crowd_pleaser', name: 'Crowd Pleaser', about: 'Finish seven Crowd Requests.', when: 'request.done', count: 7, box: ['survivor', 'gold'], icon: 'eye',
+    say: 'Seven times they asked, seven times you did it. You’d make a wonderful vending machine.' },
+  { id: 'after_hours', name: 'After Hours', about: 'Beat a boss that only comes out in a floor’s last days.', when: 'boss.beaten', if: { monster: ['last_orders', 'removal_bear'] }, box: ['survivor', 'silver'], icon: 'crown',
+    say: 'Everybody else went home. You stayed, and hit the staff.' },
   /* ---------- names and triggers after the books, lines ours (docs/CREATURES.md) ---------- */
   { id: 'early_adopter', name: 'Early Adopter', about: 'Go into the dungeon.', when: 'floor.entered', if: { number: 1 }, box: ['adventurer', 'bronze'], icon: 'stairs',
     say: 'You read no reviews and went straight in. The marketing team is weeping with joy.' },
@@ -141,4 +148,11 @@ export default [
     say: 'Three villages, three pubs, one cola. That’s called culture.' },
   { id: 'on_guard', name: 'Being Interesting', about: 'Pick a fight with a Village Guard.', when: 'fight.started', if: { monster: 'village_guard' }, box: ['adventurer', 'gold'], icon: 'swords',
     say: 'He hasn’t had a day this good in years. Please thank your kneecaps for their service.' },
+  /* ---------- skills (docs/SKILLS.md) ---------- */
+  { id: 'practice', name: 'Muscle Memory', about: 'Get a skill to level 5.', when: 'skill.up', if: { to: 5 }, box: ['adventurer', 'bronze'], icon: 'up',
+    say: 'You did the same thing a hundred and fifty times. On Earth that’s a warning sign. Here it’s a box.' },
+  { id: 'jack_of_all', name: 'Jack of Several Trades', about: 'Start ten different skills.', when: 'skill.learned', count: 10, box: ['adventurer', 'bronze'], icon: 'star',
+    say: 'Ten skills! None of them any good! That’s called being well rounded. So is a boulder.' },
+  { id: 'black_belt', name: 'Frighteningly Good at One Thing', about: 'Get a skill to level 10.', when: 'skill.up', if: { to: 10 }, box: ['adventurer', 'silver'], icon: 'crown',
+    say: 'Level ten. You must be great fun at parties. You’d be the only one still standing.' },
 ];
