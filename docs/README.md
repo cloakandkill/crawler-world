@@ -15,6 +15,7 @@ reload the game.
 | change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
 | change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
+| change how big things on the map are, or how much room they need | `content/map-things.js` | [Things on the map](MAP-THINGS.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
@@ -27,6 +28,7 @@ reload the game.
 | change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
 | change guild prices, ranks, upgrades, contracts | `content/guilds.js` | [Guilds](GUILDS.md) |
 | set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
+| write what's new in an update | `content/patch-notes/` | [Patch notes](PATCH-NOTES.md) |
 | hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
 
 ## The three big choices
@@ -52,7 +54,8 @@ reach and events that never happen, opens each Loot Box 10,000 times and plays t
 `node tools/walk_test.mjs` plays ten-minute walks and counts how often you're chased (`--walks 6` for a quick look).
 
 ## New versions
-Run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
+Every update a player would notice gets a patch note: `node tools/new_note.mjs name-of-the-update`, fill in the file it
+makes ([Patch notes](PATCH-NOTES.md)). Then run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
 **Reload** bar within a few minutes (never during a fight). Edited on GitHub without it? Fine:
 reloading the page brings the newest files anyway. Saves stay: they are kept apart from the
 game's files, and new fields get their starting value.
@@ -64,6 +67,7 @@ game's files, and new fields get their starting value.
 | `js/floor.js` | a floor at work: timer, monsters, rooms, Stairwells, the to-do line |
 | `js/rules/` | rule blocks: what makes a floor different (`maze`, `scene`, `bosses`) |
 | `js/rooms.js` | what happens inside a Safe Room |
+| `js/map/fit.js` | finds open ground for Safe Rooms, Stairwells and bosses |
 | `js/lessons.js` | plays the guide's lessons |
 | `js/fight.js` | the rules of a fight, with no pictures in it |
 | `js/aggro.js`, `js/flee.js` | who notices you, chases, gives up · ambushes and the chance to leave a fight |
