@@ -53,6 +53,21 @@ class LineSet {
   out() { return { n: this.kind.n, kind: this.kind.out(), flag: this.flag.out(), ls: this.ls.out(), pts: this.pts.out() }; }
 }
 
+/* ---------- the chart of the ground, for finding the way (js/map/way.js): one number for each of WALK_N x WALK_N cells ----------
+   0 building · 1 right beside one · 2 yard, garden · 3 street, path, open ground · 4 a street that runs under a building · 5 water */
+export const WALK_N = 640; const HALF = { path: 2, track: 2.4, service: 3.2, minor: 5, tertiary: 6, secondary: 7, primary: 7.5 };
+function walkChart(tileM, areas, lines, blocks) {
+  const N = WALK_N, k = N / tileM, out = new Uint8Array(N * N).fill(2), xs = [];
+  const fill = (rings, v) => { let y0 = Infinity, y1 = -Infinity; for (const r of rings) for (let i = 1; i < r.length; i += 2) { if (r[i] < y0) y0 = r[i]; if (r[i] > y1) y1 = r[i]; } for (let y = Math.max(0, Math.ceil(y0 * k - .5)); y <= Math.min(N - 1, Math.floor(y1 * k - .5)); y++) { const Y = (y + .5) / k; xs.length = 0; for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const a = r[i + 1], b = r[j + 1]; if ((a > Y) !== (b > Y)) xs.push((r[j] - r[i]) * (Y - a) / (b - a) + r[i]); } xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(0, Math.ceil(xs[i] * k - .5)), e = Math.min(N - 1, Math.floor(xs[i + 1] * k - .5)); x <= e; x++) out[y * N + x] = v(out[y * N + x]); } };
+  const ringsOf = (P, f) => { const o = []; for (let r = P.fr[f]; r < P.fr[f + 1]; r++) o.push(P.pts.subarray(P.rs[r] * 2, P.rs[r + 1] * 2)); return o; };
+  for (const open of [true, false]) for (let f = 0; f < areas.n; f++) { const kind = AREA_KINDS[areas.kind[f]]; if (open ? ['park', 'grass', 'sport', 'paved', 'sand'].includes(kind) : kind === 'water') fill(ringsOf(areas, f), open ? () => 3 : () => 5); }
+  for (let li = 0; li < lines.n; li++) { const kind = LINE_KINDS[lines.kind[li]], h = HALF[kind]; if (!h) continue; for (let i = lines.ls[li]; i < lines.ls[li + 1] - 1; i++) { const ax = lines.pts[i * 2], ay = lines.pts[i * 2 + 1], vx = lines.pts[i * 2 + 2] - ax, vy = lines.pts[i * 2 + 3] - ay, l2 = vx * vx + vy * vy || 1; for (let y = Math.max(0, Math.floor((Math.min(ay, ay + vy) - h) * k)); y <= Math.min(N - 1, Math.floor((Math.max(ay, ay + vy) + h) * k)); y++) for (let x = Math.max(0, Math.floor((Math.min(ax, ax + vx) - h) * k)); x <= Math.min(N - 1, Math.floor((Math.max(ax, ax + vx) + h) * k)); x++) { const px = (x + .5) / k, py = (y + .5) / k, u = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / l2)); if ((px - ax - vx * u) ** 2 + (py - ay - vy * u) ** 2 <= h * h) out[y * N + x] = Math.hypot(px - ax - vx * u, py - ay - vy * u) < 1.6 ? 13 : 3; } } }   // 13: the very middle, which stays open under buildings
+  for (const rings of blocks) fill(rings, (was) => (was === 13 || was === 4 ? 4 : 0));
+  for (let i = 0; i < out.length; i++) if (out[i] === 13) out[i] = 3;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (out[i] === 2 && ((x && !out[i - 1]) || (x < N - 1 && !out[i + 1]) || (y && !out[i - N]) || (y < N - 1 && !out[i + N]))) out[i] = 1; }
+  return out;
+}
+
 /* point in polygon (rings in a PolySet), even-odd over all rings so holes count */
 export function pip(P, f, x, y) {
   let inside = false;
@@ -69,7 +84,7 @@ export function pip(P, f, x, y) {
 /* ---------- the main job ---------- */
 export function prepareTile(bytes, z, x, y, cfg) {
   const L = decodeMVT(bytes, LAYERS), tileM = tileMetres(z, y), N = cfg.cells || 16, cellM = tileM / N;
-  const areas = new PolySet(), bld = new PolySet(2), lines = new LineSet();
+  const areas = new PolySet(), bld = new PolySet(2), lines = new LineSet(), blocks = [];
   const toM = (ring, ext) => { const k = tileM / ext, o = new Float32Array(ring.length); for (let i = 0; i < ring.length; i++) o[i] = ring[i] * k; return o; };
   const each = (name, fn) => { const ly = L[name]; if (!ly) return; for (const f of ly.features) fn(f, ly.extent); };
   const area = (kindName, f, ext, layer) => {
@@ -97,7 +112,7 @@ export function prepareTile(bytes, z, x, y, cfg) {
     if (f.type !== 3 || f.props.hide_3d) return;
     const h = +f.props.render_height || +f.props.height || cfg.buildingDefaultMetres || 6, mh = +f.props.render_min_height || 0;
     for (const rs of polygons(f.geom)) {
-      const m = rs.map((r) => toM(r, e)), o = m[0]; let cx = 0, cy = 0; for (let i = 0; i < o.length; i += 2) { cx += o[i]; cy += o[i + 1]; } cx /= o.length / 2; cy /= o.length / 2;
+      const m = rs.map((r) => toM(r, e)), o = m[0]; blocks.push(m); let cx = 0, cy = 0; for (let i = 0; i < o.length; i += 2) { cx += o[i]; cy += o[i + 1]; } cx /= o.length / 2; cy /= o.length / 2;
       if (cx < 0 || cy < 0 || cx >= tileM || cy >= tileM) continue;   // belongs to the neighbouring tile (it's in our edge buffer)
       bld.add(0, m, [h, mh]);
     }
@@ -116,7 +131,7 @@ export function prepareTile(bytes, z, x, y, cfg) {
     const items = new Uint32Array(t); let k = 0; for (const l of lists) for (const v of l) items[k++] = v;
     return { start, items };
   };
-  return { z, x, y, tileM, cells: N, areas: A, bld: B, lines: W,
+  return { z, x, y, tileM, cells: N, areas: A, bld: B, lines: W, walk: walkChart(tileM, A, W, blocks),
     bldIndex: index(B), waterIndex: index(A, (f) => A.kind[f] === AK.water) };
 }
 

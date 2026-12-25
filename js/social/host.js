@@ -1,7 +1,7 @@
 /* What the game offers the social part ("the host", listed in docs/SOCIAL.md), and small things the
    social part changes in the game: perks, pictures, rewards. Only js/social/start.js uses this file. */
 import { S, save, extra } from '../core/save.js'; import { emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as LT from '../systems/loot.js'; import { viewers } from '../systems/show.js'; import { gold, addGold, amount } from '../systems/gold.js';
-import { visible } from '../core/visible.js'; import { snap, itemPic } from '../view/snap.js'; import { makeHero, lookOf } from '../view/hero.js'; import { slim } from '../customize/look.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import THEME from '../../content/theme.js'; import { hash32, clamp, dist } from '../util.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { RM, roomFor } from '../rooms.js'; import { trip } from '../systems/trip.js';
+import { visible } from '../core/visible.js'; import { snap, itemPic } from '../view/snap.js'; import { makeHero, lookOf } from '../view/hero.js'; import { slim } from '../customize/look.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import THEME from '../../content/theme.js'; import { hash32, clamp, dist } from '../util.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { RM, roomFor } from '../rooms.js'; import { trip } from '../systems/trip.js'; import { sealed } from './fans.js';
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CARDS = ['pink', 'acid', 'cyan', 'amber', 'green', 'red'].filter((c) => THEME.inks[c]);
 export const store = () => extra('social', {});
 export const code = () => (store().code ||= Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => LETTERS[x % LETTERS.length]).join(''));
@@ -37,7 +37,7 @@ export function makeHost(game, { toast, badge, opened, ready }) {
       if (r.gold) { const n = amount(r.gold); addGold(n); out.push(`${n} gold`); } if (r.xp) { const n = amount(r.xp); game.gainXp(n); out.push(`${n} XP`); } if (r.heal) { ST.setHealth(ST.maxHealth()); save(); out.push('Full health'); }
       if (r.box) { const b = boxOf(r.box, r.tier); if (b) { LT.giveBox(b, names[why] || ''); out.push(`${LOOT.tiers[b[1]].name} ${LOOT.boxes[b[0]].name}`); } } return out.join(', ');
     },
-    fanPrize(r) { if (!known(r)) return ''; LT.addItem(tidy(r)); return nameOf(r); },
+    fanBox(things, win, votes) { const ok = things.map((r) => (known(r) ? tidy(r) : null)); if (!ok[win]) return ''; const w = ok[win], l = ok.filter(Boolean), b = sealed(l, l.indexOf(w), votes); return b ? `${LOOT.tiers[b.tier].name} ${LOOT.boxes.fan.name}` : ''; },
     visible, nearDoor, route, trip,
     inSafeRoom: () => game.view() === 'room', busy: () => !['map', 'room'].includes(game.view()), store, save: () => save(), emit, avatar: face, toast, badge, opened, ready,
   };
