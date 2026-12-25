@@ -1,0 +1,56 @@
+/* =====================================================================
+   A FLOOR AT WORK: loads its file, keeps its timer, puts monsters, Safe
+   Rooms and Stairwells on your streets, and knows what to do next.
+   ===================================================================== */
+import FLOORS from '../content/floors/index.js'; import MONSTERS from '../content/monsters.js'; import SET from '../content/settings.js'; import GUIDES from '../content/guides.js'; import LOOKS from '../content/looks.js'; import { ink } from '../content/theme.js';
+import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { around, spotNear, beside, moveSpot } from './map/places.js'; import { ME } from './walk.js'; import { RULES } from './rules/index.js'; import { guideOf, L as LESSON } from './lessons.js'; import { dist, rand, weighted, allFit, clamp } from './util.js';
+export const FL = { def: null, monsters: [], places: [], loading: true, since: 0, spawnAt: 0, rules: [] };
+let uid = 0, G = null; export const useGame = (g) => { G = g; };
+export const floorDef = (n) => FLOORS.find((f) => f.number === n); export const nextFloor = () => FLOORS.find((f) => f.id === FL.def.next) || null;
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const sharedDay = (d) => Math.floor((Date.now() - new Date(SET.sharedStart + 'T00:00:00').getTime()) / 864e5) % d.timerDays + 1;
+export const dayOf = () => { const d = FL.def; if (!d?.timerDays) return null; return SET.timer === 'shared' ? sharedDay(d) : Math.max(1, S.floor.playDays.length); };
+export function enter(n, { fresh = false } = {}) {
+  leave(); const d = (FL.def = floorDef(n)); if (S.floor.number !== n || fresh) { Object.assign(S.floor, { number: n, playDays: [], entered: Date.now(), goal: 0, walked: 0, patron: 0, room: null, found: false }); save(true); fresh = true; }
+  FL.monsters = []; FL.places = []; FL.loading = true; FL.spawnAt = 0; const maze = d.rules.find((r) => r.use === 'maze'); G.world.unflatten(); G.world.setLook(d.look, { extra: maze?.corridorExtraMetres }); if (n === 1 && !S.entrance) S.entrance = { lat: ME.lat, lon: ME.lon };
+  FL.rules = d.rules.map((o) => ({ ...o, hooks: RULES[o.use] })); for (const r of FL.rules) r.hooks?.start?.(G, r); if (n > 0) emit('floor.entered', { number: n, first: fresh }); return fresh;
+}
+export function leave() { for (const r of FL.rules) r.hooks?.end?.(G, r); FL.rules = []; for (const m of FL.monsters) G.world.drop(m.id); for (const p of FL.places) G.world.drop(p.id); FL.monsters = []; FL.places = []; }
+on('*', (f, name) => { for (const r of FL.rules) r.hooks?.event?.(G, r, name, f); const g = goalNow(); if (g?.done === name && allFit(f, g.if)) { S.floor.goal++; save(); } });
+export const rulesDraw = (dt) => { for (const r of FL.rules) r.hooks?.draw?.(G, r, dt); };
+/* the to-do line; steps you already did are skipped */
+const doneBefore = { 'fight.won': () => S.stats.won > 0, 'loot.opened': () => S.opened > 0, 'boss.beaten': () => S.beaten[FL.def.number], 'saferoom.entered': () => S.counts['saferoom.entered'] > 0 };
+export function goalNow() { const l = FL.def?.goals; if (!l) return null; while (S.floor.goal < l.length) { const g = l[S.floor.goal]; if (doneBefore[g.done]?.() || (g.done === 'level.up' && allFit({ level: S.hero.level }, g.if))) { S.floor.goal++; continue; } return g; } return null; }
+export function target(point) { if (!point) return null; if (point === 'practice') return FL.monsters.find((m) => m.practice) || null; if (point === 'monster') return FL.monsters.filter((m) => !m.boss && m.level <= S.hero.level + 2).sort((a, b) => dist(a.x, a.z, ME.x, ME.z) - dist(b.x, b.z, ME.x, ME.z))[0] || null; const kind = { stairwell: 'stairwell', safeRoom: 'safeRoom', entrance: 'entrance', hall: 'hall' }[point]; return FL.places.filter((p) => p.kind === kind).sort((a, b) => a.d - b.d)[0] || null; }
+/* once a second */
+export function tick() {
+  const d = FL.def; if (!d) return; for (const r of FL.rules) r.hooks?.tick?.(G, r); if (d.number === 0) return;
+  if (d.timerDays && SET.timer !== 'shared') { const k = todayKey(); if (!S.floor.playDays.includes(k)) { S.floor.playDays.push(k); save(); if (S.floor.playDays.length > d.timerDays) return timeout(); } } else if (d.timerDays) { const day = sharedDay(d); if (S.floor.lastDay && day < S.floor.lastDay) { S.floor.lastDay = day; return timeout(); } S.floor.lastDay = day; }
+  if (health()) places(); if (d.monsters && G.playing()) spawn(d);
+}
+function health() { if (ST.health() < ST.maxHealth() && !G.busy()) ST.setHealth(ST.health() + ST.maxHealth() * SET.hero.restPerMinute / 60); return true; }
+export function timeout() { if (SET.onTimeout === 'loseFloorGear') { const gone = S.bag.filter((i) => i.floor === FL.def.number).map((i) => i.id); S.bag = S.bag.filter((i) => !gone.includes(i.id)); for (const k of Object.keys(S.worn)) if (gone.includes(S.worn[k])) S.worn[k] = null; } S.beaten[FL.def.number] = 0; S.floor.seed++; emit('floor.timeout', { number: FL.def.number }); G.restartFloor(); }
+/* ---------- places ---------- */
+export function places() {
+  const d = FL.def, want = [], R = SET.map.loadMetres * .92; let loading = false; const put = (o) => { const m = WM.at(o.lat, o.lon); want.push({ ...o, id: 'p:' + o.key, x: m.x, z: m.z, d: dist(m.x, m.z, ME.x, ME.z) }); };
+  if (d.number === 0 && G.entrance) put({ kind: 'entrance', key: 'entrance', ...G.entrance, name: 'The entrance', colour: ink('pink') });
+  if (d.number > 0) {
+    const guide = Object.keys(GUIDES).find((k) => GUIDES[k].floor === d.number); if (guide && S.entrance) put({ kind: 'hall', key: 'hall', ...S.entrance, name: GUIDES[guide].hall.name, guide, colour: ink('acid') });
+    if (d.safeRooms) { if (!S.floor.room) { const s = spotNear(ME.lat, ME.lon, 45, 130, S.floor.seed + 31); if (s) { S.floor.room = { lat: s.lat, lon: s.lon }; save(); } else if (s === null) { S.floor.room = beside(ME.lat, ME.lon, 32, 2.4); save(); } else loading = true; } const near = around('safeRoom', d.safeRooms.everyMetres, ME.lat, ME.lon, R, 0); loading ||= near.loading; const r0 = S.floor.room && WM.at(S.floor.room.lat, S.floor.room.lon); if (r0) put({ kind: 'safeRoom', key: 'first', ...S.floor.room, name: 'Safe Room', colour: ink('cyan') }); for (const p of near.list) { const m = WM.at(p.lat, p.lon); if (r0 && dist(m.x, m.z, r0.x, r0.z) < 90) continue; put({ ...p, name: 'Safe Room', colour: ink('cyan') }); } }
+    if (d.stairwells) { const s = around('stairwell', d.stairwells.everyMetres, ME.lat, ME.lon, 2400, S.floor.seed); let list = s.list; if (!list.length && !s.loading && (S.floor.stairs || S.floor.walked > d.stairwells.openBesideAfterMetres)) { S.floor.stairs ||= beside(ME.lat, ME.lon, 30, 1); list = [{ ...S.floor.stairs, key: 'beside', kind: 'stairwell' }]; } list.slice(0, 4).forEach((p) => put({ ...p, name: 'Stairwell', open: !!S.beaten[d.number], boss: d.boss, colour: ink('amber') })); if (!s.loading) loading ||= false; }
+  }
+  FL.loading = loading; const ids = new Set(want.map((w) => w.id)); for (const p of FL.places) if (!ids.has(p.id)) G.world.drop(p.id); FL.places = want; const st = want.find((p) => p.kind === 'stairwell' && p.d < 110); if (st && !S.floor.found) { S.floor.found = true; save(); emit('stairwell.found', {}); }
+  for (const m of FL.monsters.filter((m) => m.boss && !want.some((p) => p.id === m.at))) { G.world.drop(m.id); FL.monsters.splice(FL.monsters.indexOf(m), 1); } for (const p of want) if (p.boss && !p.open && p.d < R && !FL.monsters.some((m) => m.at === p.id)) FL.monsters.push({ id: 'm' + uid++, type: p.boss, level: MONSTERS[p.boss].level, boss: true, at: p.id, ox: 13, oz: 13, x: p.x + 13, z: p.z + 13, born: G.time });
+}
+export function movePlace(p) { if (p.key === 'first') { S.floor.seed += 1; S.floor.room = null; } else moveSpot(p.key); G.world.drop(p.id); FL.places = FL.places.filter((x) => x !== p); emit(p.kind === 'safeRoom' ? 'saferoom.moved' : 'stairwell.moved', {}); places(); }
+/* ---------- monsters ---------- */
+function spawn(d) {
+  const s = d.spawns, mine = FL.monsters.filter((m) => !m.boss && !m.practice); for (const m of mine) if (dist(m.x, m.z, ME.x, ME.z) > s.leaveAfterMetres) { G.world.drop(m.id); FL.monsters.splice(FL.monsters.indexOf(m), 1); }
+  if (LESSON.on === 'fighting' || mine.length >= s.max || G.time - FL.spawnAt < (mine.length < 3 ? .8 : s.everySeconds) || WM.readiness(ME.x, ME.z) < .4) return; const p = WM.streetSpot(ME.x, ME.z, s.ring[0], s.ring[1]); if (!p || FL.monsters.some((m) => dist(m.x, m.z, p[0], p[1]) < 14) || FL.places.some((q) => dist(q.x, q.z, p[0], p[1]) < 16)) return; FL.spawnAt = G.time;
+  const L = S.hero.level, dare = Math.random() < s.dareChance && S.stats.won > 3, level = dare ? L + Math.round(rand(...s.dareGap)) : clamp(L + Math.floor(rand(-1.4, 1.5)), d.levels[0], d.levels[1]); FL.monsters.push({ id: 'm' + uid++, type: weighted(d.monsters), level, x: p[0], z: p[1], hx: p[0], hz: p[1], born: G.time, dare });
+}
+export function practice(type, level, easy) { dropPractice(); const a = G.world.yaw + Math.PI + .5, x = ME.x + Math.sin(a) * 15, z = ME.z + Math.cos(a) * 15; FL.monsters.push({ id: 'm' + uid++, type, level, easy, practice: true, x, z, hx: x, hz: z, born: G.time }); }
+export function dropPractice() { for (const m of FL.monsters.filter((m) => m.practice)) remove(m); }
+export function remove(m) { G.world.drop(m.id); const i = FL.monsters.indexOf(m); if (i >= 0) FL.monsters.splice(i, 1); }
+export function wander(dt) { for (const m of FL.monsters) { if (m.boss) { const p = FL.places.find((q) => q.id === m.at); if (p) { m.x = p.x + m.ox; m.z = p.z + m.oz; } m.face = Math.atan2(ME.x - m.x, ME.z - m.z); continue; } if (!m.tx && Math.random() < dt * .22) { const a = rand(0, 6.28), r = rand(2, 7); m.tx = m.hx + Math.cos(a) * r; m.tz = m.hz + Math.sin(a) * r; } m.moving = false; if (m.tx) { const d = dist(m.x, m.z, m.tx, m.tz); if (d < .4) m.tx = null; else { const s = Math.min(d, dt * 3.2); m.face = Math.atan2(m.tx - m.x, m.tz - m.z); m.x += (m.tx - m.x) / d * s; m.z += (m.tz - m.z) / d * s; m.moving = true; } } } }
+export function shift(dx, dz) { for (const m of FL.monsters) { m.x += dx; m.z += dz; if (m.hx != null) { m.hx += dx; m.hz += dz; } if (m.tx) { m.tx += dx; m.tz += dz; } } for (const p of FL.places) { p.x += dx; p.z += dz; } }

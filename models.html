@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crawler World: model viewer</title><meta name="robots" content="noindex">
+<!-- Look at any model in the game's own renderer.  models.html?ids=grout_rat,lampjaw&clip=Walk&yaw=0.6   props: ids=loot_box,stairwell -->
+<style>html,body{margin:0;height:100%;background:#cfd8e6;font:14px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head><body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three'; import * as M from './js/view/models.js'; import MONSTERS from './content/monsters.js';
+const GUIDES = (await import('./content/guides.js').catch(() => ({}))).default || {}, LOOKS_OF = { ...MONSTERS, ...GUIDES };
+const q = new URLSearchParams(location.search), MON = ['grout_rat', 'lampjaw', 'mortarback', 'penny_wisp', 'coat_stalker', 'rent_collector'], ids = (q.get('ids') || MON.join()).split(','), clip = q.get('clip') || 'Idle'; let yaw = +(q.get('yaw') || .5);
+const R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }), scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') || '#cfd8e6'); scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 1.6)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(4, 7, 5); scene.add(sun);
+const cols = +(q.get('cols') || Math.ceil(Math.sqrt(ids.length * innerWidth / innerHeight))), gap = +(q.get('gap') || 3.6), row = [], T = +(q.get('t') || -1);
+ids.forEach((id, i) => { const m = M.sculpt(`models/${MON.includes(id) ? 'monsters' : GUIDES[id] ? 'guides' : 'props'}/${id}.glb`, LOOKS_OF[id]?.colours || {}); m.position.set((i % cols - (cols - 1) / 2) * gap, -Math.floor(i / cols) * (gap * .95), 0); M.playAnim(m, clip); scene.add(m); row.push(m); });
+await Promise.all(row.map((m) => m.userData.ready)); if (T >= 0) row.forEach((m) => { const g = m.userData.gl, a = g.actions[clip]; if (a) { a.reset().play(); g.mixer.setTime(T * a.getClip().duration); } });
+const rows = Math.ceil(ids.length / cols), cam = new THREE.PerspectiveCamera(28, 1, .1, 300); window.ready = true;
+let drag = null; addEventListener('pointerdown', (e) => { drag = e.clientX; }); addEventListener('pointermove', (e) => { if (drag != null) { yaw += (e.clientX - drag) * .01; drag = e.clientX; } }); addEventListener('pointerup', () => { drag = null; });
+let last = 0; R.setAnimationLoop((t) => { const dt = (t - last) / 1000; last = t; if (T < 0) M.tickAnims(dt); const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const d = Math.max(rows * gap, cols * gap / cam.aspect) / (2 * Math.tan(.244)) * 1.02, cy = -(rows - 1) * gap * .475 + gap * .4; cam.position.set(0, cy + d * .22, d); cam.lookAt(0, cy, 0); row.forEach((m) => { m.rotation.y = yaw; }); R.render(scene, cam); });
+</script></body></html>

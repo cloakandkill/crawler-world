@@ -1,0 +1,7 @@
+/* The game's letters, kept in vendor/fonts (all free to use, SIL Open Font License) */
+@font-face { font-family: 'Rubik Dirt'; src: url(../vendor/fonts/rubik-dirt-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Protest Strike'; src: url(../vendor/fonts/protest-strike-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Barlow'; font-weight: 500; src: url(../vendor/fonts/barlow-latin-500-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Barlow'; font-weight: 700; src: url(../vendor/fonts/barlow-latin-700-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url(../vendor/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url(../vendor/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2'); font-display: swap; }

@@ -1,0 +1,52 @@
+/* =====================================================================
+   WALKING. Two ways to move, same map:
+     GPS: your phone's real position, smoothed so it doesn't wobble
+     tap: tap a street and your hero jogs there along the roads
+   The numbers are in content/settings.js (walk, safety). The smoothing comes
+   from EPIC (js/game.js, commit 1651905).
+   ME.x, ME.z are metres on the map; ME.lat, ME.lon the real place.
+   ===================================================================== */
+import SET from '../content/settings.js'; import { WM } from './map/worldmap.js'; import { routeTo } from './map/path.js'; import { emit } from './core/events.js'; import { S, save } from './core/save.js'; import { clamp, dist, metresBetween } from './util.js';
+const W = SET.walk, SAFE = SET.safety;
+export const ME = { x: 0, z: 0, lat: SET.defaultPlace.lat, lon: SET.defaultPlace.lon, dir: 0, moving: false, speed: 0, mode: 'tap', route: null, goal: null, still: 0, walked: 0, tooFast: false, ready: false, gps: { on: false, state: 'off', acc: 0, at: 0, kmh: 0 }, onShift: [] };
+let watch = null, fix = null, anchor = null, slowFor = 0, stillSince = 0;
+export const mayTap = () => SET.tapToWalk === 'everyone' || (SET.tapToWalk === 'owner' && ownerPhone());
+function ownerPhone() { try { if (new URLSearchParams(location.search).has('owner')) localStorage.setItem('crawler-world/owner', '1'); return localStorage.getItem('crawler-world/owner') === '1'; } catch (e) { return false; } }
+/* put the hero somewhere at once */
+export function placeAt(lat, lon) { const m = WM.toMap(lat, lon); if (m.shift) shifted(m.shift); ME.x = m.x; ME.z = m.z; ME.lat = lat; ME.lon = lon; ME.route = null; anchor = null; ME.ready = true; }
+function shifted([dx, dz]) { ME.x += dx; ME.z += dz; if (ME.route) for (const p of ME.route) { p[0] += dx; p[1] += dz; } if (anchor) { anchor[0] += dx; anchor[1] += dz; } for (const f of ME.onShift) f(dx, dz); }
+/* ask for GPS. Resolves true once a first good position came in, false when refused or after `patience` seconds */
+export function startGps(patience = 14) {
+  ME.gps.state = 'asking'; return new Promise((ok) => {
+    if (!navigator.geolocation) { ME.gps.state = 'none'; return ok(false); } let first = true; const give = setTimeout(() => { if (first) { first = false; ME.gps.state = 'slow'; ok(false); } }, patience * 1000);
+    const got = (p) => { onFix(p); if (first && fix) { first = false; clearTimeout(give); ME.gps.on = true; ME.gps.state = 'on'; ME.mode = 'gps'; placeAt(fix.lat, fix.lon); ok(true); } else if (fix && ME.gps.state === 'slow') { ME.gps.on = true; ME.gps.state = 'on'; } };
+    const no = (e) => { if (e.code === 1) { ME.gps.state = 'refused'; if (first) { first = false; clearTimeout(give); ok(false); } } };
+    if (watch != null) navigator.geolocation.clearWatch(watch); watch = navigator.geolocation.watchPosition(got, no, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  });
+}
+export function stopGps() { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; ME.gps.on = false; ME.gps.state = 'off'; ME.mode = 'tap'; fix = null; anchor = null; }
+function onFix(p) {
+  const c = p.coords, now = Date.now(), acc = c.accuracy || 30; if (acc > W.maxAccuracyMetres && fix && now - fix.at < 20000) return; let kmh = c.speed != null && c.speed >= 0 ? c.speed * 3.6 : null;
+  if (fix) { const dt = (now - fix.at) / 1000, d = metresBetween(fix.lat, fix.lon, c.latitude, c.longitude); if (kmh == null && dt > .5) kmh = d > acc ? d / dt * 3.6 : 0; if (d >= W.countStepMetres[0] && d <= W.countStepMetres[1] && !ME.tooFast) { fix.sum = (fix.sum || 0) + d; } }
+  fix = { lat: c.latitude, lon: c.longitude, acc, at: now, sum: fix?.sum || 0 }; ME.gps.acc = acc; ME.gps.at = now; ME.gps.kmh = kmh || 0;
+}
+export function tapTo(x, z) { if (!mayTap() || ME.tooFast) return false; if (ME.mode === 'gps') { ME.mode = 'tap'; } ME.route = routeTo(ME.x, ME.z, x, z); return true; }
+export function stop() { ME.route = null; }
+/* back from tap to walk to your real position */
+export function followGps() { if (!fix) return false; ME.mode = 'gps'; placeAt(fix.lat, fix.lon); return true; }
+export const gpsPlace = () => fix && { lat: fix.lat, lon: fix.lon };
+export function walkTick(dt) {
+  // too fast for walking: everything pauses until you've been slow for a while
+  if (ME.gps.on) { const fast = ME.gps.kmh > SAFE.pauseAboveKmh; if (fast) { slowFor = 0; if (!ME.tooFast) { ME.tooFast = true; ME.route = null; emit('walk.tooFast'); } } else if (ME.tooFast) { slowFor += dt; if (slowFor > SAFE.resumeAfterSeconds) { ME.tooFast = false; emit('walk.resumed'); } } }
+  const ox = ME.x, oz = ME.z;
+  if (ME.mode === 'gps' && fix) {
+    const G = W.gps, m = WM.toMap(fix.lat, fix.lon); if (m.shift) shifted(m.shift); if (!anchor || dist(anchor[0], anchor[1], m.x, m.z) > 400) { anchor = [m.x, m.z]; if (dist(ME.x, ME.z, m.x, m.z) > 400) { ME.x = m.x; ME.z = m.z; } }
+    const dead = clamp(fix.acc * G.deadZone, G.minMetres, G.maxMetres); if (dist(anchor[0], anchor[1], m.x, m.z) > dead || ME.speed > G.walkSpeed) { anchor[0] = m.x; anchor[1] = m.z; } const k = 1 - Math.exp(-dt * G.follow); ME.x += (anchor[0] - ME.x) * k; ME.z += (anchor[1] - ME.z) * k;
+  } else if (ME.route?.length) {
+    let left = W.tapSpeed * dt; while (left > 0 && ME.route.length) { const [tx, tz] = ME.route[0], d = dist(ME.x, ME.z, tx, tz); if (d <= left) { ME.x = tx; ME.z = tz; ME.route.shift(); left -= d; } else { ME.x += (tx - ME.x) / d * left; ME.z += (tz - ME.z) / d * left; left = 0; } } if (!ME.route.length) { ME.route = null; emit('walk.arrived'); }
+  }
+  const step = dist(ox, oz, ME.x, ME.z), sp = dt > 0 ? step / dt : 0; ME.speed += (sp - ME.speed) * Math.min(1, dt * (ME.mode === 'gps' ? 3 : 12)); if (step > .01) { let da = Math.atan2(ME.x - ox, ME.z - oz) - ME.dir; da = Math.atan2(Math.sin(da), Math.cos(da)); ME.dir += da * Math.min(1, dt * 10); }
+  ME.moving = ME.speed > (ME.moving ? .4 : .8) * (ME.mode === 'gps' ? W.gps.walkSpeed : 1); ME.still = ME.moving ? 0 : ME.still + dt; if (step < 60) { ME.walked += step; S.stats.metres += step; S.floor.walked += step; }
+  if (ME.mode === 'tap' && step > 0) { const g = WM.toGeo(ME.x, ME.z), m = WM.toMap(g.lat, g.lon); if (m.shift) shifted(m.shift); }
+  const g = WM.toGeo(ME.x, ME.z); ME.lat = g.lat; ME.lon = g.lon; if (step > 0 && (ME.saveAt || 0) < performance.now()) { ME.saveAt = performance.now() + 5000; S.pos = [Math.round(ME.lat * 1e5) / 1e5, Math.round(ME.lon * 1e5) / 1e5]; save(); }
+}
