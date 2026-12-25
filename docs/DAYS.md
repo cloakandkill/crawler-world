@@ -10,15 +10,16 @@ Each floor has a list with one card for each day. Change a card, reload.
 
 ```js
 { name: 'Goblin Payday', tease: 'Goblins everywhere, and they’ve just been paid.', viewers: 1.6, xp: 1.25, gold: 2,
-  levels: 1, danger: 1, hits: 1.25, more: { goblin: 4 }, drops: { chance: .06 },
+  levels: 1, danger: 1, hits: 1.25, more: { goblin: 4 }, drops: .06, better: .2,
   say: 'It’s goblin payday! …',
-  request: { text: 'Beat 4 goblins', when: 'fight.won', if: { monster: 'goblin' }, count: 4, box: ['survivor', 'silver'] } },
+  request: { text: 'Beat 4 goblins', when: 'fight.won', if: { monster: 'goblin' }, count: 4, box: ['survivor', 'bronze'] } },
 ```
 Every word is explained in the file. Leave out what stays normal (`usual`).
 
 | I want to… | Do |
 |---|---|
 | make a late day more tempting | raise its `viewers`, `drops` or the `box` of its `request` |
+| have more or fewer better boxes late | **`boxLift`**, one number at the top: .12 = on the last day about one box in eight comes one tier better. The normal odds are `fights.boxTiers` in `content/settings.js` |
 | make it more dangerous | `hits`, `holds`, `dare`, `quick`, `hunted`. `danger` is only the skulls people see |
 | bring creatures from another floor | `guests: { kobold: 9 }` |
 | have a boss that only comes out late | in the floor file: `{ use: 'roamers', fromDay: 6, list: ['my_boss'], … }`. `fromDay` works on any rule block |
@@ -53,11 +54,11 @@ people do this on real streets.
 |---|---|---|---|---|---|
 | **Before this (after 15 days):** 10 minutes a day, leaves at once | 36 | | 212 | 78 | 5,400 |
 | **Before this (after 15 days):** 10 minutes a day, stays | 23 | | 174 | 88 | 5,800 |
-| **Now:** 10 minutes a day, leaves at once | 24 | 544 | 175 | 65 | 7,300 |
-| **Now:** 10 minutes a day, stays | 27 | 752 | 269 | 106 | 22,700 |
-| **Now:** 2 hours a day, leaves at once | 31 | 789 | 208 | 83 | 6,000 |
-| **Now:** 2 hours a day, stays | 31 | 1,033 | 314 | 159 | 23,600 |
-| **Now:** 2 hours a day, stays and sleeps ahead | 34 | 1,186 | 334 | 148 | 23,300 |
+| **Now:** 10 minutes a day, leaves at once | 24 | 536 | 179 | 66 | 7,100 |
+| **Now:** 10 minutes a day, stays | 27 | 753 | 243 | 105 | 22,800 |
+| **Now:** 2 hours a day, leaves at once | 31 | 871 | 206 | 82 | 6,000 |
+| **Now:** 2 hours a day, stays | 31 | 998 | 284 | 155 | 25,800 |
+| **Now:** 2 hours a day, stays and sleeps ahead | 34 | 1,213 | 303 | 149 | 23,600 |
 
 Strength is damage times health. In the first week somebody who rushes down is still a few levels ahead, because deeper monsters are worth more;
 by the end of Floor 2 the one who stayed has passed them. Its players tap well and never chat, so go by the differences.

@@ -45,7 +45,7 @@ const MEMO = new Map(); const one = (n) => Math.round(n * 100) / 100;
 export function cardOf(d, n) {
   const key = d.id + ':' + n; if (MEMO.has(key)) return MEMO.get(key); const list = DAYS.floors[d.id]; let c = list?.[n - 1];
   if (!c && d.timerDays) { const k = d.timerDays > 1 ? (n - 1) / (d.timerDays - 1) : 1; c = { name: `Day ${n}` }; for (const [w, [a, b]] of Object.entries(DAYS.climb)) c[w] = ['levels', 'danger'].includes(w) ? Math.round(lerp(a, b, k)) : one(lerp(a, b, k)); }
-  const U = DAYS.usual, card = { ...U, name: '', ...c, drops: { ...U.drops, ...c?.drops }, day: n, days: d.timerDays || 0 }; MEMO.set(key, card); return card;
+  const U = DAYS.usual, card = { ...U, name: '', ...c, day: n, days: d.timerDays || 0 }; MEMO.set(key, card); return card;
 }
 export const today = () => { const d = floorNow(), n = dayOf(); return d && n ? cardOf(d, n) : cardOf(PLAIN, 0); };
 export const allDays = (d = floorNow()) => Array.from({ length: d?.timerDays || 0 }, (_, i) => cardOf(d, i + 1));
@@ -59,10 +59,12 @@ export const levelsNow = (d = floorNow()) => [d.levels[0], Math.max(d.levels[1],
 export const fightsNow = (d = floorNow()) => { const t = today(), f = d.fights || {}; return t.quick === 1 && t.fakes === 1 ? d.fights : { ...f, speed: (f.speed || 1) * t.quick, fakes: (f.fakes ?? 1) * t.fakes }; };
 /* a rule block with fromDay: 6 waits for Day 6 */
 export const ruleOn = (r) => !r.fromDay || (dayOf() || 1) >= r.fromDay;
-/* an Adventurer Box: how good this one is, and how often they drop. worth: less from something you've outgrown */
-export const dropTier = (rnd = Math.random) => { const { silver, gold } = today().drops, r = rnd(); return r < gold ? 'gold' : r < gold + silver ? 'silver' : 'bronze'; };
-export const dropChance = (level) => (SET.fights.boxChance + today().drops.chance) * ST.worthIt(level);
-export const bossBox = ([box, tier]) => { let i = TIERS.indexOf(tier); for (let n = today().bossBox; n > 0 && LOOT.boxes[box].tiers[TIERS[i + 1]]; n--) i++; return [box, TIERS[i]]; };
+/* Loot Boxes: how often they drop (less from something you've outgrown) and how good they are. The normal odds are
+   fights.boxTiers in content/settings.js; a later day lifts a few of them one tier (boxLift in content/days.js) */
+const lift = (box, tier, k, rnd) => { const up = TIERS[TIERS.indexOf(tier) + 1]; return LOOT.boxes[box].tiers[up] && rnd() < DAYS.boxLift * k ? up : tier; };
+export const dropTier = (rnd = Math.random) => { const { silver, gold } = SET.fights.boxTiers, r = rnd(); return lift('adventurer', r < gold ? 'gold' : r < gold + silver ? 'silver' : 'bronze', today().better, rnd); };
+export const dropChance = (level) => (SET.fights.boxChance + today().drops) * ST.worthIt(level);
+export const bossBox = ([box, tier], rnd = Math.random) => [box, lift(box, tier, today().bossBetter, rnd)];
 
 /* ---------- Crowd Requests: one a day, open until you leave, each pays once ever ---------- */
 const paid = (n = S.floor.number) => ((S.asked ||= {})[n] ||= []);

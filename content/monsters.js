@@ -617,7 +617,7 @@ export default {
     name: 'Careful & Sons', title: 'Neighbourhood boss, house clearances', model: 'removal_bear', boss: true, tier: 'neighbourhood', scale: 1.04,
     colours: { body_c: '#5a4a78', belly: '#a898c8', accent: '#ffb71a', extra: '#35c8a0', eye: '#ffe04a' }, glow: '#ffb71a',
     health: 250, power: 28, armour: 8, growth: .11, xp: 420, level: 18,
-    box: ['boss', 'gold'],
+    box: ['boss', 'silver'],
     about: 'There are no sons. There’s one bear, one wardrobe, and a list with your street on it.',
     moves: [
       { name: 'To Me', weight: 3, hurts: .8, hits: 2, windUp: 1, gap: .7, tell: 'It backs up. It’s beeping' },
