@@ -18,7 +18,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import SET from '../../content/settings.js';
-import { prepareTile, AREA_KINDS, LINE_KINDS, tileLat, tileLon, tileMetres, pip } from './worldtile.js';
+import { prepareTile, AREA_KINDS, LINE_KINDS, tileLat, tileLon, tileMetres, pip, WALK_N } from './worldtile.js';
 import { isGzip } from './mvt.js';
 import { materials, setStone } from './surface.js';
 import { hash2, metresBetween } from '../util.js';
@@ -28,7 +28,7 @@ export const S = 0.2;
 const DEG = Math.PI / 180, SPH = 111319.49079327357, NAME = 'crawler-world', M = SET.map;
 const LK = Object.fromEntries(LINE_KINDS.map((k, i) => [k, i]));
 const HEIGHT = { perMetre: .25, cap: 18, above: .2, min: .7, max: 9, fallback: 6 };
-const TREES = { park: 3.4, wood: 9, cemetery: 2, grass: 1 }, MAX_TREES = 85, CHUNKS = 4, BUDGET_MS = 7;
+const TREES = { park: 3.4, wood: 9, cemetery: 2, grass: 1 }, MAX_TREES = 85, CHUNKS = 4, BUDGET = { hurry: 14, here: 10, walking: 4 } /* milliseconds a frame for drawing the map: before you start, for the ground under you, and while you walk */;
 const PAT = { water: 1, river: 1, wetland: 1, park: 2, wood: 2, grass: 2, cemetery: 2, sport: 2, farm: 2, residential: 2, commercial: 7, paved: 7, industrial: 7 };
 
 const C3 = new THREE.Color(), lin = (hex) => { C3.set(hex); return [C3.r, C3.g, C3.b]; }, tint = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
@@ -44,8 +44,10 @@ class Ground {
     for (let i = 0; i < 3; i++) { c.a[c.n++] = col[0]; c.a[c.n++] = col[1]; c.a[c.n++] = col[2]; m.a[m.n++] = this.pat; }
   }
   get tris() { return this.p.n / 9; }
-  geometry() { if (!this.p.n) return null; const g = new THREE.BufferGeometry(), n = new Float32Array(this.p.n); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('position', new THREE.BufferAttribute(this.p.out(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c.out(), 3)); g.setAttribute('pat', new THREE.BufferAttribute(this.m.out(), 1)); g.computeBoundingSphere(); return g; }
+  geometry() { if (!this.p.n) return null; const g = new THREE.BufferGeometry(), n = new Float32Array(this.p.n); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('position', new THREE.BufferAttribute(this.p.out(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c.out(), 3)); g.setAttribute('pat', new THREE.BufferAttribute(this.m.out(), 1)); return ballOf(g, this.p.a, this.p.n); }
 }
+/* the ball round a list of points, in one quick pass */
+const ballOf = (g, a, n, more = 0) => { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = 0; i < n; i += 3) { const x = a[i], y = a[i + 1], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + more); return g; };
 class Solid {
   constructor() { this.p = new Grow(20000); this.q = new Grow(20000); this.c = new Grow(20000); this.a = new Grow(26000); this.k = new Grow(20000); this.mid = [0, 0, 0, 1]; }
   /* everything added after this belongs to one thing: its middle, a random number and its height (the collapse moves it as a whole) */
@@ -69,7 +71,7 @@ class Solid {
   cone(x, z, r0, r1, y0, y1, n, col, kind = 3) { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, A = [Math.cos(a), Math.sin(a)], B = [Math.cos(b), Math.sin(b)], na = [A[0], .3, A[1]], nb = [B[0], .3, B[1]]; const p = [x + A[0] * r0, y0, z + A[1] * r0], q = [x + B[0] * r0, y0, z + B[1] * r0], r = [x + B[0] * r1, y1, z + B[1] * r1], s = [x + A[0] * r1, y1, z + A[1] * r1], mx = A[0] + B[0], mz = A[1] + B[1]; this.tri(p, q, r, col, mx, .2, mz, kind, null, null, null, na, nb, nb); if (r1 > .001) this.tri(p, r, s, col, mx, .2, mz, kind, null, null, null, na, nb, na); } }
   ball(x, y, z, rx, ry, col, kind = 2) { const g = ICO, a = g.p; for (let i = 0; i < a.length; i += 9) { const v = (o) => [x + a[i + o] * rx, y + a[i + o + 1] * ry, z + a[i + o + 2] * rx], n = (o) => [a[i + o], a[i + o + 1], a[i + o + 2]]; const A = n(0), B = n(3), C = n(6); this.tri(v(0), v(3), v(6), col, A[0] + B[0] + C[0], A[1] + B[1] + C[1], A[2] + B[2] + C[2], kind, null, null, null, A, B, C); } }
   get tris() { return this.p.n / 9; }
-  geometry() { if (!this.p.n) return null; const g = new THREE.BufferGeometry(), at = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(a.out(), k)); at('position', this.p, 3); at('normal', this.q, 3); at('color', this.c, 3); at('aC', this.a, 4); at('aK', this.k, 3); g.computeBoundingSphere(); g.boundingSphere.radius += 2; return g; }
+  *geometry() { if (!this.p.n) return null; const g = new THREE.BufferGeometry(); ballOf(g, this.p.a, this.p.n, 2); for (const [n, a, k] of [['position', this.p, 3], ['normal', this.q, 3], ['color', this.c, 3], ['aC', this.a, 4], ['aK', this.k, 3]]) { yield; g.setAttribute(n, new THREE.BufferAttribute(a.out(), k)); a.a = null; } return g; }
 }
 const ICO = { p: (() => { const g = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(); return Array.from(g.attributes.position.array); })() };
 
@@ -91,13 +93,19 @@ export const WM = {
   clears: [], clearAt: 0,
   setClear(list) {
     const had = new Set(this.clears.map((c) => c.id)); if (list.length === had.size && list.every((c) => had.has(c.id))) return; if (this.t < this.clearAt && !list.some((c) => c.near && !had.has(c.id))) return; this.clearAt = this.t + 3;   // far-off ones in batches: every change means drawing squares again
-    this.clears = list; for (const t of this.tiles.values()) { t.clears = null; if (t.state !== 'ready') continue; const fresh = this.clearsOf(t).filter((c) => !had.has(c.id)); if (!fresh.length) continue; for (const ch of t.chunks.values()) if (ch.deco?.some((e) => this.hits(fresh, ...e))) { ch.stale = true; this.last.at = -1; } }
+    this.clears = list; for (const t of this.tiles.values()) { t.clears = null; if (t.state !== 'ready') continue; const fresh = this.clearsOf(t).filter((c) => !had.has(c.id)); if (!fresh.length) continue; if (this.job?.t === t) (this.job.fresh ||= []).push(...fresh); for (const ch of t.chunks.values()) if (ch.deco?.some((e) => this.hits(fresh, ...e))) { ch.stale = true; this.last.at = -1; } }
   },
   clearsOf(t) { return (t.clears ||= this.clears.map((c) => { const [fx, fy] = tileXY(c.lat, c.lon, M.zoom); return { ...c, x: (fx - t.x) * t.data.tileM, y: (fy - t.y) * t.data.tileM, s: Math.sin(c.turn), c: Math.cos(c.turn) }; }).filter((c) => c.x > -60 && c.y > -60 && c.x < t.data.tileM + 60 && c.y < t.data.tileM + 60)); },
   /* does something from a to b, `r` metres thick, get in the way of one of them? */
   hits(list, ax, ay, bx, by, r) { return list.some((c) => { if (Math.min(Math.abs(ax - c.x), Math.abs(bx - c.x)) > 60 || Math.min(Math.abs(ay - c.y), Math.abs(by - c.y)) > 60) return false; const L = (x, y) => [(x - c.x) * c.c - (y - c.y) * c.s, (x - c.x) * c.s + (y - c.y) * c.c], p = L(ax, ay), q = L(bx, by), [x0, x1, z0, z1] = c.box; return boxLine(p[0], p[1], q[0], q[1], x0, x1, z0, z1 + c.front) < r; }); },
   /* a map square for js/map/fit.js: { data }, { failed } or null while it loads */
   square(tx, ty) { const n = 2 ** M.zoom, key = `${M.zoom}/${((tx % n) + n) % n}/${ty}`, t = this.tiles.get(key); this.extra.set(key, this.t); if (t?.state === 'ready') return t; if (t?.state === 'error' && t.tries >= 3) return { failed: true }; this.last.at = Math.min(this.last.at, this.t - .3); return null; },
+
+  /* the chart of the ground (js/map/way.js): where a spot lies on it, in cells counted over the whole world */
+  cell(x, z) { const { lat, lon } = this.toGeo(x, z), [fx, fy] = tileXY(lat, lon, M.zoom), n = 2 ** M.zoom, F = this.F; return { x: fx * WALK_N, y: fy * WALK_N, sx: 360 / n / WALK_N * F.mE, sz: 360 / n / WALK_N * Math.cos(lat * DEG) * F.mN }; },
+  ready(tx, ty) { const n = 2 ** M.zoom, t = this.tiles.get(`${M.zoom}/${((tx % n) + n) % n}/${ty}`); return t?.state === 'ready' ? t : null; },
+
+  wallAt(x, z) { const p = this.cell(x, z), tx = Math.floor(p.x / WALK_N), ty = Math.floor(p.y / WALK_N), W = this.ready(tx, ty)?.data.walk; if (!W) return false; return W[Math.floor(p.y - ty * WALK_N) * WALK_N + Math.floor(p.x - tx * WALK_N)] === 0; },
 
   attach(scene) { this.root = new THREE.Group(); this.root.name = 'map'; scene.add(this.root); },
 
@@ -106,7 +114,7 @@ export const WM = {
     const g = L.ground, p = {}; for (const [k, v] of Object.entries(g)) p[k] = Array.isArray(v) && typeof v[0] === 'string' ? v.map(lin) : typeof v === 'string' ? lin(v) : v;
     p.fill = Object.fromEntries(LINE_KINDS.map((k) => [k, p['road_' + k] || p.road])); p.fill.river = p.fill.stream = p.river; this.pal = p; this.look = L; this.maze = L.build === 'maze'; this.extraMetres = extra; setStone(this.maze); this.rebuild();
   },
-  rebuild() { for (const t of this.tiles.values()) this.dropTile(t); this.last.at = -9; this.version++; },
+  rebuild() { this.job = null; for (const t of this.tiles.values()) this.dropTile(t); this.last.at = -9; this.version++; },
 
   /* ---------- GPS <-> metres ---------- */
   setOrigin(lat, lon) { this.F = { lat, lon, mE: Math.cos(lat * DEG) * 111320, mN: 110850 }; this.frameId++; for (const t of this.tiles.values()) if (t.data) this.place(t); },
@@ -123,10 +131,15 @@ export const WM = {
     if (!this.root || !this.pal || !this.F) return; this.t += dt;
     if (this.t - this.last.at > .4 || Math.hypot(x - this.last.x, z - this.last.z) > 25) { this.last = { at: this.t, x, z }; this.plan(x, z); }
     const t0 = performance.now();
-    while (this.queue.length) { const q = this.queue.shift(); if (q.t.state !== 'ready' || !this.tiles.has(q.t.key)) continue; const old = q.t.chunks.get(q.k); if (old) this.dropChunk(q.t, q.k, old); q.t.chunks.set(q.k, this.buildChunk(q.t, q.i, q.j, q.lod)); this.counters.built++; if (performance.now() - t0 > BUDGET_MS) break; }
+    /* squares are drawn in small bites, so walking never waits for the map */
+    const most = this.hurry ? BUDGET.hurry : this.job && this.job.d < 60 && !this.job.t.chunks.has(this.job.k) ? BUDGET.here : Math.max(BUDGET.walking, Math.min(BUDGET.here, dt * 250));
+    while (this.job || this.queue.length) {
+      let q = this.job; const ok = (q) => q.t.state === 'ready' && this.tiles.has(q.t.key); if (q && !ok(q)) q = this.job = null; if (!q) { q = this.queue.shift(); if (!q) break; if (!ok(q)) continue; q.work = this.build(q.t, q.i, q.j, q.lod); this.job = q; }
+      const step = q.work.next(); if (step.done) { const old = q.t.chunks.get(q.k); if (old) this.dropChunk(q.t, q.k, old); if (!q.t.group) { q.t.group = new THREE.Group(); this.root.add(q.t.group); this.place(q.t); } q.t.group.add(step.value.group); step.value.group.updateMatrixWorld(true); q.t.chunks.set(q.k, step.value); if (q.fresh && step.value.deco.some((e) => this.hits(q.fresh, ...e))) { step.value.stale = true; this.last.at = -1; } this.counters.built++; this.job = null; } if (performance.now() - t0 > most) break;
+    }
   },
   /* is the map around you drawn? 0 to 1 */
-  readiness(x, z, r = 260) { const { lat, lon } = this.toGeo(x, z), [fx, fy] = tileXY(lat, lon, M.zoom), t = this.tiles.get(`${M.zoom}/${Math.floor(fx)}/${Math.floor(fy)}`); if (!t || t.state !== 'ready') return 0; const near = this.queue.filter((q) => q.d < r).length; return t.chunks.size ? 1 / (1 + near) : 0; },
+  readiness(x, z, r = 260) { const { lat, lon } = this.toGeo(x, z), [fx, fy] = tileXY(lat, lon, M.zoom), t = this.tiles.get(`${M.zoom}/${Math.floor(fx)}/${Math.floor(fy)}`); if (!t || t.state !== 'ready') return 0; const near = [this.job, ...this.queue].filter((q) => q && q.d < r).length; return t.chunks.size ? 1 / (1 + near) : 0; },
   plan(x, z) {
     const zz = M.zoom, { lat, lon } = this.toGeo(x, z), [fx, fy] = tileXY(lat, lon, zz), tm = tileMetres(zz, Math.floor(fy)), R = M.loadMetres, r = R / tm, need = new Set(), n = 2 ** zz;
     for (let ty = Math.floor(fy - r); ty <= Math.floor(fy + r); ty++) for (let tx = Math.floor(fx - r); tx <= Math.floor(fx + r); tx++) { if (ty < 0 || ty >= n) continue; const wx = ((tx % n) + n) % n, dx = Math.max(tx - fx, 0, fx - (tx + 1)), dy = Math.max(ty - fy, 0, fy - (ty + 1)); if (Math.hypot(dx, dy) * tm <= R) need.add(`${zz}/${wx}/${ty}`); }
@@ -135,7 +148,7 @@ export const WM = {
     const want = [];
     for (const t of this.tiles.values()) {
       t.wanted = need.has(t.key); if (t.state !== 'ready') continue; const cw = t.data.tileM / CHUNKS, px = (fx - t.x) * t.data.tileM, py = (fy - t.y) * t.data.tileM;
-      for (let j = 0; j < CHUNKS; j++) for (let i = 0; i < CHUNKS; i++) { const dx = Math.max(i * cw - px, 0, px - (i + 1) * cw), dy = Math.max(j * cw - py, 0, py - (j + 1) * cw), d = Math.hypot(dx, dy), k = j * CHUNKS + i, ch = t.chunks.get(k); if (d > R * 1.3) { if (ch) this.dropChunk(t, k, ch); continue; } if (d > R) continue; const lod = d < M.detailMetres ? 0 : 1; if (!ch || ch.stale || (ch.lod !== lod && !(ch.lod === 0 && d < M.detailMetres * 1.25))) want.push({ t, i, j, k, d, lod }); }
+      for (let j = 0; j < CHUNKS; j++) for (let i = 0; i < CHUNKS; i++) { const dx = Math.max(i * cw - px, 0, px - (i + 1) * cw), dy = Math.max(j * cw - py, 0, py - (j + 1) * cw), d = Math.hypot(dx, dy), k = j * CHUNKS + i, ch = t.chunks.get(k); if (d > R * 1.3) { if (ch) this.dropChunk(t, k, ch); continue; } if (d > R) continue; const lod = d < M.detailMetres ? 0 : 1, J = this.job; if (J && J.t === t && J.k === k && J.lod === lod) continue; if (!ch || ch.stale || (ch.lod !== lod && !(ch.lod === 0 && d < M.detailMetres * 1.25))) want.push({ t, i, j, k, d, lod }); }
       if (!t.chunks.size && !t.wanted) this.dropTile(t);
     }
     this.queue = want.sort((a, b) => a.d - b.d);
@@ -214,18 +227,19 @@ export const WM = {
      ONE SQUARE. Flat layers first (ground, kerbs, roads: painted in order,
      no depth), then everything that stands.
      ===================================================================== */
-  buildChunk(t, ci, cj, lod) {
-    if (!t.group) { t.group = new THREE.Group(); this.root.add(t.group); this.place(t); }
+  /* a list of small steps: every `yield` is a place where drawing may pause until the next frame */
+  *build(t, ci, cj, lod) {
     const d = t.data, cw = d.tileM / CHUNKS, x0 = ci * cw, y0 = cj * cw, x1 = x0 + cw, y1 = y0 + cw, P = this.pal, maze = this.maze, X = (v) => (v - x0) * S, Z = (v) => (v - y0) * S;
     const areas = new Ground(), kerbs = new Ground(), roads = new Ground(), solid = new Solid(), hubs = [], torches = [], deco = [], clears = this.clearsOf(t), stands = (ax, ay, bx, by, r) => { if (clears.length && this.hits(clears, ax, ay, bx, by, r)) return false; deco.push([ax, ay, bx, by, r]); return true; };
     { const o = .6; areas.pat = maze ? 0 : 2; areas.tri(X(x0 - o), Z(y0 - o), X(x1 + o), Z(y0 - o), X(x1 + o), Z(y1 + o), P.ground); areas.tri(X(x0 - o), Z(y0 - o), X(x1 + o), Z(y1 + o), X(x0 - o), Z(y1 + o), P.ground); }
+    this.runs(t); yield; this.grid(t); yield;
     // areas, clipped to the square
     const A = d.areas, list = [], woods = []; for (let f = 0; f < A.n; f++) { const b = f * 4; if (A.bb[b] > x1 || A.bb[b + 2] < x0 || A.bb[b + 1] > y1 || A.bb[b + 3] < y0) continue; list.push(f); } list.sort((a, b) => A.kind[a] - A.kind[b] || a - b);
     for (const f of list) {
       const kind = AREA_KINDS[A.kind[f]], rings = [], b = f * 4, whole = A.bb[b] >= x0 && A.bb[b + 2] <= x1 && A.bb[b + 1] >= y0 && A.bb[b + 3] <= y1; areas.pat = maze && ['residential', 'commercial', 'paved', 'industrial'].includes(kind) ? 0 : PAT[kind] || 0;
       for (let r = A.fr[f]; r < A.fr[f + 1]; r++) { let ring = Array.from(A.pts.subarray(A.rs[r] * 2, A.rs[r + 1] * 2)); if (!whole) ring = clipRing(ring, x0, y0, x1, y1); if (!ring) { if (r === A.fr[f]) break; continue; } rings.push(ring); } if (!rings.length) continue;
       const contour = vec2s(rings[0]), holes = rings.slice(1).map(vec2s).filter((h) => h.length >= 3), all = contour.concat(...holes); let faces; try { faces = THREE.ShapeUtils.triangulateShape(contour, holes); } catch (e) { continue; }
-      for (const [i, j, k] of faces) areas.tri(X(all[i].x), Z(all[i].y), X(all[j].x), Z(all[j].y), X(all[k].x), Z(all[k].y), P[kind] || P.ground);
+      for (const [i, j, k] of faces) areas.tri(X(all[i].x), Z(all[i].y), X(all[j].x), Z(all[j].y), X(all[k].x), Z(all[k].y), P[kind] || P.ground); yield;
       if (lod === 0 && TREES[kind]) woods.push({ f, kind });
     }
     // roads: kerb, road, painted marks
@@ -236,10 +250,11 @@ export const WM = {
     rr.sort((a, b) => a.k - b.k);
     for (const r of rr) { const h = this.half(r.k), name = LINE_KINDS[r.k], small = r.k <= LK.track; if (!small || maze) { kerbs.pat = 4; ribbon(kerbs, r.p, h + (maze ? .5 : r.k === LK.service ? 1 : 2.1), P.kerb); } roads.pat = small ? 6 : 3; ribbon(roads, r.p, h, P.fill[name]); }
     if (lod === 0 && !maze) { roads.pat = 5; for (const r of rr) { if (r.k < LK.minor) continue; const big = r.k >= LK.tertiary, every = big ? 9 : 13, len = big ? 2.4 : 1.8; this.walk(r.p, every, (x, y, ux, uy) => { const nx = -uy * .14, ny = ux * .14, ax = x - ux * len, ay = y - uy * len, bx = x + ux * len, by = y + uy * len; roads.tri(X(ax + nx), Z(ay + ny), X(bx + nx), Z(by + ny), X(bx - nx), Z(by - ny), P.paint); roads.tri(X(ax + nx), Z(ay + ny), X(bx - nx), Z(by - ny), X(ax - nx), Z(ay - ny), P.paint); }); } }
+    yield; let count = 0;
     // buildings whose middle is in this square
     const B = d.bld, mine = [], top3 = (m) => Math.max(HEIGHT.min, Math.min(HEIGHT.max, (m <= HEIGHT.cap ? m : HEIGHT.cap + (m - HEIGHT.cap) * HEIGHT.above) * HEIGHT.perMetre));
     for (let f = 0; f < B.n; f++) {
-      const b = f * 4, mx = (B.bb[b] + B.bb[b + 2]) / 2, my = (B.bb[b + 1] + B.bb[b + 3]) / 2; if (mx < x0 || mx >= x1 || my < y0 || my >= y1) continue; mine.push(f);
+      const b = f * 4, mx = (B.bb[b] + B.bb[b + 2]) / 2, my = (B.bb[b + 1] + B.bb[b + 3]) / 2; if (mx < x0 || mx >= x1 || my < y0 || my >= y1) continue; mine.push(f); if (++count % 6 === 0) yield;
       const s0 = B.rs[B.fr[f]], e0 = B.rs[B.fr[f] + 1], o = B.pts.subarray(s0 * 2, e0 * 2); let area = 0; for (let i = 0; i < o.length; i += 2) { const j = (i + 2) % o.length; area += o[i] * o[j + 1] - o[j] * o[i + 1]; } area = Math.abs(area / 2); if (area < 9 || (lod && area < 45)) continue;
       const h1 = hash2(t.x * 31 + f, t.y), h2 = hash2(t.y * 17 + f, t.x, 3), hM = B.ex[0][f], base = B.ex[1][f] > 0 ? top3(B.ex[1][f]) : 0, tall = hM >= 20; let top = Math.max(base + .3, top3(hM));
       if (maze) { const [a, c] = P.blockHeight; top = a + (c - a) * Math.min(1, .25 * h1 + top / 9); }
@@ -256,11 +271,12 @@ export const WM = {
       }
     }
     const taken = (x, y, pad) => mine.some((f) => { const b = f * 4; return x > B.bb[b] - pad && x < B.bb[b + 2] + pad && y > B.bb[b + 1] - pad && y < B.bb[b + 3] + pad && (pad > 1.5 || pip(B, f, x, y)); });
-    if (lod === 0) { if (maze) this.walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands); else this.street(t, rr, solid, X, Z, taken, stands); if (woods.length) this.plant(t, woods, x0, y0, x1, y1, taken, solid, X, Z, stands); }
+    if (lod === 0) { if (maze) yield* this.walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands); else yield* this.street(t, rr, solid, X, Z, taken, stands); if (woods.length) yield* this.plant(t, woods, x0, y0, x1, y1, taken, solid, X, Z, stands); }
+    yield;
     // assemble
     const g = new THREE.Group(), MT = materials(), add = (geo, mat, order, y) => { if (!geo) return; const m = new THREE.Mesh(geo, mat); m.renderOrder = order; m.position.y = y; m.matrixAutoUpdate = false; m.updateMatrix(); if (mat === MT.solid) { m.castShadow = lod === 0; m.customDepthMaterial = MT.depth; m.receiveShadow = true; } else m.receiveShadow = true; g.add(m); };
-    g.position.set(x0 * S, 0, y0 * S); add(areas.geometry(), MT.flat, -8, -.02); add(kerbs.geometry(), MT.flat, -7, -.02); add(roads.geometry(), MT.flat, -6, -.02); add(solid.geometry(), MT.solid, 0, 0);
-    t.group.add(g); g.updateMatrixWorld(true); return { group: g, lod, hubs, torches, deco, tris: areas.tris + kerbs.tris + roads.tris + solid.tris };
+    g.position.set(x0 * S, 0, y0 * S); add(areas.geometry(), MT.flat, -8, -.02); yield; add(kerbs.geometry(), MT.flat, -7, -.02); yield; add(roads.geometry(), MT.flat, -6, -.02); yield; const solidTris = solid.tris; add(yield* solid.geometry(), MT.solid, 0, 0);
+    return { group: g, lod, hubs, torches, deco, tris: solidTris + areas.tris + kerbs.tris + roads.tris };
   },
   /* call fn(x, y, ux, uy, n) every `every` metres along a line */
   walk(p, every, fn, start = every / 2) { let carry = start, n = 0; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], ay = p[i + 1], dx = p[i + 2] - ax, dy = p[i + 3] - ay, l = Math.hypot(dx, dy); if (l < 1e-3) continue; const ux = dx / l, uy = dy / l; while (carry < l) { fn(ax + ux * carry, ay + uy * carry, ux, uy, n++); carry += every; } carry -= l; } },
@@ -283,10 +299,10 @@ export const WM = {
     return true;
   },
   /* the normal world's street: lamps, parked cars, trees on the verge */
-  street(t, rr, solid, X, Z, taken, stands) {
+  *street(t, rr, solid, X, Z, taken, stands) {
     const P = this.pal; let cars = 0, trees = 0, lamps = 0;
     for (const r of rr) {
-      if (r.bridge || r.k < LK.service || r.k > LK.secondary) continue; const h = this.half(r.k), id = r.li * 7 + r.s;
+      if (r.bridge || r.k < LK.service || r.k > LK.secondary) continue; yield; const h = this.half(r.k), id = r.li * 7 + r.s;
       if (r.k >= LK.minor) this.walk(r.p, 34, (x, y, ux, uy, n) => { if (lamps > 60) return; const s = n % 2 ? 1 : -1, lx = x - uy * s * (h + 1.1), ly = y + ux * s * (h + 1.1); if (this.clear(t, lx, ly) < .6 || taken(lx, ly, .5) || !stands(lx, ly, lx, ly, 1.5)) return; lamps++; const a = X(lx), b = Z(ly), dx = uy * s, dy = -ux * s, m = [.27, .3, .36]; solid.thing(a, b, hash2(lx, ly), 1.9); solid.cone(a, b, .06, .035, 0, 1.75, 5, m); solid.box(a + dx * .2, b + dy * .2, dx, dy, .24, .035, 1.72, 1.79, m, m); solid.box(a + dx * .4, b + dy * .4, dx, dy, .12, .07, 1.64, 1.72, [1, .86, .5], m, 5, 3); });
       if (r.k === LK.minor || r.k === LK.tertiary) this.walk(r.p, 13, (x, y, ux, uy, n) => { const q = hash2(id + n * 3, r.li, 5); if (cars > 46 || q > .3) return; const s = q < .15 ? 1 : -1, cx = x - uy * s * (h - 1.15), cy = y + ux * s * (h - 1.15); if (this.clear(t, cx - uy * s * 1.6, cy + ux * s * 1.6) < .2 || !stands(cx - ux * 2, cy - uy * 2, cx + ux * 2, cy + uy * 2, 1.4)) return; cars++; this.car(solid, X(cx), Z(cy), ux * s, uy * s, P.cars[Math.floor(q * 997) % P.cars.length], q); });
       this.walk(r.p, 15, (x, y, ux, uy, n) => { const q = hash2(id + n, r.li, 9); if (trees > 70 || q > .5) return; const s = q < .25 ? 1 : -1, o = h + 3.1 + q * 4, tx = x - uy * s * o, ty = y + ux * s * o; if (this.clear(t, tx, ty) < 2.4 || taken(tx, ty, 2) || !stands(tx, ty, tx, ty, 3.6 * (.62 + q * .8) + .6)) return; trees++; this.tree(solid, X(tx), Z(ty), .62 + q * .8, false, hash2(tx, ty)); }, 7);
@@ -298,19 +314,19 @@ export const WM = {
     if (pine) { solid.cone(x, z, .74 * k, .28 * k, .5 * k, 1.35 * k, 7, P.pine, 2); solid.cone(x, z, .58 * k, .12 * k, 1.1 * k, 1.95 * k, 7, tint(P.pine, 1.12), 2); solid.cone(x, z, .4 * k, .001, 1.7 * k, 2.6 * k, 7, tint(P.pine, 1.25), 2); return; }
     const c = P.leaf[Math.floor(h * 97) % P.leaf.length], a = h * 40; solid.ball(x, 1.3 * k, z, .68 * k, .62 * k, c); solid.ball(x + Math.cos(a) * .4 * k, 1.05 * k, z + Math.sin(a) * .4 * k, .45 * k, .4 * k, tint(c, .9)); if (h > .4) solid.ball(x - Math.cos(a) * .34 * k, 1.58 * k, z - Math.sin(a) * .3 * k, .42 * k, .38 * k, tint(c, 1.12));
   },
-  plant(t, woods, x0, y0, x1, y1, taken, solid, X, Z, stands) {
+  *plant(t, woods, x0, y0, x1, y1, taken, solid, X, Z, stands) {
     const A = t.data.areas; let n = 0; for (const { f, kind } of woods) { const step = Math.sqrt(1e4 / TREES[kind]), b = f * 4, gx0 = Math.max(x0, A.bb[b]), gy0 = Math.max(y0, A.bb[b + 1]), gx1 = Math.min(x1, A.bb[b + 2]), gy1 = Math.min(y1, A.bb[b + 3]);
-      for (let gy = Math.floor(gy0 / step) * step; gy < gy1; gy += step) for (let gx = Math.floor(gx0 / step) * step; gx < gx1; gx += step) { if (n >= MAX_TREES) return; const hx = hash2(Math.round(gx * 10), Math.round(gy * 10), 7), hy = hash2(Math.round(gy * 10), Math.round(gx * 10), 13), x = gx + hx * step, y = gy + hy * step; if (x < x0 || x >= x1 || y < y0 || y >= y1 || !pip(A, f, x, y) || this.clear(t, x, y) < 2.2 || taken(x, y, 2) || this.inside(t, x, y).water || !stands(x, y, x, y, 3.6 * (.85 + hx * .6) + .6)) continue; this.tree(solid, X(x), Z(y), .85 + hx * .6, kind === 'wood' && hy > .4, hy); n++; } }
+      for (let gy = Math.floor(gy0 / step) * step; gy < gy1; gy += step) { yield; for (let gx = Math.floor(gx0 / step) * step; gx < gx1; gx += step) { if (n >= MAX_TREES) return; const hx = hash2(Math.round(gx * 10), Math.round(gy * 10), 7), hy = hash2(Math.round(gy * 10), Math.round(gx * 10), 13), x = gx + hx * step, y = gy + hy * step; if (x < x0 || x >= x1 || y < y0 || y >= y1 || !pip(A, f, x, y) || this.clear(t, x, y) < 2.2 || taken(x, y, 2) || this.inside(t, x, y).water || !stands(x, y, x, y, 3.6 * (.85 + hx * .6) + .6)) continue; this.tree(solid, X(x), Z(y), .85 + hx * .6, kind === 'wood' && hy > .4, hy); n++; } } }
   },
   /* Floor 1's stone: a wall down both sides of every corridor, and a labyrinth in the blocks between. Drawings only: anyone can walk through them */
-  walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands) {
-    const P = this.pal, [lo, hi] = P.wallHeight, wallAt = (x, y, ux, uy, len, thick, h, seed) => { const w = P.wall[Math.floor(seed * 97) % P.wall.length], a = X(x), b = Z(y); solid.thing(a, b, seed, h); solid.box(a, b, ux, uy, len * S / 2, thick * S / 2, 0, h, w, P.wallTop, 6, 7, x + y); solid.box(a, b, ux, uy, len * S / 2 + .02, thick * S / 2 + .045, h, h + .13, tint(P.wallTop, .92), P.wallTop, 6, 7, x - y); };
-    for (const r of rr) { if (r.bridge) continue; const h = this.half(r.k), step = 7; this.walk(r.p, step, (x, y, ux, uy, n) => { for (const s of [1, -1]) {
+  *walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands) {
+    const P = this.pal, [lo, hi] = P.wallHeight, wallAt = (x, y, ux, uy, len, thick, h, seed) => { const w = P.wall[Math.floor(seed * 97) % P.wall.length], a = X(x), b = Z(y); solid.thing(a, b, 1 + seed, h); solid.box(a, b, ux, uy, len * S / 2, thick * S / 2, 0, h, w, P.wallTop, 6, 7, x + y); solid.box(a, b, ux, uy, len * S / 2 + .02, thick * S / 2 + .045, h, h + .13, tint(P.wallTop, .92), P.wallTop, 6, 7, x - y); };
+    for (const r of rr) { if (r.bridge) continue; yield; const h = this.half(r.k), step = 7; this.walk(r.p, step, (x, y, ux, uy, n) => { for (const s of [1, -1]) {
       const nx = -uy * s, ny = ux * s, cx = x + nx * (h + 1.5), cy = y + ny * (h + 1.5), sd = hash2(cx * 3, cy * 3, 2); if (cx < 2 || cy < 2 || cx > t.data.tileM - 2 || cy > t.data.tileM - 2) continue;
       if (this.clear(t, cx, cy) < .75 || this.clear(t, cx + ux * step * .5, cy + uy * step * .5) < .55 || this.clear(t, cx - ux * step * .5, cy - uy * step * .5) < .55 || taken(cx, cy, .4)) continue;
       const open = this.open(t, cx, cy); if (open && sd > .3) continue; if (!stands(cx - ux * step * .5, cy - uy * step * .5, cx + ux * step * .5, cy + uy * step * .5, 1.5)) continue; const broken = sd < .1 || open; wallAt(cx, cy, ux, uy, step + .15, 2.1, broken ? lo * .45 : lo + (hi - lo) * sd, sd);
       if (!broken && (n + (s > 0 ? 0 : 2)) % 4 === 0) torches.push([cx - nx * 1.25, cy - ny * 1.25, lo * .72, -nx, -ny]); } }); }
-    const C = 13; for (let j = Math.floor(y0 / C); j < y1 / C; j++) for (let i = Math.floor(x0 / C); i < x1 / C; i++) {
+    const C = 13; for (let j = Math.floor(y0 / C); j < y1 / C; j++) for (let i = Math.floor(x0 / C); i < x1 / C; i++) { if (i % 6 === 0) yield;
       const q = hash2(i + t.x * 160, j + t.y * 160, 4), gx = i * C, gy = j * C; for (const [on, ux, uy] of [[q > .5, 1, 0], [q <= .5, 0, 1], [q > .3 && q < .42, 1, 0]]) { if (!on) continue; const cx = gx + ux * C / 2, cy = gy + uy * C / 2, sd = hash2(cx, cy, 6);
         if (cx < x0 || cy < y0 || cx >= x1 || cy >= y1) continue; if (this.clear(t, cx, cy) < 3.4) continue; if (this.clear(t, gx, gy) < 2.6 || this.clear(t, gx + ux * C, gy + uy * C) < 2.6) continue; if (taken(cx, cy, 1) || taken(gx + ux * 2, gy + uy * 2, 1) || taken(gx + ux * (C - 2), gy + uy * (C - 2), 1) || this.open(t, cx, cy) || this.inside(t, cx, cy).water || !stands(cx - ux * 7.5, cy - uy * 7.5, cx + ux * 7.5, cy + uy * 7.5, 1.4)) continue;
         wallAt(cx, cy, ux, uy, C + 1.9, 1.9, sd < .14 ? lo * .4 : lo * .8 + (hi - lo) * sd, sd); } }
@@ -324,5 +340,5 @@ export const WM = {
     for (let q = 0; q < list.length; q += 2) { const i = list[q + 1], ax = L.pts[i * 2], ay = L.pts[i * 2 + 1], vx = L.pts[i * 2 + 2] - ax, vy = L.pts[i * 2 + 3] - ay, u = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1))), dd = Math.hypot(x - ax - vx * u, y - ay - vy * u), kind = LINE_KINDS[L.kind[list[q]]], k = kind === 'rail' ? 'rail' : kind === 'path' ? 'path' : kind === 'track' ? 'track' : 'road'; if (dd < out[k]) out[k] = dd; if (['primary', 'trunk', 'motorway'].includes(kind) && dd < out.big) out.big = dd; }
     return out;
   },
-  stats() { let tris = 0, chunks = 0; for (const t of this.tiles.values()) for (const c of t.chunks.values()) { tris += c.tris; chunks++; } return { tiles: [...this.tiles.values()].map((t) => t.state).join(), chunks, tris, waiting: this.queue.length, ...this.counters, lastError: this.lastError }; },
+  stats() { let tris = 0, chunks = 0; for (const t of this.tiles.values()) for (const c of t.chunks.values()) { tris += c.tris; chunks++; } return { tiles: [...this.tiles.values()].map((t) => t.state).join(), chunks, tris, waiting: this.queue.length + (this.job ? 1 : 0), ...this.counters, lastError: this.lastError }; },
 };

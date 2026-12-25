@@ -60,3 +60,14 @@ export function oldTownTile(z, tx, ty) {
   }
   const out = new W(); for (const [n, f] of [['landuse', use], ['transportation', roads], ['building', bld]]) { const l = layer(n, f); if (l) out.by(3, l); } return new Uint8Array(out.b);
 }
+/* ---------- BRIDGES (?town=bridges): streets that run under wide roads and never meet them, and roads side by side. The spot you want
+   is right there, but by road it's a long way round: walking has to go straight to it (tools/tap_test.mjs) ---------- */
+export const BRIDGES = { every: 220, offset: 60 };
+export function bridgesTile(z, tx, ty) {
+  const tm = tileMetres(z, ty), k = EXT / tm, ox = (tx % 64) * tm, oy = (ty % 64) * tm, X0 = ox - 90, Y0 = oy - 90, X1 = ox + tm + 90, Y1 = oy + tm + 90, U = BRIDGES.every, O = BRIDGES.offset, px = (r) => r.map((v, i) => Math.round((v - (i % 2 ? oy : ox)) * k)), roads = [], bld = [], use = [{ t: 3, p: { class: 'residential' }, g: [px([X0, Y0, X1, Y0, X1, Y1, X0, Y1])] }];
+  for (let i = Math.floor(X0 / U) - 1; i * U < X1 + U; i++) for (let j = Math.floor(Y0 / U) - 1; j * U < Y1 + U; j++) {
+    const x = i * U + O, y = j * U + O; roads.push({ t: 2, p: { class: 'minor' }, g: [px([x, y - U / 2, x, y + U / 2])] }, { t: 2, p: { class: 'secondary', brunnel: 'bridge' }, g: [px([x - U / 2, y - 20, x + U / 2, y + 20])] }, { t: 2, p: { class: 'service' }, g: [px([x + 14, y - U / 2, x + 14, y + U / 2])] });
+    for (let a = 0; a < 4; a++) { const hx = x + U / 2 + (a % 2 ? 26 : -26), hy = y + U / 2 + (a > 1 ? 22 : -22), w = 14 + hash2(i, j * 4 + a, 41) * 10; bld.push({ t: 3, p: { render_height: 8 + Math.round(hash2(i, j * 4 + a, 42) * 14), render_min_height: 0 }, g: [px([hx - w, hy - 9, hx + w, hy - 9, hx + w, hy + 9, hx - w, hy + 9])] }); }
+  }
+  const out = new W(); for (const [n, f] of [['landuse', use], ['transportation', roads], ['building', bld]]) { const l = layer(n, f); if (l) out.by(3, l); } return new Uint8Array(out.b);
+}
