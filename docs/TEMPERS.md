@@ -62,7 +62,21 @@ Going back from tapping to GPS is refused while something is after you, so it's 
 ## How often, now
 Average chases in ten minutes, never stopping for a menu (December 25, 2026):
 
-HOWOFTEN
+| | Floor 1 | Floor 2 | Floor 3 | Caught |
+|---|---|---|---|---|
+| Tapping, taking no notice | 5.8 | 5.8 | 5.3 | about 3 in 4 |
+| Tapping, getting away | 5.3 | 5.8 | 5.4 | about half |
+| Tapping, sneaking everywhere | 4.8 | 5.6 | 4.8 | about 4 in 5 (you're slow) |
+| Tapping, sneaking up on things | 2.0 | 0.6 | 1.5 | 12 to 13 ambushes |
+| Real walking, taking no notice | 1.6 | 2.2 | 1.8 | about 1 in 3 |
+| Real walking, stopping for it | 1.9 | 2.3 | 1.8 | about 1 in 6 |
+| Real walking, sneaking everywhere | 1.3 | 1.8 | 0.8 | |
+| Real walking, twice as fast | 2.0 | 2.3 | 2.3 | no better, on purpose |
+
+A real walker is never caught from behind. Those caught walked into something that was in front of them.
+From `node tools/walk_test.mjs` in the made-up town, 12 walks a row (5 for sneaking while tapping on Floors 1 and 2).
+Real streets differ, so go by how it feels: the pause between chases is `chases.betweenSeconds`, and for real walking `street.betweenSeconds`,
+in `content/stealth.js`.
 
 ## For code
 Monsters live on each phone by itself, so a chase never pulls anything onto another player. If monsters are ever
