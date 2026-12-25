@@ -46,6 +46,11 @@ export function around(kind, every, lat, lon, radius, seed = 0, round = 0) {
   for (let i = i0; i <= i1; i++) { const lm = lonM((i + .5) * every / LATM), j0 = Math.floor((lon * lm - radius) / every), j1 = Math.floor((lon * lm + radius) / every); for (let j = j0; j <= j1; j++) { const p = square(kind, every, i, j, seed, round, lat, lon); if (p === undefined) { loading = true; continue; } if (!p) continue; const d = metresBetween(lat, lon, p.lat, p.lon); if (d <= radius) out.push({ ...p, d }); } }
   out.sort((a, b) => a.d - b.d); return { list: out, loading };
 }
+/* every square of a kind in a box { s, n, w, e }, without loading any map: the exact spot where it's known already,
+   a likely one where it isn't. For looking further than the map reaches (js/systems/maps.js) */
+export function squaresIn(kind, every, b, seed = 0, most = 2500) {
+  const out = []; for (let i = Math.floor(b.s * LATM / every); i <= Math.floor(b.n * LATM / every); i++) { const lm = lonM((i + .5) * every / LATM); for (let j = Math.floor(b.w * lm / every); j <= Math.floor(b.e * lm / every); j++) { if (out.length >= most) return out; const key = `${kind}:${i}:${j}`, ck = `${key}:${S.moved[key] || 0}:${seed}`, f = jobs.get(ck)?.done; if (f === null) continue; const r = f || prng(hash32(ck)); out.push(f ? { key, kind, lat: f.lat, lon: f.lon, exact: true } : { key, kind, lat: (i + .12 + .76 * r()) * every / LATM, lon: (j + .12 + .76 * r()) * every / lm, exact: false }); } } return out;
+}
 export function moveSpot(key) { S.moved[key] = (S.moved[key] || 0) + 1; save(); }
 /* one spot between r0 and r1 metres from you (the entrance, your first Safe Room). null = nothing fits there, undefined = not worked out yet */
 export function spotNear(kind, lat, lon, r0, r1, seed) { return ask(`near:${kind}:${lat.toFixed(5)}:${lon.toFixed(5)}:${r0}:${r1}:${seed}`, () => { const r = prng(seed); return { kind, spots: Array.from({ length: 40 }, (_, i) => { const a = r() * 6.283, d = r0 + (r1 - r0) * Math.min(1, (i / 40) * .7 + r() * .3); return [lat + Math.sin(a) * d / LATM, lon + Math.cos(a) * d / lonM(lat)]; }) }; }); }

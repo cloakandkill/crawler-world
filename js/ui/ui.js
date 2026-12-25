@@ -14,6 +14,8 @@ export function makeHud(act) {
   H.bag = dock('bag', 'bag', 'Bag'); H.boxes = dock('boxes', 'box', 'Boxes'); H.menu = dock('menu', 'menu', 'Menu'); H.leave = dock('leave', 'stairs', 'Outside'); H.dock = el('div', { id: 'dock' }, H.bag, H.boxes, el('div.sp'), H.leave, H.menu); H.gps = el('button.btn.small.off', { id: 'gpsback', onclick: () => act('gps') }, icon('walk'), 'Back to me'); H.tags = el('div', { id: 'tags' });
   H.credit = el('div', { id: 'credit' }, SET.map.credit.flatMap(([t, u], i) => [i ? ' · ' : '', el('a', { href: u, target: '_blank', rel: 'noopener' }, t)])); H.box = add(el('div.off', { id: 'hud' }, H.tags, H.me, H.liveBox, H.goal, H.day, H.dock, H.gps, H.credit)); return H;
 }
+/* one more button at the bottom, left of Menu: addDock('map', 'map', 'Map', open). Gives { badge(n) } */
+export function addDock(id, ic, name, act) { const b = el('button.dock', { id: 'd-' + id, onclick: () => { sfx('open'); act(); } }, icon(ic), el('span', {}, name)); H.leave.before(b); return { node: b, badge: (n) => badge(b, n) }; }
 export const hudOn = (v) => H.box.classList.toggle('off', !v); export const hudParts = (o) => { for (const [k, v] of Object.entries(o)) H[k]?.classList.toggle('off', !v); };
 const badge = (b, n) => { let s = b.querySelector('.badge'); if (!n) { s?.remove(); return; } if (!s) b.append(s = el('i.badge')); s.textContent = n; };
 let shown = 0;
