@@ -15,6 +15,8 @@ export const weapon = () => byId(S.worn.weapon);
 export const weaponId = () => weapon()?.item || 'bare_hands';
 /* the stats a thing gives: `stats` in content/items.js, more at higher tiers: { strength: 2 } */
 export const statsOf = (it) => Object.fromEntries(Object.entries(defOf(it)?.stats || {}).map(([k, n]) => [k, Math.max(1, Math.round(n * (LOOT.tiers[it.tier]?.power || 1)))]));
+/* things other parts of the game change: gifts.js puts in what species, class and magic gear do */
+export const TIMES = { eat: () => 1, tire: () => 1, price: () => 1 };
 
 /* ---------- the five stats ----------
    Where a stat comes from: what everybody starts with, points, worn gear, and SOURCES, which anything
@@ -56,17 +58,17 @@ export const stamina = () => (S.hero.stamina == null ? maxStamina() : clamp(S.he
 export const setStamina = (v) => { S.hero.stamina = clamp(Math.round(v * 1e4) / 1e4, 0, maxStamina()); };
 export const tired = () => stamina() <= 0;
 /* use some up, and say so once when it gets low and once when it's gone */
-export function tire(n, how) { if (!(n > 0)) return; const was = stamina(), low = maxStamina() * T.warnAt; setStamina(was - n); const now = stamina(); if (was > 0 && now <= 0) emit('stamina.empty', { how }); else if (was > low && now <= low) emit('stamina.low', { how }); }
+export function tire(n, how) { n *= TIMES.tire(); if (!(n > 0)) return; const was = stamina(), low = maxStamina() * T.warnAt; setStamina(was - n); const now = stamina(); if (was > 0 && now <= 0) emit('stamina.empty', { how }); else if (was > low && now <= low) emit('stamina.low', { how }); }
 /* a rest in a Safe Room: { healed, minutes until it heals again } */
 export const healWait = (now = Date.now()) => { const all = STATS.rest.healEveryMinutes * 6e4, left = (S.hero.healAt || 0) - now; return left <= 0 ? 0 : Math.min(left, all); };   // never longer than one full wait, whatever the phone's clock did
 export function rest(now = Date.now()) { const hurt = health() < maxHealth(), can = !healWait(now), healed = hurt && can; if (healed) { setHealth(maxHealth()); S.hero.healAt = now + STATS.rest.healEveryMinutes * 6e4; } setStamina(maxStamina()); setMana(maxMana()); return { healed, hurt, wait: healWait(now) }; }
 
 /* ---------- food and drink (`snacks` in content/items.js): heals, stamina, mana = shares of the bar · boost = { minutes, stats } ---------- */
 export const canEat = (id) => { const k = ITEMS.snacks[id]; return !!(k && S.snacks[id] > 0 && ((k.heals && health() < maxHealth()) || (k.stamina && stamina() < maxStamina()) || (k.mana && mana() < maxMana()) || k.boost)); };
-export function eat(id) { const k = ITEMS.snacks[id]; if (!k || !(S.snacks[id] > 0)) return null; const a = [health(), stamina(), mana()]; S.snacks[id]--; if (k.boost) boost({ id, name: k.name, ...k.boost }); setHealth(health() + maxHealth() * (k.heals || 0)); setStamina(stamina() + maxStamina() * (k.stamina || 0)); setMana(mana() + maxMana() * (k.mana || 0)); emit('snack.eaten', { snack: id }); return { health: Math.round(health() - a[0]), stamina: Math.round(stamina() - a[1]), mana: Math.round(mana() - a[2]) }; }
+export function eat(id) { const k = ITEMS.snacks[id]; if (!k || !(S.snacks[id] > 0)) return null; const a = [health(), stamina(), mana()]; S.snacks[id]--; if (k.boost) boost({ id, name: k.name, ...k.boost }); setHealth(health() + maxHealth() * (k.heals || 0) * TIMES.eat()); setStamina(stamina() + maxStamina() * (k.stamina || 0)); setMana(mana() + maxMana() * (k.mana || 0)); emit('snack.eaten', { snack: id }); return { health: Math.round(health() - a[0]), stamina: Math.round(stamina() - a[1]), mana: Math.round(mana() - a[2]) }; }
 /* prices with your Charisma: what you pay for something, and what you get for a thing from the bag */
 export const buyPrice = (gold) => Math.max(1, Math.ceil(gold / (1 + effect('prices'))));
-export const sellPrice = (it) => Math.max(1, Math.floor(worthOf(it) * BAG.sell.share * (BAG.sell.tiers[it.tier] || 1) * (1 + effect('prices'))));
+export const sellPrice = (it) => Math.max(1, Math.floor(worthOf(it) * TIMES.price(it) * BAG.sell.share * (BAG.sell.tiers[it.tier] || 1) * (1 + effect('prices'))));
 
 /* ---------- mana and spells ---------- */
 export const maxMana = () => Math.max(0, Math.round(effect('mana')));
@@ -79,7 +81,7 @@ export const knownSpells = () => { const i = stat('intelligence'), more = SOURCE
 const bare = () => H.power[0] + H.power[1] * (S.hero.level - 1);
 export const power = () => (bare() + worthOf(weapon())) * (1 + effect(STATS.weapons[ITEMS.weapons[weaponId()].swing] || 'swing'));
 export const spellPower = () => bare() * STATS.spellPower * (1 + effect('spells'));
-export const armour = () => ['head', 'body', 'back', 'hands'].reduce((n, s) => n + worthOf(byId(S.worn[s])), 0) * (1 + effect('armour'));
+export const armour = () => Object.keys(ITEMS.slots).reduce((n, s) => n + worthOf(byId(S.worn[s])), 0) * (1 + effect('armour'));
 /* what changes if you wear a thing: [['Damage', 24, 29], ...], only what's different */
 const NUMBERS = [['Damage', power], ['Armor', armour], ['Health', () => maxHealth()], ['Stamina', maxStamina], ['Mana', maxMana]];
 export function ifWorn(slot, id) { const was = S.worn[slot], all = () => [...NUMBERS.map(([n, f]) => [n, Math.round(f())]), ...STAT_IDS.map((k) => [STATS.stats[k].name, stat(k)])], a = all(); S.worn[slot] = id; const b = all(); S.worn[slot] = was; return a.map(([n, v], i) => [n, v, b[i][1]]).filter(([, x, y]) => x !== y); }

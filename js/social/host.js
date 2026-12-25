@@ -1,28 +1,33 @@
 /* What the game offers the social part ("the host", listed in docs/SOCIAL.md), and small things the
    social part changes in the game: perks, pictures, rewards. Only js/social/start.js uses this file. */
 import { S, save, extra } from '../core/save.js'; import { emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as LT from '../systems/loot.js'; import { viewers } from '../systems/show.js'; import { gold, addGold, amount } from '../systems/gold.js';
-import { visible } from '../core/visible.js'; import { snap, itemPic } from '../view/snap.js'; import { makeHero, lookOf } from '../view/hero.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import THEME from '../../content/theme.js'; import { hash32, clamp } from '../util.js';
+import { visible } from '../core/visible.js'; import { snap, itemPic } from '../view/snap.js'; import { makeHero, lookOf } from '../view/hero.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import THEME from '../../content/theme.js'; import { hash32, clamp } from '../util.js'; import * as MG from '../systems/magic.js'; import EFFECTS from '../../content/effects.js'; import ITEMS from '../../content/items.js';
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CARDS = ['pink', 'acid', 'cyan', 'amber', 'green', 'red'].filter((c) => THEME.inks[c]);
 export const store = () => extra('social', {});
 export const code = () => (store().code ||= Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => LETTERS[x % LETTERS.length]).join(''));
 /* ---------- pictures: drawn once by the game, then put into every <img data-pic> that waits for them ---------- */
 const pics = new Map();
 function pic(key, make, size, extra = '') { if (!pics.has(key)) { pics.set(key, ''); make().then((u) => { pics.set(key, u); if (u) document.querySelectorAll(`img[data-pic="${key}"]`).forEach((i) => { i.src = u; }); }); } const u = pics.get(key); return `<img data-pic="${key}" alt="" width="${size}" height="${size}" ${extra}${u ? ` src="${u}"` : ''}>`; }
-/* a look travels as a map: { id } for a ready-made hero, or the whole recipe for a customised one */
-export const lookOut = (l) => (!l ? null : typeof l === 'string' ? { id: l } : l), lookIn = (l) => (l && Object.keys(l).length > 1 ? l : lookOf(l?.id));
+/* a look travels as a map: { id } for a ready-made hero, or the whole recipe for a customised one. Beside it `w`, the gear
+   you wear ({ head: 'wellies|gold' }), and `odd`, the effects that show ('squeaky stormy'), so friends see both */
+export const lookOut = (l) => (!l ? null : typeof l === 'string' ? { id: l } : l), lookIn = (l) => { const { w, odd, ...L } = l || {}; return Object.keys(L).length > 1 ? L : lookOf(L.id); };
+const wearOut = (l) => { const L = lookOut(l); if (!L) return null; const w = Object.fromEntries(Object.entries(LT.wornItems()).filter(([, i]) => i).map(([k, i]) => [k, `${i.item}|${i.tier}`])), odd = MG.showing().join(' '); return { ...L, ...(Object.keys(w).length ? { w } : {}), ...(odd ? { odd } : {}) }; };
+/* and back again: only things and effects this game knows get through */
+export const wornIn = (l) => Object.fromEntries(['weapon', ...Object.keys(ITEMS.slots)].map((k) => { const [item, tier] = String(l?.w?.[k] || '').split('|'), d = k === 'weapon' ? Object.hasOwn(ITEMS.weapons, item) && ITEMS.weapons[item] : Object.hasOwn(ITEMS.armour, item) && ITEMS.armour[item].slot === k; return [k, d && Object.hasOwn(LOOT.tiers, tier) ? { item, tier } : null]; }));
+export const oddIn = (l) => (typeof l?.odd === 'string' ? l.odd.split(' ').filter((id) => Object.hasOwn(EFFECTS, id)).slice(0, 4) : []);
 const face = (look, size, uid) => { const L = lookIn(look), id = L.id && lookOf(L.id) === L ? L.id : hash32(JSON.stringify(L)).toString(36); return `<span class="cwFace" style="width:${size}px;height:${size}px;background:var(--ink-${CARDS[hash32(String(uid || id)) % CARDS.length]})">${pic('face-' + id, () => snap('f:' + id, () => makeHero(L), { yaw: .25, face: true, zoom: .8 }), size)}</span>`; };
 /* ---------- things ---------- */
-const raw = (it) => ({ item: it.item, tier: it.tier, level: it.level });
+const raw = (it) => MG.travels(it);
 const known = (r) => !!(r && typeof r.item === 'string' && ST.defOf(r) && Object.hasOwn(LOOT.tiers, r.tier));
-const tidy = (r) => ({ item: r.item, tier: r.tier, level: clamp(Math.round(+r.level) || 1, 1, SET.hero.maxLevel + 1) });
-export const nameOf = (r) => `${LOOT.tiers[r.tier].name} ${ST.defOf(r).name}`;
-export const describe = (r) => { if (!known(r)) return null; const t = tidy(r); return { name: ST.defOf(t).name, tier: t.tier, sub: `Level ${t.level} · ${ST.defOf(t).power != null ? 'Power' : 'Armor'} ${ST.worthOf(t)}`, icon: pic(`item-${t.item}-${t.tier}`, () => itemPic(t), 54) }; };
+const tidy = (r) => ({ item: r.item, tier: r.tier, level: clamp(Math.round(+r.level) || 1, 1, SET.hero.maxLevel + 1), ...MG.tidy(r) });
+export const nameOf = (r) => `${LOOT.tiers[r.tier].name} ${MG.nameOf(r)}`;
+export const describe = (r) => { if (!known(r)) return null; const t = tidy(r); const fx = MG.effectsOf(t); return { name: MG.nameOf(t), tier: t.tier, sub: `Level ${t.level} · ${ST.defOf(t).power != null ? 'Power' : 'Armor'} ${ST.worthOf(t)}${fx.length ? ` · ${fx.map((e) => e.name).join(', ')}` : ''}${MG.cursed(t) ? ' · Cursed' : ''}`, icon: pic(`item-${t.item}-${t.tier}`, () => itemPic(t), 54) }; };
 const worn = (id) => Object.values(S.worn).includes(id);
 function boxOf(box, tier) { const B = LOOT.boxes[box]; if (!B) return null; const T = Object.keys(LOOT.tiers); for (let i = T.indexOf(tier); i >= 0; i--) if (B.tiers[T[i]]) return [box, T[i]]; return [box, Object.keys(B.tiers)[0]]; }
 
 export function makeHost(game, { toast, badge, opened, ready }) {
   return {
-    me: () => ({ name: S.hero.name || 'Crawler', code: code(), level: S.hero.level, floor: S.floor.number, viewers: viewers(), gold: gold(), hp: clamp(Math.round(ST.healthShare()), 0, 100), weapon: ST.weapon() ? ST.defOf(ST.weapon()).name : 'Bare hands', look: lookOut(S.hero.look), cls: '' }),
+    me: () => ({ name: S.hero.name || 'Crawler', code: code(), level: S.hero.level, floor: S.floor.number, viewers: viewers(), gold: gold(), hp: clamp(Math.round(ST.healthShare()), 0, 100), weapon: ST.weapon() ? ST.defOf(ST.weapon()).name : 'Bare hands', look: wearOut(S.hero.look), cls: '' }),
     gold: addGold,
     bag: () => S.bag.filter((i) => !worn(i.id) && !i.loved && known(i)).map((i) => ({ iid: i.id, ...describe(i) })),
     takeItem(iid) { const it = ST.byId(iid); if (!it) return null; for (const [slot, id] of Object.entries(S.worn)) if (id === iid) LT.takeOff(slot); S.bag = S.bag.filter((x) => x.id !== iid); save(); return raw(it); },

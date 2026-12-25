@@ -155,7 +155,7 @@ Each piece goes live by itself, and old saves keep working. **Alone / together**
 |---|---|---|---|---|---|
 | **1** | **Boss maps**, and neighborhoods with their own monsters | | `content/maps.js` | same / each fighter gets a copy | same map; "Point me there" works for both |
 | **2** | **Skills that grow by doing** | | `content/skills.js` | same / same | the walking skills grow on GPS only |
-| **3** | **More loot**: kinds of box, unique gear with enchantments *and silly drawbacks you can see*, accessories, upgrade scrolls. **Being built now**, in the creatures and gear task | | `content/effects.js` | same / trade what you don't use | same |
+| **3** | **More loot**: kinds of box, unique gear with enchantments *and silly drawbacks you can see*, accessories, upgrade scrolls. **Gear, enchantments, drawbacks and the two new places to wear things are live** ([MAGIC-GEAR.md](MAGIC-GEAR.md)); kinds of box and upgrade scrolls come next | | `content/effects.js` | same / trade what you don't use | same |
 | **4** | **Pets**: Floor 2's cage room, bond, levels, carrier | 3 | `content/pets.js` | company when alone / pets show beside friends | walking for real raises the bond faster |
 | **5** | **Personal space**, sizes 1 to 3, furniture, bed, shower | Floor 3 | `content/spaces.js` | yours / friends may visit | through any Safe Room |
 | **6** | **Crafting 1**: materials, Alchemy, Sapper's | 5 | `content/materials.js`, `recipes.js`, `tables.js` | same / share materials | same |

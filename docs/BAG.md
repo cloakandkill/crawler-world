@@ -11,7 +11,7 @@ Tabs, sorting, quick slots and selling prices are in **`content/bag.js`**; the w
 - **The bar under the tabs** stays on screen while you scroll: how it's sorted, turn it round, filter, search.
 - **Sorting:** best, upgrade, newest, rarity, level, type, name, sell value, damage, armor and each stat. Only orders that mean
   something in the open tab are offered. Every tab remembers its own. Sort by a stat, level, sell value or upgrade and the tiles show it.
-- **Filters:** better than worn, near my level, gives stats, and any tiers. They stay on while you change tabs and are off next time you
+- **Filters:** better than worn, near my level, gives stats, magic, one of a kind, no catch, and any tiers. They stay on while you change tabs and are off next time you
   open the bag. What's on shows above the things; tap one to take it off.
 - **Search** looks at names, tiers, places on the body and stats: `gold hat`, `strength`. All the words have to fit.
 - **Nothing in the game is locked by level.** "Near my level" only hides old, low things: `within` says how many levels below you is
@@ -20,12 +20,14 @@ Tabs, sorting, quick slots and selling prices are in **`content/bag.js`**; the w
   under Wearing to see what fits there.
 - **Favorite:** can't be sold, tossed, marked as garbage, traded or put in the guild chest until you take the heart off.
 - **Garbage:** leaves the other tabs. One button marks everything that's no better than what you wear. Sell or toss it all at once.
+- **Magic:** a badge on the tile says which kind, with a red `!` when there's a catch. The card shows every effect, and the catch in a red box above
+  the button. Magic things never count as "worse", so the garbage button leaves them alone.
 - **Selling:** in a Safe Room, for gold, better with Charisma. Only with online play on, because gold is spent on guilds and trades.
 - **Quick slots:** five, for spells, food and potions, used in a fight. (The books have ten; five fit a thumb.) They fill themselves until you
   change one; **Fill for me** goes back to that.
 
 ## Add something
-**A tab:** a line in `tabs`. `show` can be `gear`, `new`, `loved`, `junk`, `snacks`, `weapon`, `head`, `body`, `back` or `hands`.
+**A tab:** a line in `tabs`. `show` can be `gear`, `new`, `loved`, `junk`, `snacks`, `weapon`, `head`, `body`, `back`, `hands`, `legs` or `extra`.
 ```js
 { id: 'hats', name: 'Hats', show: 'head' },
 ```
@@ -42,7 +44,7 @@ to drop it.
 
 ## For code
 `S.bag` is still a plain list of `{ id, kind, item, tier, level, floor }`, with three marks: `isNew`, `loved`, `junk`. Things that change hands
-(trades, the chest) travel as item, tier and level, so marks stay behind.
+(trades, the chest) travel as item, tier, level and their magic (`fx`), so marks stay behind. Magic: [MAGIC-GEAR.md](MAGIC-GEAR.md).
 
 | Call in `js/systems/bag.js` | What |
 |---|---|

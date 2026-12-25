@@ -10,9 +10,13 @@
      it throws something other than itself (a slingshot's pebble). boom: true
      makes that land with a bang.
      hold: [[x, y, z], [turn x, y, z], size] in the hand, if it sits badly.
-   armour: `slot` is head, body, back or hands; `armour` works like power.
+   armour: `slot` is head, body, back, hands, legs or extra (rings, belts, badges);
+     `armour` works like power.
+   effects: magic every one of these has, from content/effects.js. What a box can
+     roll on top is in content/rolls.js, and one of a kind gear in content/uniques.js.
      wear: the same three numbers as hold, for where it sits.
-     arm: 'L' = one arm only (a shield).
+     arm: 'L' = one arm only (a shield). bone: what an `extra` hangs on
+     (hips, spine, head, arm.L, leg.R ...).
      (hold and wear were measured on the first hero body, always as three
      lists. When the body changes, convert them in js/view/hero.js or
      re-measure them all here, so there's only ever one way to write them.)
@@ -30,7 +34,8 @@
    its colour. The metal parts take the colour of the tier.
    Never rename or delete an id: somebody may have one in their bag.
    ===================================================================== */
-export default {
+import UNIQUES from './uniques.js';
+const ITEMS = {
   weapons: {
     bare_hands: {
       name: 'Bare hands', power: 0, always: true, icon: 'fist', swing: 'punch',
@@ -106,7 +111,7 @@ export default {
       ],
     },
     shuriken_of_bloodlust: {
-      name: 'Shuriken of Bloodlust', power: 5, stats: { dexterity: 1 }, model: 'shuriken', icon: 'star', swing: 'throw', tier: 'gold',
+      effects: ['bloodlust'], name: 'Shuriken of Bloodlust', power: 5, stats: { dexterity: 1 }, model: 'shuriken', icon: 'star', swing: 'throw', tier: 'gold',
       about: 'It hums when you’re near a fight. It hums at weddings.',
       hold: [[-.05, -.52, .12], [.2, -.5, 0], .8],
       moves: [
@@ -145,7 +150,7 @@ export default {
       ],
     },
     war_gauntlet: {
-      name: 'War Gauntlet', power: 7.5, stats: { strength: 1 }, model: 'war_gauntlet', icon: 'gauntlet', swing: 'punch', tier: 'gold',
+      effects: ['iron_punch'], name: 'War Gauntlet', power: 7.5, stats: { strength: 1 }, model: 'war_gauntlet', icon: 'gauntlet', swing: 'punch', tier: 'gold',
       about: 'One glove. The other one is out there, winning without you.',
       hold: [[-.14, -.55, .06], [3.14, 0, .3], 1],
       moves: [
@@ -229,15 +234,27 @@ export default {
     pigeon_hat:  { name: 'Occupied Hat', slot: 'head', armour: 3.5, stats: { charisma: 1 }, model: 'pigeon_hat', main: '#8c93b8', icon: 'bird', about: 'The pigeon came with it. The pigeon outranks you.' },
     knight_helm: { name: 'Tuskling Knight’s Helm', slot: 'head', armour: 4.5, stats: { strength: 1 }, model: 'knight_helm', main: '#aab4cc', icon: 'helm', tier: 'silver', about: 'Made for a pig. Roomy round the nose.' },
     lampshade_crown: { name: 'Lampshade Crown', slot: 'head', armour: 4, stats: { charisma: 2 }, model: 'lampshade_crown', main: '#ff6a3a', icon: 'crown', tier: 'gold', about: 'Goblin royalty. Uses a screw-in bulb.' },
-    trollskin_shirt: { name: 'Trollskin Shirt of Pummeling', slot: 'body', armour: 7, stats: { strength: 2 }, model: 'trollskin_shirt', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
+    trollskin_shirt: { effects: ['regrowth'], name: 'Trollskin Shirt of Pummeling', slot: 'body', armour: 7, stats: { strength: 2 }, model: 'trollskin_shirt', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
     duct_tape_vest: { name: 'Duct Tape Vest', slot: 'body', armour: 4.5, stats: { dexterity: 1 }, model: 'duct_tape_vest', main: '#aab4c8', icon: 'tape', about: 'Holds you together. Holds everything together.' },
     llama_gilet: { name: 'Bad Llama Gilet', slot: 'body', armour: 5.5, stats: { charisma: 1 }, model: 'llama_gilet', main: '#fff2dc', icon: 'plate', tier: 'silver', about: 'Still warm. Still judging you.' },
-    nightgaunt_cloak: { name: 'Nightgaunt Cloak of Stoutness', slot: 'back', armour: 5, stats: { constitution: 2 }, model: 'nightgaunt_cloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
+    nightgaunt_cloak: { effects: ['shadow'], name: 'Nightgaunt Cloak of Stoutness', slot: 'back', armour: 5, stats: { constitution: 2 }, model: 'nightgaunt_cloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
     bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', armour: 2.5, stats: { charisma: 1 }, model: 'bin_bag_cape', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
     dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', armour: 4, stats: { intelligence: 1 }, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
     fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', armour: 2.5, stats: { dexterity: 1 }, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
     washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', about: 'Elbow length, for elbow jobs.' },
-    gnoll_shield: { name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.22, -.38, .02], [0, 1.1, 0], .9], about: 'For keeping crowds back. You’re the one with the shield now.' },
+    gnoll_shield: { effects: ['hedgehog:.5'], name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.22, -.38, .02], [0, 1.1, 0], .9], about: 'For keeping crowds back. You’re the one with the shield now.' },
+    /* legs */
+    wellies:     { name: 'Rubber Boots', slot: 'legs', armour: 2, stats: { constitution: 1 }, model: 'boot', main: '#3f9a4a', icon: 'foot', about: 'Waterproof. Bloodproof. Dignity gets in at the top.' },
+    bath_slippers: { name: 'Hotel Slippers', slot: 'legs', armour: 1.5, stats: { dexterity: 1 }, model: 'slipper', main: '#fff2dc', icon: 'foot', about: 'Property of a hotel that isn’t there any more.' },
+    shin_pads:   { name: 'Goalkeeper’s Kneepads', slot: 'legs', armour: 2.5, stats: { strength: 1 }, model: 'kneepad', main: '#23b8c8', icon: 'plate', about: 'Saved four penalties and one life. Not yours, yet.' },
+    dance_shoes: { name: 'Ballroom Shoes', slot: 'legs', armour: 1.8, stats: { charisma: 1 }, model: 'dance_shoe', main: '#c81e3a', icon: 'foot', about: 'Second place, regional finals. They still talk about first.' },
+    work_boots:  { name: 'Steel-Toe Boots', slot: 'legs', armour: 3.2, stats: { strength: 1 }, model: 'boot', main: '#8a5a34', icon: 'foot', tier: 'silver', about: 'For kicking things that weigh more than you.' },
+    /* extras: rings, belts and whatever else you can hang on a person */
+    key_ring:    { name: 'Ring of Somebody’s Keys', slot: 'extra', bone: 'hips', armour: .8, stats: { dexterity: 1 }, model: 'anklet', main: '#c9d6e8', wear: [[.42, -.02, .1], [1.4, 0, .3], .6], icon: 'key', about: 'Eleven keys. No doors. A real sense of responsibility.' },
+    swimming_medal: { name: 'Swimming Medal', slot: 'extra', bone: 'spine', armour: .8, stats: { constitution: 1 }, model: 'necklace', main: '#d8323c', wear: [[0, .62, .12], [.12, 0, 0], 1.3], icon: 'star', about: 'Twenty-five metres, 1998. Nobody can take that away.' },
+    hip_pouch:   { name: 'Hip Pouch', slot: 'extra', bone: 'hips', armour: .8, stats: { charisma: 1 }, model: 'purse', main: '#23e5e8', wear: [[0, .0, .5], [0, 0, 0], .55], icon: 'bag', about: 'The fashion people said never again. The fashion people are gone.' },
+    big_belt:    { name: 'Belt With a Big Buckle', slot: 'extra', bone: 'hips', armour: 1.2, stats: { strength: 1 }, model: 'belt', main: '#6a4428', wear: [[0, .02, .02], [0, 0, 0], 1.32], icon: 'plate', tier: 'silver', about: 'The buckle is bigger than the problem it solves.' },
+    mood_ring:   { name: 'Mood Ring', slot: 'extra', bone: 'arm.L', armour: .6, stats: { intelligence: 1 }, model: 'toe_ring', main: '#4ac8a0', icon: 'spark', wear: [[.12, -.62, .06], [0, 0, 0], .5], about: 'It’s gone black. It was sold as black. It’s fine.' },
   },
   snacks: {
     flat_cola:   { name: 'Flat Cola', heals: .4, icon: 'can', colour: '#d8433c', chance: { bronze: 6, silver: 5, gold: 3 }, about: 'Gives back 40% of your health and none of the fizz.' },
@@ -246,5 +263,8 @@ export default {
     mana_potion: { name: 'Mana Potion', mana: .7, icon: 'potion', colour: '#a467ff', chance: { bronze: 1, silver: 2, gold: 2 }, about: 'Gives back 70% of your mana. Your tongue stays purple till Thursday.', verb: 'Drink' },
     flapjack:    { name: 'Emergency Flapjack', heals: 1, icon: 'bar', colour: '#e0a040', chance: { bronze: 1.5, silver: 2, gold: 4 }, about: 'Full health. Found behind a radiator.' },
   },
-  slots: { head: 'Head', body: 'Body', back: 'Back', hands: 'Hands' },
+  slots: { head: 'Head', body: 'Body', back: 'Back', hands: 'Hands', legs: 'Legs', extra: 'Extra' },
 };
+/* one of a kind things: content/uniques.js */
+Object.assign(ITEMS.weapons, UNIQUES.weapons); Object.assign(ITEMS.armour, UNIQUES.armour);
+export default ITEMS;

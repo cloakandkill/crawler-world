@@ -15,7 +15,7 @@
    Only this phone's player counts: monsters live on each phone by itself, so
    nobody's chase ever pulls anything onto another player.
    ===================================================================== */
-import SET from '../content/settings.js'; import D from '../content/stealth.js';
+import { fx } from './systems/gifts.js'; import SET from '../content/settings.js'; import D from '../content/stealth.js';
 import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { ME } from './walk.js'; import { FL } from './floor.js'; import { L as LESSON } from './lessons.js'; import { temperOf, heroSpeed } from './flee.js'; import { STREET } from './streets.js'; import { calm } from './rules/roamers.js'; import { clamp, dist, rand } from './util.js';
 
 export const AG = { sneaking: false, eye: { level: 0, state: 'hidden' }, peaceUntil: 0, runLeft: 0, chase: null };
@@ -36,7 +36,7 @@ const room = (pack) => coming() < (onFoot() ? Math.min(D.street.most, STREET.mos
 export function sneak(v = !AG.sneaking) { if (AG.sneaking === v) return; AG.sneaking = v; emit(v ? 'sneak.on' : 'sneak.off', { onFoot: onFoot() }); }
 export function noticeable() {
   const K = D.sneak; let seen = D.looks[FL.def?.look] || 1, heard = 1; const add = (o) => { if (o) { seen *= o.seen ?? 1; heard *= o.heard ?? 1; } };
-  for (const slot of ['head', 'body', 'back', 'hands']) add(D.gear[ST.byId(S.worn[slot])?.item]); add(D.people[S.hero.class]); add(D.people[S.hero.species]);
+  for (const slot of Object.keys(S.worn)) add(D.gear[ST.byId(S.worn[slot])?.item]); add(D.people[S.hero.class]); add(D.people[S.hero.species]); add(fx());
   if (AG.sneaking) { const k = ST.tired() ? .5 : 1; add({ seen: 1 + (K.seen - 1) * k, heard: 1 + (K.heard - 1) * k }); }
   if (ME.still > K.still.after) seen *= K.still.seen; if (ME.still > K.idle.after) seen *= K.idle.seen; const quiet = 1 - ST.effect('quiet');
   return { seen: seen * quiet, heard: ME.moving ? heard * quiet : 0 };   // moving or not. Never how fast
