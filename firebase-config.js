@@ -14,10 +14,10 @@
    firebase/firestore.rules.
    ===================================================================== */
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyBWusctBiBwY3GDihCLBtlSu7MBKAI3c50",
+  authDomain: "crawler-world-eaaeb.firebaseapp.com",
+  projectId: "crawler-world-eaaeb",
+  storageBucket: "crawler-world-eaaeb.firebasestorage.app",
+  messagingSenderId: "1016525297989",
+  appId: "1:1016525297989:web:05b8da80e9f257cd69062c"
 };
