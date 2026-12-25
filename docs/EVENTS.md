@@ -31,6 +31,7 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `boss.beaten` | `monster`, `turns`, `tier` (`neighbourhood`, `borough` ...), `lair` (which corner; empty at a Stairwell), `roams` |
 | `species.chosen`, `class.chosen` | `species` or `class`, `name`, `was`, `changed` (true when it wasn't the first time) |
 | `settlement.entered` | `name`, `fresh` (first time in this one) |
+| `map.found` | `map` (`neighbourhood`, `borough` ...), `boss`, `again` (you had it already) |
 | `level.up` | `level` |
 | `achievement.earned` | `id`, `name` |
 | `loot.earned` | `box`, `tier`, `why` |

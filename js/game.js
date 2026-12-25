@@ -90,7 +90,7 @@ function tapAt(x, y) {
 }
 function reachFor(t) { const d = dist(t.x, t.z, ME.x, ME.z); if (d <= AGG.reachOf(t)) { ME.route = null; g.want = null; return act(t); } if (ME.mode === 'gps') return UI.toast(`A bit closer: ${Math.round(d - g.reach + 3)} m to go`); g.want = t.id; sfx('tap'); W.tapTo(t.x, t.z); }
 /* ---------- every frame ---------- */
-const goalTarget = () => F.target((g.sceneGoal || LS.goal() || F.goalNow() || {}).point); let secs = 0, last = 0, slow = 0, tagAt = 0;
+const goalTarget = () => F.target((g.sceneGoal || g.pin || LS.goal() || F.goalNow() || {}).point); let secs = 0, last = 0, slow = 0, tagAt = 0;
 function mapFrame(dt) {
   pump(clamp(dt * 150, 3, 25), dt); if (g.free) W.walkTick(dt); if (!ME.tooFast) F.wander(dt); if (started) AGG.tick(dt); F.rulesDraw(dt); world.flattenTick(dt, g.flatHit); const now = g.time;
   if (hero) { hero.position.set(ME.x * U, 0, ME.z * U); hero.rotation.y = ME.dir; const low = AGG.AG.sneaking ? .86 : 1; hero.scale.y += (low - hero.scale.y) * Math.min(1, dt * 9); playAnim(hero, ME.moving ? 'Walk' : 'Idle', { timeScale: ME.moving ? clamp(ME.speed / 14, .8, 2.1) : 1 }); }
@@ -111,7 +111,7 @@ function everySecond() {
   if (!started) return; if (!ME.tooFast) { F.tick(); showTick(1); } else F.places(); UI.hudTick(); const d = FL.def, day = F.dayOf(); UI.setDay(day ? `Day ${day} of ${d.timerDays}` : null); if (VIEW === 'room') RO.screens(day && `${day} / ${d.timerDays}`); UI.gpsButton(ME.gps.on && ME.mode === 'tap');
   if (g.playing() && ME.still > 25 && Math.random() < 1 / SET.timing.quietSeconds / 2 && !LS.L.on && d.number) emit('idle', {}); if (g.playing() && FL.def.number && Date.now() - S.aware > SET.safety.awareEveryHours * 36e5 && ME.mode === 'gps') { S.aware = Date.now(); save(); UI.toast(SET.safety.awareLine, 6); }
 }
-function goalLine() { if (!started || (VIEW !== 'map' && VIEW !== 'room')) return; const go = g.sceneGoal || LS.goal() || F.goalNow();
+function goalLine() { if (!started || (VIEW !== 'map' && VIEW !== 'room')) return; const go = g.sceneGoal || g.pin || LS.goal() || F.goalNow();
   if (VIEW === 'room') { const has = (j) => RM.view.spots.some((q) => q.job === j), pt = !go ? null : go.inside ? (has(go.inside) ? go.inside : null) : go.point === 'safeRoom' ? null : go.point ? 'exit' : null; RM.view.point = pt; return UI.setGoal(go ? { text: go.text } : null); }
   if (!go) return UI.setGoal(FL.def?.number ? { text: FL.def.comingSoon ? 'All done here, for now' : 'Explore' } : null); const t = F.target(go.point); if (t && ['safeRoom', 'entrance', 'settlement'].includes(t.kind) && t.d != null && dist(t.x, t.z, ME.x, ME.z) < g.reach && !g.sceneGoal) return UI.setGoal({ text: `${go.text}: tap the door` }); UI.setGoal({ text: go.text, metres: t ? dist(t.x, t.z, ME.x, ME.z) : null, angle: t ? Math.atan2(t.x - ME.x, -(t.z - ME.z)) + world.yaw : null }); }
 let fails = 0; function frame(t) {
@@ -144,5 +144,7 @@ SY.start({ show: SC.show, settings: menu, lookAtGoal: () => (VIEW === 'room' ? R
   quiet: () => started && S.sceneDone && S.floor.number > 0 && (VIEW === 'map' || VIEW === 'room') && !g.fighting && g.free && !g.covered && !ME.tooFast && !LS.L.on && !AGG.hunted() && !UI.anyOpen() && !UI.cutting() && !document.querySelector('.cut, .scene, #banner, #speech, #update, #sxAsk, #start') });
 /* for tests and the curious: crawler.S is the save, crawler.LOG the last events */
 window.crawler = { S, ME, FL, WM, AGG, world, arena, g, LOG, emit, LT, F, LS, UI, RO, RM, act, enterRoom, startFight, tapAt, reachFor, descend, gainXp, view: () => VIEW, save };
+/* boss maps and the Map screen */
+import('./ui/mapscreen.js').then((m) => m.join(window.crawler)).catch((e) => console.warn('[maps]', e));
 /* friends, parties, guilds and online saves. Without firebase-config.js filled in, the game plays alone */
 const joined = import('./social/start.js').then((m) => m.join(window.crawler)).catch((e) => console.warn('[social]', e)); g.beforeStart.push(() => Promise.race([joined, wait(9)]));
