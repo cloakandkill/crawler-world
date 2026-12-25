@@ -13,19 +13,24 @@ export const PIECES = {
   secondWind: ['plus', 'once a fight, when you drop under a third: this share of your health back'], healing: ['times', 'everything that heals you'], guardTurns: ['plus', 'guarding lasts this many turns more'], keepReady: ['yes', 'a perfect tap leaves the move ready to use again'],
   noFakes: ['yes', 'nothing fakes you out'], kin: ['times', 'damage from whatever you beat last, and its kind'], blasts: ['times', 'damage from monsters that throw things that go off'], move: ['moves', 'a move of its own in every fight, written like a weapon’s'],
   viewers: ['times', 'viewers gained'], xp: ['times', 'XP'], rest: ['times', 'how fast you heal while walking around'], boxChance: ['plus', 'chance of a Loot Box from ordinary monsters'], snackChance: ['plus', 'chance to find a snack after a win'], snackKeep: ['plus', 'chance that a snack isn’t used up'],
-  sees: ['times', 'from how far you see names on Stairwells, Safe Rooms and bosses'], walls: ['yes', 'walls don’t hurt'], rethink: ['yes', 'may choose a species again on any later floor'], borrow: ['yes', 'has another class’s first power, a new one each day'],
+  sees: ['times', 'from how far you see names on Stairwells, Safe Rooms and bosses'], walls: ['yes', 'walls don’t hurt'],
+  dodgeCost: ['times', 'stamina each dodge takes'], ambush: ['times', 'damage of your first hit on something that never saw you'], leave: ['plus', 'chance to get out of a fight'], noPounce: ['yes', 'things that catch you don’t get the first swing'], warning: ['times', 'how long something that has noticed you waits before it moves'], gold: ['times', 'gold earned'],
+  mapSees: ['times', 'how far the fog on the Map clears around you'], mapStairs: ['yes', 'Stairwells near you show on the Map'], mapMonsters: ['yes', 'monsters near you show on the Map'], mapBosses: ['yes', 'bosses near you show on the Map'],
+  rethink: ['yes', 'may choose a species again on any later floor'], borrow: ['yes', 'has another class’s first power, a new one each day'],
 };
 const NONE = { times: 1, plus: 0, yes: false };
 export const speciesOf = (h = S.hero) => SPECIES[h.species] || null, classOf = (h = S.hero) => CLASSES[h.class] || null;
 /* the class a Former Child Actor is playing today */
 export function borrowed(h = S.hero, day = new Date()) { if (!classOf(h)?.gift.does?.borrow) return null; const l = Object.keys(CLASSES).filter((k) => !CLASSES[k].gift.does?.borrow), n = hash32(S.id + day.toDateString()); return l[n % l.length]; }
+/* anything else that gives pieces: { key: () => text that changes when it does, does: () => [{ firstHit: 1.2 }] }. Skills do (js/systems/skills.js) */
+export const GIVERS = [];
 export function gather(h = S.hero) {
   const out = { swing: {}, against: [], moves: [] }; for (const [k, [kind]] of Object.entries(PIECES)) if (kind in NONE) out[k] = NONE[kind];
-  const b = borrowed(h), from = [speciesOf(h), classOf(h), b && CLASSES[b]].filter(Boolean);
-  for (const e of from) for (const [k, v] of Object.entries(e.gift.does || {})) { const kind = PIECES[k]?.[0]; if (kind === 'times') out[k] *= v; else if (kind === 'plus') out[k] += v; else if (kind === 'yes') out[k] = !!v; else if (kind === 'swing') for (const [s, t] of Object.entries(v)) out.swing[s] = (out.swing[s] || 1) * t; else if (kind === 'list') out[k].push(...v); else if (kind === 'moves') out.moves.push(v); }
+  const b = borrowed(h), from = [...[speciesOf(h), classOf(h), b && CLASSES[b]].filter(Boolean).map((e) => e.gift.does || {}), ...GIVERS.flatMap((g) => g.does())];
+  for (const does of from) for (const [k, v] of Object.entries(does)) { const kind = PIECES[k]?.[0]; if (kind === 'times') out[k] *= v; else if (kind === 'plus') out[k] += v; else if (kind === 'yes') out[k] = !!v; else if (kind === 'swing') for (const [s, t] of Object.entries(v)) out.swing[s] = (out.swing[s] || 1) * t; else if (kind === 'list') out[k].push(...v); else if (kind === 'moves') out.moves.push(v); }
   for (const s of classOf(h)?.likes || []) out.swing[s] = (out.swing[s] || 1) * SET.classes.likedWeapon; return out;
 }
-let kept = null, key = ''; export const fx = () => { const k = `${S.hero.species}|${S.hero.class}|${new Date().getDate()}`; if (k !== key) { kept = gather(); key = k; } return kept; };
+let kept = null, key = ''; export const fx = () => { const k = `${S.hero.species}|${S.hero.class}|${new Date().getDate()}|${GIVERS.map((g) => g.key()).join('|')}`; if (k !== key) { kept = gather(); key = k; } return kept; };
 export const forget = () => { key = ''; };
 /* the stats they add: `stats` in both files. They show up on the Stats screen by themselves (docs/STATS.md) */
 export const statsOf = (h = S.hero) => [speciesOf(h)?.stats || {}, classOf(h)?.stats || {}];

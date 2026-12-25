@@ -4,7 +4,7 @@
    The drawing is in js/ui/mapscreen.js. Other players are never on this
    map, whatever they've chosen: that's what js/social/onmap.js is for.
    ===================================================================== */
-import MAPS from '../../content/maps.js'; import MONSTERS from '../../content/monsters.js'; import { S, save, extra } from '../core/save.js'; import { on, emit } from '../core/events.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { around, squaresIn } from '../map/places.js'; import { whoIs, backIn, roomFor } from '../rules/bosses.js'; import { nameOf } from '../rules/settlements.js'; import { metresBetween, dist } from '../util.js';
+import MAPS from '../../content/maps.js'; import MONSTERS from '../../content/monsters.js'; import { S, save, extra } from '../core/save.js'; import { on, emit } from '../core/events.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { around, squaresIn } from '../map/places.js'; import { whoIs, backIn, roomFor } from '../rules/bosses.js'; import { nameOf } from '../rules/settlements.js'; import { metresBetween, dist } from '../util.js'; import { fx } from './gifts.js';
 const D = MAPS.screen, MILE = 1609.34, LATM = 110850, lonM = (lat) => 111320 * Math.cos(lat * Math.PI / 180), KINDS = Object.keys(MAPS.maps), RANK = ['neighbourhood', 'borough', 'city', 'province', 'country', 'floor'];
 export const widthOf = (kind) => MAPS.maps[kind].miles * MILE;
 export const boxAt = (lat, lon, across) => { const a = across / 2 / LATM, o = across / 2 / lonM(lat); return { s: lat - a, n: lat + a, w: lon - o, e: lon + o }; };
@@ -26,7 +26,7 @@ on('floor.timeout', (f) => { const me = mine(); me.list = me.list.filter((m) => 
 export const covers = () => owned().map((m) => { const at = MAPS.follows ? { lat: ME.lat, lon: ME.lon } : m, K = MAPS.maps[m.kind]; return { kind: m.kind, shows: K.shows, ink: K.ink, lat: at.lat, lon: at.lon, box: boxAt(at.lat, at.lon, widthOf(m.kind)) }; });
 
 /* ---------- the fog: where you've walked. Kept on this phone only, apart from the save, so it never goes online ---------- */
-const KEY = 'crawler-world/walked-v1', F = MAPS.fog, STEP = F.seesMetres * .7; let seen = { id: '', floor: -1, cells: [], has: new Set(), dirty: false };
+const KEY = 'crawler-world/walked-v1', F = MAPS.fog, STEP = F.seesMetres * .7, sees = () => F.seesMetres * fx().mapSees; let seen = { id: '', floor: -1, cells: [], has: new Set(), dirty: false };
 const cellAt = (lat, lon) => { const i = Math.floor(lat * LATM / STEP); return `${i}:${Math.floor(lon * lonM((i + .5) * STEP / LATM) / STEP)}`; };
 const place = (c) => { const [i, j] = c.split(':').map(Number), lat = (i + .5) * STEP / LATM; return { lat, lon: (j + .5) * STEP / lonM(lat) }; };
 function load() { const n = FL.def?.number ?? -1; if (seen.id === S.id && seen.floor === n) return; keep(); let all = {}; try { all = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { } const cells = all.id === S.id && Array.isArray(all.floors?.[n]) ? all.floors[n] : []; seen = { id: S.id, floor: n, cells, has: new Set(cells), dirty: false }; }
@@ -36,9 +36,11 @@ export function walk() {   // once a second while you're out on a floor
   load(); if (seen.floor < 1) return; const a = was && was.floor === seen.floor && metresBetween(was.lat, was.lon, ME.lat, ME.lon) < 400 ? was : ME, n = Math.max(1, Math.ceil(metresBetween(a.lat, a.lon, ME.lat, ME.lon) / STEP)); was = { lat: ME.lat, lon: ME.lon, floor: seen.floor };
   for (let k = 1; k <= n; k++) { const c = cellAt(a.lat + (ME.lat - a.lat) * k / n, a.lon + (ME.lon - a.lon) * k / n); if (seen.has.has(c)) continue; seen.has.add(c); seen.cells.push(c); seen.dirty = true; while (seen.cells.length > F.mostSquares) seen.has.delete(seen.cells.shift()); }
 }
-/* clear circles touching a box: [{ lat, lon }], each F.seesMetres wide, you included */
-export function walked(b) { load(); const out = [{ lat: ME.lat, lon: ME.lon }], p = F.seesMetres / LATM, q = F.seesMetres / lonM(ME.lat); for (const c of seen.cells) { const o = place(c); if (o.lat > b.s - p && o.lat < b.n + p && o.lon > b.w - q && o.lon < b.e + q) out.push(o); } return out; }
-export const inWalked = (lat, lon) => metresBetween(lat, lon, ME.lat, ME.lon) < F.seesMetres || (load(), [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const c = cellAt(lat + a * STEP / LATM, lon + b * STEP / lonM(lat)); if (!seen.has.has(c)) return false; const o = place(c); return metresBetween(lat, lon, o.lat, o.lon) < F.seesMetres; }));
+/* clear circles touching a box: [{ lat, lon }], each fogMetres() wide, you included */
+/* squares to look at round a spot. More of them when you see further (the Pathfinder skill) */
+const AROUND = []; const around2 = () => { const n = Math.ceil(sees() / STEP); return (AROUND[n] ||= Array.from({ length: (2 * n + 1) ** 2 }, (_, i) => [Math.floor(i / (2 * n + 1)) - n, i % (2 * n + 1) - n])); }; export const fogMetres = sees;
+export function walked(b) { load(); const out = [{ lat: ME.lat, lon: ME.lon }], r = sees(), p = r / LATM, q = r / lonM(ME.lat); for (const c of seen.cells) { const o = place(c); if (o.lat > b.s - p && o.lat < b.n + p && o.lon > b.w - q && o.lon < b.e + q) out.push(o); } return out; }
+export const inWalked = (lat, lon) => metresBetween(lat, lon, ME.lat, ME.lon) < sees() || (load(), around2().some(([a, b]) => { const c = cellAt(lat + a * STEP / LATM, lon + b * STEP / lonM(lat)); if (!seen.has.has(c)) return false; const o = place(c); return metresBetween(lat, lon, o.lat, o.lon) < sees(); }));
 
 /* ---------- what's on the map ---------- */
 /* a square you have the streets of needs its places looked up. One kind at a time, so nothing stutters; true while there's more to do */
@@ -52,11 +54,11 @@ const known = (cs, what, lat, lon) => cs.some((c) => c.shows.includes(what) && i
 /* everything to mark inside a box. wide = metres across the screen: far out, small things are left off
    [{ id, kind, name, lat, lon, exact, ... }]  kinds: safeRoom stairwell settlement boss monster */
 export function pins(view, wide) {
-  const d = FL.def, out = [], had = new Set(), cs = covers(); if (!d?.number || !WM.F) return out; const near = (lat, lon) => metresBetween(lat, lon, ME.lat, ME.lon), clear = (what, lat, lon) => known(cs, what, lat, lon) || inWalked(lat, lon), put = (p) => { if (!had.has(p.id) && inBox(view, p.lat, p.lon)) { had.add(p.id); out.push({ ...p, d: near(p.lat, p.lon) }); } };
+  const d = FL.def, X = fx(), out = [], had = new Set(), cs = covers(); if (!d?.number || !WM.F) return out; const near = (lat, lon) => metresBetween(lat, lon, ME.lat, ME.lon), clear = (what, lat, lon) => known(cs, what, lat, lon) || inWalked(lat, lon), put = (p) => { if (!had.has(p.id) && inBox(view, p.lat, p.lon)) { had.add(p.id); out.push({ ...p, d: near(p.lat, p.lon) }); } };
   const boss = (type, o) => ({ kind: 'boss', type, name: MONSTERS[type].name, level: MONSTERS[type].level, tier: MONSTERS[type].tier || 'neighbourhood', ...o }), rank = (t) => RANK.indexOf(MONSTERS[t].tier || 'neighbourhood');
   /* close by the floor itself knows best. Safe Rooms shine through the fog, as in the books */
-  const taken = FL.places.filter((p) => ['safeRoom', 'stairwell', 'settlement'].includes(p.kind)); if (wide < 9000) for (const p of taken) if (p.kind === 'safeRoom' || clear('places', p.lat, p.lon) || (p.kind === 'stairwell' && p.d < 130)) put({ id: p.key, kind: p.kind, name: p.name, lat: p.lat, lon: p.lon, exact: true, open: p.open });
-  for (const m of FL.monsters) { if (m.practice || m.stands) continue; const g = WM.toGeo(m.x, m.z); if (m.boss) { if (clear('bosses', g.lat, g.lon) || known(cs, 'stars', g.lat, g.lon)) put(boss(m.type, { id: m.lair || m.at || m.id, lat: g.lat, lon: g.lon, exact: true, moves: !!m.roam })); if (m.at) had.add('b:' + m.at.slice(2)); } else if (wide < 3000 && clear('monsters', g.lat, g.lon)) put({ id: m.id, kind: 'monster', type: m.type, name: MONSTERS[m.type].name, level: m.level, lat: g.lat, lon: g.lon, exact: true, moves: true }); }
+  const taken = FL.places.filter((p) => ['safeRoom', 'stairwell', 'settlement'].includes(p.kind)); if (wide < 9000) for (const p of taken) if (p.kind === 'safeRoom' || clear('places', p.lat, p.lon) || (p.kind === 'stairwell' && (p.d < 130 || X.mapStairs))) put({ id: p.key, kind: p.kind, name: p.name, lat: p.lat, lon: p.lon, exact: true, open: p.open });
+  for (const m of FL.monsters) { if (m.practice || m.stands) continue; const g = WM.toGeo(m.x, m.z); if (m.boss) { if (X.mapBosses || clear('bosses', g.lat, g.lon) || known(cs, 'stars', g.lat, g.lon)) put(boss(m.type, { id: m.lair || m.at || m.id, lat: g.lat, lon: g.lon, exact: true, moves: !!m.roam })); if (m.at) had.add('b:' + m.at.slice(2)); } else if (wide < 3000 && (X.mapMonsters || clear('monsters', g.lat, g.lon))) put({ id: m.id, kind: 'monster', type: m.type, name: MONSTERS[m.type].name, level: m.level, lat: g.lat, lon: g.lon, exact: true, moves: true }); }
   /* further away: what the maps say */
   const first = S.floor.room, apart = (p, q, m) => !q || metresBetween(p.lat, p.lon, q.lat, q.lon) > m, far = (p) => near(p.lat, p.lon) > 600 || !taken.length;
   for (const c of cs) {

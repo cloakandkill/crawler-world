@@ -88,7 +88,11 @@ export default {
       gentle: { wins: 3, slower: 1.2, wider: 1.5 },   // until you have won this many fights
     },
     tapDelay: .04,              // a phone shows and feels things this much late; taps are judged as if they weren't
-    armourWorth: .4,            // each point of armour takes this much off a hit
+    /* what your armour does. It stops a SHARE of every hit, never a fixed amount, so many small hits and half-dodged ones still count.
+       The share: worth x armour / (worth x armour + the monster's power). With 1, armour as high as the monster's power stops half.
+       Lower `worth` = monsters hurt more. `most`: the biggest share anybody's armour can stop. The checker prints what hits come to */
+    armour: { worth: 1, most: .75 },
+    monsterArmour: .4,          // each point of a monster's armour takes this much off your hit
     wildness: .1,               // hits vary by this share
     boxChance: .2,              // how often an ordinary monster drops an Adventurer Box
     boxTiers: { silver: .22, gold: 0 },  // how many of those are Silver or Gold, the rest is Bronze. Later days add a little: boxLift in content/days.js
