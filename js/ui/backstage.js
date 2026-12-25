@@ -5,7 +5,7 @@
    js/systems/trip.js · going there and back: jump() and goHome() in
    js/game.js
    ===================================================================== */
-import SET from '../../content/backstage.js'; import { el, icon, sheet, add, toast, eyeAvatar } from './ui.js'; import { choice } from './screens.js'; import { snap } from '../view/snap.js'; import { makeHero } from '../view/hero.js'; import { into } from '../view/snap.js'; import { sfx } from '../audio.js'; import { LINK, trip, text, mayVisit } from '../systems/trip.js'; import { pick, wait, hash32 } from '../util.js';
+import SET from '../../content/backstage.js'; import { el, icon, sheet, add, toast, eyeAvatar } from './ui.js'; import { choice } from './screens.js'; import { snap, into } from '../view/snap.js'; import { makeHero } from '../view/hero.js'; import { sfx } from '../audio.js'; import { LINK, trip, text, mayVisit } from '../systems/trip.js'; import { pick, wait, hash32 } from '../util.js';
 let G = null; export const useGame = (g) => { G = g; };
 const why = (m) => m.state === 'shut' ? text('shut') : m.state === 'visiting' ? text('visiting', { at: m.at }) : { deeper: text('deeper', { n: m.floor }), other: text('otherFloor', { n: m.floor }) }[mayVisit(m.floor)] || (m.state === 'noroom' ? text('noroom') : '');
 const face = (m) => into(el('img', { alt: '', width: 52, height: 52 }), snap('mate:' + hash32(JSON.stringify(m.look || 0)), () => makeHero(LINK.look ? LINK.look(m.look) : m.look), { yaw: .25, face: true, zoom: .8 }));
