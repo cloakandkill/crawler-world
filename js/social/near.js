@@ -29,7 +29,7 @@ export function square(lat, lon, old) { const c = encode(lat, lon, N.roughLetter
 const good = (v, exact) => v && typeof v.c === 'string' && (exact ? /^[0-9b-hjkmnp-z]{9}$/ : /^[0-9b-hjkmnp-z]{5,7}$/).test(v.c) && v.x > now();
 
 let pos = null, playing = false, cell = '', sent = '', at = 0, spot = '', spotAt = 0, busy = false, zone = '', seen = {}, spots = {}, swept = {};
-export const on = () => visible() && playing && !!pos;
+export const on = () => visible() && playing && !!pos && !H().trip?.();   // visiting a party member: only the party sees you (js/social/mates.js), so nobody else learns where that is
 export const switches = () => ({ visible: visible(), exact: exactForFriends() });
 /* the game calls this every second with where the hero is, and whether somebody is really playing */
 export function here(p, isPlaying) { pos = p; playing = !!(p && isPlaying); if (pos) cell = square(pos.lat, pos.lon, cell); if (!F.on) return; watch(); tell(); }

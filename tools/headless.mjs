@@ -11,7 +11,7 @@ export async function boot(town = 'demo', loader = null) {
   set('window', globalThis); set('document', Object.assign(ghost(), { hidden: false, querySelector: () => null, querySelectorAll: () => [], getElementById: () => ghost() })); set('localStorage', { getItem: () => null, setItem() { }, removeItem() { } }); set('location', { search: '', protocol: 'http:', hostname: 'x', href: 'http://x/' }); set('addEventListener', () => { }); set('navigator', { geolocation: { watchPosition: (ok) => { phone.sendFix = ok; return 1; }, clearWatch() { } } }); set('matchMedia', () => ({ matches: false })); set('innerWidth', 390); set('innerHeight', 800); set('devicePixelRatio', 1); set('requestAnimationFrame', () => 0);
   const warn = console.warn; console.warn = (...a) => { if (!/toNonIndexed/.test(String(a[0]))) warn(...a); };
   const { S } = await get('js/core/save.js'), { WM } = await get('js/map/worldmap.js'), T = await get('js/map/demo-town.js'), THREE = await import('three'), W = await get('js/walk.js'), PATH = await get('js/map/path.js'), LOOKS = (await get('content/looks.js')).default, SET = (await get('content/settings.js')).default; console.warn = warn;
-  WM.loader = loader || (async (z, x, y) => (town === 'old' ? T.oldTownTile : T.demoTile)(z, x, y)); WM.attach(new THREE.Scene()); S.floor.number = 1;
+  WM.loader = loader || (async (z, x, y) => (town === 'old' ? T.oldTownTile : town === 'bridges' ? T.bridgesTile : T.demoTile)(z, x, y)); WM.attach(new THREE.Scene()); S.floor.number = 1;
   return { S, WM, W, ME: W.ME, PATH, SET, THREE, LOOKS };
 }
 /* the same "random" numbers every run */

@@ -320,7 +320,7 @@ export const WM = {
   },
   /* Floor 1's stone: a wall down both sides of every corridor, and a labyrinth in the blocks between. Drawings only: anyone can walk through them */
   *walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands) {
-    const P = this.pal, [lo, hi] = P.wallHeight, wallAt = (x, y, ux, uy, len, thick, h, seed) => { const w = P.wall[Math.floor(seed * 97) % P.wall.length], a = X(x), b = Z(y); solid.thing(a, b, seed, h); solid.box(a, b, ux, uy, len * S / 2, thick * S / 2, 0, h, w, P.wallTop, 6, 7, x + y); solid.box(a, b, ux, uy, len * S / 2 + .02, thick * S / 2 + .045, h, h + .13, tint(P.wallTop, .92), P.wallTop, 6, 7, x - y); };
+    const P = this.pal, [lo, hi] = P.wallHeight, wallAt = (x, y, ux, uy, len, thick, h, seed) => { const w = P.wall[Math.floor(seed * 97) % P.wall.length], a = X(x), b = Z(y); solid.thing(a, b, 1 + seed, h); solid.box(a, b, ux, uy, len * S / 2, thick * S / 2, 0, h, w, P.wallTop, 6, 7, x + y); solid.box(a, b, ux, uy, len * S / 2 + .02, thick * S / 2 + .045, h, h + .13, tint(P.wallTop, .92), P.wallTop, 6, 7, x - y); };
     for (const r of rr) { if (r.bridge) continue; yield; const h = this.half(r.k), step = 7; this.walk(r.p, step, (x, y, ux, uy, n) => { for (const s of [1, -1]) {
       const nx = -uy * s, ny = ux * s, cx = x + nx * (h + 1.5), cy = y + ny * (h + 1.5), sd = hash2(cx * 3, cy * 3, 2); if (cx < 2 || cy < 2 || cx > t.data.tileM - 2 || cy > t.data.tileM - 2) continue;
       if (this.clear(t, cx, cy) < .75 || this.clear(t, cx + ux * step * .5, cy + uy * step * .5) < .55 || this.clear(t, cx - ux * step * .5, cy - uy * step * .5) < .55 || taken(cx, cy, .4)) continue;

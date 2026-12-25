@@ -16,6 +16,7 @@ reload the game.
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
 | change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
 | change how big things on the map are, or how much room they need | `content/map-things.js` | [Things on the map](MAP-THINGS.md) |
+| change how walking and tapping feel | `content/settings.js` | [Walking](WALKING.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
@@ -23,13 +24,16 @@ reload the game.
 | change the System AI: its button, menu, and what it says after an update | `content/system-ai.js` | [System AI](SYSTEM-AI.md) |
 | add a guide or a lesson | `content/guides.js` | [Add a guide](ADD-A-GUIDE.md) |
 | add a class or species (chosen on Floor 3) | `content/classes.js`, `content/species.js` | [Add a class](ADD-A-CLASS.md) |
-| add a starting hero | `content/heroes.js` | (at the top of the file) |
+| add clothes, hats, hair colours, tattoos, prints, or change the Customize screen | `content/customize/` | [Customize](CUSTOMIZE.md) |
+| add a ready-made starting hero | `content/heroes.js` | [Customize](CUSTOMIZE.md) |
+| change how gear sits on a hero, or how heroes move | `content/items.js`, `js/view/moves.js` | [Heroes](HEROES.md) |
 | change what boss maps show and how far, the fog, neighborhoods | `content/maps.js` | [Boss maps](BOSS-MAPS.md) |
 | see everything the game still needs, and in what order | | [The whole plan](FEATURES.md) |
 | change every colour, letter and print effect | `content/theme.js` | [Style guide](STYLE-GUIDE.md) |
 | timers, tap to walk, walking, camera, fight difficulty | `content/settings.js` | (at the top of the file) |
 | change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
 | change guild prices, ranks, upgrades, contracts | `content/guilds.js` | [Guilds](GUILDS.md) |
+| change Backstage, the way to party members: its words, the corridor, how long a visit lasts | `content/backstage.js`, `party.come` in `content/social.js` | [Party teleport](PARTY-TELEPORT.md) |
 | set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
 | write what's new in an update | `content/patch-notes/` | [Patch notes](PATCH-NOTES.md) |
 | hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
@@ -42,22 +46,26 @@ At the top of `content/settings.js`, one line each:
 
 ## Look without playing
 - [`looks.html`](../looks.html): every floor's look on a made-up town, and a **Flatten** button
-- [`rooms.html`](../rooms.html): walk around every Safe Room
+- [`rooms.html`](../rooms.html): walk around every Safe Room (no 3D on your computer? it draws a flat version, also with `?flat=1`)
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
+- [`backstage.html`](../backstage.html): the Backstage screen with made-up party members, and the corridor
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
 - [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth
+- [`customize.html`](../customize.html): the Customize screen with everything unlocked. It saves nothing. `customize.html?first` shows it as new players see it
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
 - Add `?flat=1` to the game's address for the **flat view**: what a device that can't draw 3D gets
   by itself. Same game, plainer picture. Its sharpness, speed and first line are in
   `content/settings.js` under `graphics.flat`; the drawing is `js/view/flat.js`.
-- Add to the game's address: `?town=demo` for a made-up town, `?at=48.8584,2.2945` to start
+- Add to the game's address: `?town=demo`, `?town=old` or `?town=bridges` for a made-up town, `?at=48.8584,2.2945` to start
   anywhere, `?fresh=1` to start over (this **wipes the save on that phone**).
 
 ## Check your work
 `node tools/check.mjs` finds misspelled monsters, missing looks and models, floors nobody can
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
+
+`node tools/tap_test.mjs` measures how smooth tap to walk is ([Walking](WALKING.md)).
 
 `node tools/walk_test.mjs` plays ten-minute walks and counts how often you're chased (`--walks 6` for a quick look).
 
@@ -85,7 +93,9 @@ game's files, and new fields get their starting value.
 | `js/ui/`, `css/` | menus and popups |
 | `js/core/` | the save, the events, the numbers (`stats.js` has every formula) |
 | `tools/models/` | makes the 3D models: `floor1.py` to `floor3.py` creatures, `guides.py` guides and settlements, `gear.py` weapons and armour, `make_models.py` the rest |
-| `tools/preview.mjs` | draws any model, or a hero in gear, to a picture without a browser |
+| `js/customize/` | the Customize screen, and how a look becomes one model |
+| `tools/hero/` | makes the hero, hair, clothes and their little pictures; `shot.mjs` draws heroes to a picture |
+| `tools/preview.mjs` | draws any other model to a picture without a browser |
 
 House rules: no file name may start with an underscore (the site skips those), and every
 saved name starts with `crawler-world`, because EPIC lives on the same address.

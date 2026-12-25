@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: Backstage</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/backstage.css">
+<style>#pick { position: fixed; inset: auto 0 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: #000; } #pick button { font: 700 14px/1 sans-serif; color: #fff2d2; background: #2f1f3a; padding: 9px 11px; border-radius: 5px; } #ui { position: fixed; inset: 0 0 52px; }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head><body>
+<!-- The Backstage screen and the corridor without playing. Words: content/backstage.js · guide: docs/PARTY-TELEPORT.md -->
+<div id="ui"></div><div id="pick"></div>
+<script type="module">
+import { applyTheme, applyPair } from './js/ui/theme.js'; import { el } from './js/util.js'; import { S } from './js/core/save.js'; import { LINK } from './js/systems/trip.js'; import * as BS from './js/ui/backstage.js';
+applyTheme(); applyPair('stone_labyrinth'); S.floor.number = 2; S.floor.cleared = [1]; const door = { lat: 0, lon: 0, room: 'fish_supper' }, base = { level: 6, look: null, floor: 2, door, state: 'open', at: '', online: true };   // made-up people; nothing here is saved
+const mates = [{ ...base, uid: 'a', name: 'Brenda' }, { ...base, uid: 'b', name: 'Tooth Colin', floor: 1, level: 3 }, { ...base, uid: 'c', name: 'Marrow', floor: 3, level: 14 }, { ...base, uid: 'd', name: 'Old Pam', state: 'visiting', at: 'Brenda', door: null }, { ...base, uid: 'e', name: 'Biscuit Dave', state: 'shut', door: null }]; Object.assign(LINK, { on: true, list: () => mates, door: async (u) => mates.find((m) => m.uid === u) });
+BS.useGame({ jump: () => BS.corridor('out', () => {}), goHome: () => BS.corridor('home', () => {}) }); const show = (party, trip) => { document.querySelectorAll('.sheet, #corridor').forEach((n) => n.remove()); LINK.party = () => party; if (trip) S.trip = { host: 'a', name: 'Brenda', floor: null }; else delete S.trip; BS.open(); };
+document.getElementById('pick').append(el('button', { onclick: () => show(true) }, 'In a party'), el('button', { onclick: () => show(true, true) }, 'While visiting'), el('button', { onclick: () => show(false) }, 'No party'), el('button', { onclick: () => BS.corridor('out', () => {}) }, 'Going'), el('button', { onclick: () => BS.corridor('home', () => {}) }, 'Coming home')); show(true);
+</script></body></html>
