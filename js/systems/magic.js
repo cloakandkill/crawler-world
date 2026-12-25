@@ -27,8 +27,8 @@ export const whyPicked = (it) => (it?.pick == null ? null : it.pick === 'odd' ? 
 /* ---------- names ---------- */
 /* "Squeaky Rubber Boots of Spite": a catch goes in front, the strongest power behind. Uniques keep their name */
 export function nameOf(it) {
-  const d = defOf(it); if (!d) return ''; if (d.unique || !it.fx?.length) return d.name; const l = it.fx.map(parse).filter(Boolean), c = l.filter((e) => e.catch), p = l.filter((e) => !e.catch).sort((a, b) => b.k - a.k), front = c[0]?.before || (p[1] && p[1].before) || '';
-  return [it.wild ? ROLLS.wild.name : '', front, d.name].filter(Boolean).join(' ') + (p[0]?.after ? ` of ${p[0].after}` : '');
+  const d = defOf(it); if (!d) return ''; if (d.unique || !it.fx?.length) return d.name; const l = it.fx.map(parse).filter(Boolean), c = l.filter((e) => e.catch), p = l.filter((e) => !e.catch).sort((a, b) => b.k - a.k), of = / of /.test(d.name), front = [c[0]?.before, of ? p[0]?.before : !c[0] && p[1]?.before].filter(Boolean).join(' ');   // never two "of"s in one name
+  return [it.wild ? ROLLS.wild.name : '', front, d.name].filter(Boolean).join(' ') + (p[0]?.after && !of ? ` of ${p[0].after}` : '');
 }
 /* ---------- numbers and words ---------- */
 let P = null; export const usePieces = (p) => { P = p; };   // js/systems/gifts.js hands over what each piece is
