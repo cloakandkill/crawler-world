@@ -597,6 +597,35 @@ export default {
     ],
     angry: { below: .45, power: 1.1, windUp: .82, line: 'Somebody has given it sugar.' },
   },
+  /* ---------- only out in the last days of a floor: `fromDay` in the floor's rules (docs/DAYS.md) ---------- */
+  last_orders: {                         // Floor 1, from Day 6
+    dodge: { fake: .3, gap: .55 },
+    name: 'Last Orders Len', title: 'Neighbourhood boss, closing up', model: 'last_orders', boss: true, tier: 'neighbourhood', scale: 1.05,
+    colours: { body_c: '#a8705a', belly: '#e0b094', accent: '#ffc23a', extra: '#2a6a5a', eye: '#3a2418' }, glow: '#ffc23a',
+    health: 226, power: 24, armour: 6, growth: .115, xp: 330, level: 13,
+    box: ['boss', 'silver'],
+    about: 'A walrus with a pub and no pub. He’s been calling time since the ceiling came down.',
+    moves: [
+      { name: 'Ding', weight: 3, hurts: .62, hits: 3, windUp: 1, gap: .6, tell: 'He lifts the bell' },
+      { name: 'Drink Up, Please', weight: 2, hurts: 1.5, windUp: 1.15, fake: .45, tell: 'He slides a pint along nothing' },
+      { name: 'You Don’t Have To Go Home', weight: 1, hurts: 2, windUp: 1.7, tell: 'He breathes in. The tusks go up' },
+    ],
+    angry: { below: .5, power: 1.12, windUp: .86, line: 'He’s turned the lights on. All of them.' },
+  },
+  removal_bear: {                        // Floor 2, from Day 7
+    dodge: { fake: .35 },
+    name: 'Careful & Sons', title: 'Neighbourhood boss, house clearances', model: 'removal_bear', boss: true, tier: 'neighbourhood', scale: 1.04,
+    colours: { body_c: '#5a4a78', belly: '#a898c8', accent: '#ffb71a', extra: '#35c8a0', eye: '#ffe04a' }, glow: '#ffb71a',
+    health: 250, power: 28, armour: 8, growth: .11, xp: 420, level: 18,
+    box: ['boss', 'silver'],
+    about: 'There are no sons. There’s one bear, one wardrobe, and a list with your street on it.',
+    moves: [
+      { name: 'To Me', weight: 3, hurts: .8, hits: 2, windUp: 1, gap: .7, tell: 'It backs up. It’s beeping' },
+      { name: 'To You', weight: 2, hurts: 1.7, windUp: 1.3, fake: .5, tell: 'The wardrobe is coming round' },
+      { name: 'Mind the Paintwork', weight: 1, hurts: .4, hits: 5, windUp: 1.05, gap: .45, tell: 'Everything on its back starts to slide' },
+    ],
+    angry: { below: .45, power: 1.13, windUp: .85, line: 'It’s put the wardrobe down. It needs both hands for this.' },
+  },
   /* not for fighting: it wanders the floor so you learn to walk away */
   rage_elemental: {
     dodge: { speed: 1.1, window: .85, fake: .4 },

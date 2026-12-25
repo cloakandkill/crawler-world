@@ -29,6 +29,14 @@ export default {
         gold:   { items: 3, from: { weapon: 5, armour: 5, snack: 2 }, better: .12 },
       },
     },
+    survivor: {                         // from Crowd Requests: the reward for staying on a floor (content/days.js)
+      name: 'Survivor’s Box', about: 'For still being here. Somebody had a bet on it.', luckyAfter: 5,
+      tiers: {
+        bronze: { items: 2, from: { weapon: 4, armour: 5, snack: 3 }, better: .15 },
+        silver: { items: 2, from: { weapon: 5, armour: 6, snack: 1 }, better: .15 },
+        gold:   { items: 3, from: { weapon: 5, armour: 6, snack: 1 }, better: .15 },
+      },
+    },
     boss: {
       name: 'Boss Box', about: 'Still warm.', luckyAfter: 5,
       tiers: {

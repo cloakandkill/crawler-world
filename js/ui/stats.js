@@ -35,9 +35,10 @@ export function statsScreen({ inRoom = () => false } = {}) {
 }
 
 /* ---------- resting: a screen that says what you'll get, then a short sit-down ---------- */
-export function restScreen({ done }) {
+/* extra: (close) => a row to add, or nothing (sleeping until the floor's next day) */
+export function restScreen({ done, extra }) {
   const w = ST.healWait(), hurt = ST.health() < ST.maxHealth(), all = STATS.rest.healEveryMinutes, line = !hurt ? 'You’re in one piece, so your next full heal stays saved for later.' : w ? `Your stamina and mana come back. You were patched up a little while ago, so a rest heals you again in ${mins(w)}.` : `Your stamina and mana come back, and you’re healed completely. After that, a rest heals you again in ${all} minutes.`;
-  const s = sheet({ title: 'Rest', body: el('div.rows', { style: 'gap:16px;font-size:18px' }, el('div.vitals', {}, bars().map(barRow)), el('p', {}, line), hurt && w ? el('p.dim', {}, 'Food and potions still work, and health comes back slowly while you walk around.') : null), foot: el('button.btn', { onclick: async () => {
+  const s = sheet({ title: 'Rest', body: el('div.rows', { style: 'gap:16px;font-size:18px' }, el('div.vitals', {}, bars().map(barRow)), el('p', {}, line), hurt && w ? el('p.dim', {}, 'Food and potions still work, and health comes back slowly while you walk around.') : null, extra?.(() => s.close())), foot: el('button.btn', { onclick: async () => {
     s.close(); const before = bars(), box = el('div.vitals'), n = add(el('div', { id: 'resting', role: 'status' }, el('div.zz', {}, el('span', {}, 'z'), el('span', {}, 'z'), el('span', {}, 'z')), el('div.title', {}, 'Resting'), box)); box.append(...before.map(barRow)); const r = ST.rest(); save(true); await wait(.35);
     bars().forEach(([, , v, m], i) => { const q = box.children[i]; q.querySelector('i').style.width = `${m ? v / m * 100 : 0}%`; q.querySelector('b').textContent = `${Math.ceil(v)} / ${m}`; }); sfx('heal'); await wait(root.closest('.calm') || document.documentElement.classList.contains('calm') ? 1 : STATS.rest.seconds); n.classList.add('out'); setTimeout(() => n.remove(), 300); done(r);
   } }, 'Sit down') }); return s;

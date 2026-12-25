@@ -91,7 +91,9 @@ export default {
     armourWorth: .4,            // each point of armour takes this much off a hit
     wildness: .1,               // hits vary by this share
     boxChance: .2,              // how often an ordinary monster drops an Adventurer Box
+    boxTiers: { silver: .22, gold: 0 },  // how many of those are Silver or Gold, the rest is Bronze. Later days add a little: boxLift in content/days.js
     xpPerLevelGap: .22,         // stronger monsters give this much more XP per level above you
+    outgrown: { from: 1, each: .25, least: .02 },   // more than `from` levels under you: XP, box chance and viewers shrink by `each` per level, down to `least`
   },
 
   /* ---------- species and classes (content/species.js, classes.js) ---------- */
