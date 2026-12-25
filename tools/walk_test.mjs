@@ -32,7 +32,7 @@ async function walk({ floor, level, gps, style, sneaking, minutes = 10, speed = 
   /* where the feet are; the phone's GPS is a few metres off */
   let px = ME.x, pz = ME.z, route = null, pause = 0, tick = 0, fixAt = 0, wander = 0, stopFor = 0, geo = WM.toGeo(px, pz); if (gps) { W.startGps(); fix(); await 0; ME.mode = 'gps'; }
   function fix() { const q = WM.toGeo(px + (Math.random() - .5) * 5, pz + (Math.random() - .5) * 5); sendFix({ coords: { latitude: q.lat, longitude: q.lon, accuracy: 8, speed: pause > 0 || stopFor > 0 ? 0 : speed } }); }
-  const { routeTo } = await get('js/map/path.js'); const far = () => { const p = WM.streetSpot(px, pz, 90, 260); return p; };
+  const { findWay: routeTo } = await get('js/map/way.js'); const far = () => { const p = WM.streetSpot(px, pz, 90, 260); return p; };
   for (let t = 0; t < minutes * 60; t += DT) {
     g.time += DT; clock += DT; if (busy > 0) { busy -= DT; continue; }
     const chasers = AGG.after(), hunted = chasers.some((m) => m.ag.s === 'chase'); if (sneaking && !hunted) AGG.AG.sneaking = true; if (gps) {

@@ -1,6 +1,6 @@
 /* =====================================================================
-   TAP TO WALK: finds the way along the streets and paths.
-   routeTo(x0, z0, x1, z1) -> [[x, z], ...] in metres. It follows streets
+   THE STREETS as a net, for ways too long for js/map/way.js.
+   streets(x0, z0, x1, z1) -> [[x, z], ...] in metres. It follows streets
    (never motorways, big trunk roads or rails), then walks straight for the
    last bit when you tapped beside the path.
    ===================================================================== */
@@ -34,7 +34,7 @@ function hops(t, n) {
   const g = t.graph, T = t.data.tileM, x = g.px[n], y = g.py[n]; if (x > 30 && y > 30 && x < T - 30 && y < T - 30) return []; const wx = X(t, x), wz = Z(t, y), out = [];
   for (const o of near()) { if (o === t) continue; const lx = (wx - o.mx) / o.fE, ly = (wz - o.mz) / o.fN; if (lx < -40 || ly < -40 || lx > o.data.tileM + 40 || ly > o.data.tileM + 40) continue; const q = graph(o); const cx = Math.floor(lx / q.cell), cy = Math.floor(ly / q.cell); let b = null, bd = 7; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const id of q.grid.get((cy + j) * 4096 + cx + i) || []) { const s = q.segs[id], [u, d] = q.onSeg(s, lx, ly); if (d < bd) { bd = d; b = u < .5 ? q.node(s.ax, s.ay) : q.node(s.bx, s.by); } } if (b != null) out.push([o, b, Math.hypot(X(o, q.px[b]) - wx, Z(o, q.py[b]) - wz) + 1]); } return out;
 }
-export function routeTo(x0, z0, x1, z1) {
+export function streets(x0, z0, x1, z1) {
   const A = onStreet(x0, z0), B = onStreet(x1, z1); if (!A || !B) return [[x1, z1]]; const end = B.d <= OFF ? [[x1, z1]] : []; if (Math.hypot(x1 - x0, z1 - z0) < 14) return [[x1, z1]];
   if (A.seg === B.seg) return [[B.x, B.z], ...end];
   const ids = new Map(), open = [], done = new Set(), from = new Map(), cost = new Map(), key = (t, n) => { let k = ids.get(t); if (!k) ids.set(t, k = ids.size + 1); return k * 1e7 + n; }, goal = new Map();

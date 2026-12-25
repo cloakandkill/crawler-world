@@ -18,7 +18,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import SET from '../../content/settings.js';
-import { prepareTile, AREA_KINDS, LINE_KINDS, tileLat, tileLon, tileMetres, pip } from './worldtile.js';
+import { prepareTile, AREA_KINDS, LINE_KINDS, tileLat, tileLon, tileMetres, pip, WALK_N } from './worldtile.js';
 import { isGzip } from './mvt.js';
 import { materials, setStone } from './surface.js';
 import { hash2, metresBetween } from '../util.js';
@@ -98,6 +98,10 @@ export const WM = {
   hits(list, ax, ay, bx, by, r) { return list.some((c) => { if (Math.min(Math.abs(ax - c.x), Math.abs(bx - c.x)) > 60 || Math.min(Math.abs(ay - c.y), Math.abs(by - c.y)) > 60) return false; const L = (x, y) => [(x - c.x) * c.c - (y - c.y) * c.s, (x - c.x) * c.s + (y - c.y) * c.c], p = L(ax, ay), q = L(bx, by), [x0, x1, z0, z1] = c.box; return boxLine(p[0], p[1], q[0], q[1], x0, x1, z0, z1 + c.front) < r; }); },
   /* a map square for js/map/fit.js: { data }, { failed } or null while it loads */
   square(tx, ty) { const n = 2 ** M.zoom, key = `${M.zoom}/${((tx % n) + n) % n}/${ty}`, t = this.tiles.get(key); this.extra.set(key, this.t); if (t?.state === 'ready') return t; if (t?.state === 'error' && t.tries >= 3) return { failed: true }; this.last.at = Math.min(this.last.at, this.t - .3); return null; },
+
+  /* the chart of the ground (js/map/way.js): where a spot lies on it, in cells counted over the whole world */
+  cell(x, z) { const { lat, lon } = this.toGeo(x, z), [fx, fy] = tileXY(lat, lon, M.zoom), n = 2 ** M.zoom, F = this.F; return { x: fx * WALK_N, y: fy * WALK_N, sx: 360 / n / WALK_N * F.mE, sz: 360 / n / WALK_N * Math.cos(lat * DEG) * F.mN }; },
+  ready(tx, ty) { const n = 2 ** M.zoom, t = this.tiles.get(`${M.zoom}/${((tx % n) + n) % n}/${ty}`); return t?.state === 'ready' ? t : null; },
 
   attach(scene) { this.root = new THREE.Group(); this.root.name = 'map'; scene.add(this.root); },
 

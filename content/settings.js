@@ -15,6 +15,15 @@ export default {
   /* ---------- walking ---------- */
   walk: {
     tapSpeed: 34,               // metres a second when you tap to walk (the map is big, so this is a brisk jog on screen)
+    /* finding the way when you tap (js/map/way.js). `cost`: how much further you'd rather walk than cross this ground. On floors
+       with maze walls a yard is dear, because walls hurt */
+    way: {
+      cost: { town: { yard: 1.25, beside: 2, passage: 2.5, building: 9, water: 30 }, maze: { yard: 2, beside: 2.6, passage: 2.5, building: 9, water: 30 } },
+      cornerMetres: 7,          // corners are rounded this wide
+      mostCells: 14000,         // near taps stop looking after this many bits of ground and follow the streets instead
+    },
+    speedUp: 150, slowDown: 120, // how fast you get going and stop, in metres a second per second
+    turn: 13,                   // how quickly your hero turns to where they run (bigger = quicker)
     reachMetres: 40,            // how close you must be to touch a monster, a room or a stairwell. Generous on purpose: nobody should have to cross a road
     maxAccuracyMetres: 60,      // GPS readings vaguer than this are ignored for 20 s after a good one
     gps: { deadZone: .6, minMetres: 2, maxMetres: 10, follow: 2.2, walkSpeed: .6 },   // smoothing: wobbles smaller than the dead zone don't move you
