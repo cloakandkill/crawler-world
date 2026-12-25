@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: the fight screen</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/fight.css"><link rel="stylesheet" href="css/shop.css">
+<style>#sizes { position: fixed; inset: 0; z-index: 20; overflow: auto; touch-action: auto; display: flex; gap: 14px; align-items: flex-start; padding: 12px; background: #4a4a63; } #sizes iframe { border: 0; flex: none; box-shadow: 0 0 0 4px var(--ink-black); } #sizes p { margin: 0 0 6px; }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head>
+<!-- Practice fights that never end and never save, to look at content/fight-screen.js. Guide: docs/FIGHT-SCREEN.md
+     ?monster=goblin &level=9 &weapon=parking_meter_mace &class=rogue &points=14 (in Intelligence) &bag=0 (nothing to eat) &sizes=360x640,412x915 (several phones at once) -->
+<body><canvas id="world"></canvas><div id="ui"></div>
+<script type="module">
+Storage.prototype.setItem = () => {};      // this page never writes to anybody's save
+const Q = new URLSearchParams(location.search), sizes = Q.get('sizes');
+if (sizes) { Q.delete('sizes'); const box = document.createElement('div'); box.id = 'sizes'; for (const s of sizes.split(',')) { const [w, h] = s.split('x').map(Number), d = document.createElement('div'), p = document.createElement('p'), f = document.createElement('iframe'); p.textContent = `${w} × ${h}`; f.src = 'fight.html?' + Q; f.width = w; f.height = h; d.append(p, f); box.append(d); } document.body.append(box); } else start();
+async function start() {
+  const THREE = await import('three'), get = (p) => import('./' + p), [{ applyTheme, applyPair }, { S }, ST, { Arena }, { fightUi }, { fight }, { wornItems }, { useRenderer }, { tickAnims }, { simpleHeroes }, HEROES, ITEMS, MONSTERS, SPELLS] = await Promise.all([get('js/ui/theme.js'), get('js/core/save.js'), get('js/core/stats.js'), get('js/view/arena.js'), get('js/ui/fight-ui.js'), get('js/fight.js'), get('js/systems/loot.js'), get('js/view/snap.js'), get('js/view/models.js'), get('js/view/hero.js'), get('content/heroes.js').then((m) => m.default), get('js/systems/food.js').then(() => get('content/items.js')).then((m) => m.default), get('content/monsters.js').then((m) => m.default), get('content/spells.js').then((m) => m.default)]);
+  applyTheme(); applyPair('stone_labyrinth'); const canvas = document.getElementById('world'); let R = null; try { if (Q.has('flat')) throw new Error('flat view'); R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { R = new (await get('js/view/flat.js')).FlatRenderer({ canvas }); simpleHeroes(); }
+  R.shadowMap.enabled = true; R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); useRenderer(R); const fit = () => R.setSize(innerWidth, innerHeight, false); fit(); addEventListener('resize', fit);
+  const foe = MONSTERS[Q.get('monster')] ? Q.get('monster') : 'brindled_vespa', level = +Q.get('level') || 9, weapon = Q.get('weapon') || 'parking_meter_mace', arena = new Arena(); arena.scene.isScene = true;
+  const HERO = (Array.isArray(HEROES) ? HEROES : Object.values(HEROES)).find((h) => h.look); Object.assign(S.hero, { look: HERO.look, name: 'You', level, class: Q.get('class') || null, points: { intelligence: +(Q.get('points') ?? 14) } });
+  S.bag = [{ id: 'w', kind: 'weapon', item: weapon, tier: 'bronze', level }]; S.worn = { weapon: 'w', head: null, body: null, back: null, hands: null }; S.settings.sound = 0; S.settings.autoTiming = true; S.stats.won = 9;
+  let last = 0; requestAnimationFrame(function f(t) { requestAnimationFrame(f); const dt = Math.min(.1, (t - last) / 1000); last = t; arena.frame(dt, innerWidth, innerHeight); tickAnims(dt); if (arena.hero) R.render(arena.scene, arena.cam); });
+  for (;;) {
+    S.snacks = Q.get('bag') === '0' ? {} : Object.fromEntries(Object.entries(ITEMS.snacks).filter(([, d]) => d.heals || d.stamina || d.mana || d.boost).slice(0, 7).map(([k], i) => [k, 1 + i % 4])); S.quick = null; ST.setHealth(ST.maxHealth() * .7); ST.setMana(ST.maxMana()); ST.setStamina?.(ST.maxStamina());
+    await arena.open({ look: S.hero.look, worn: wornItems(), foe }); const ui = fightUi({ arena, size: () => [innerWidth, innerHeight] }); await fight({ foe, level, stage: arena, ui }); ui.end(); arena.close();
+  }
+}
+</script></body></html>

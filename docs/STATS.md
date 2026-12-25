@@ -90,7 +90,7 @@ full heal is `healEveryMinutes` (30) later. The clock keeps going while the game
 around (`restPerMinute` in `content/settings.js`, about 16 minutes from nothing), so waiting out the 30 minutes never leaves you stuck.
 
 ## Mana and spells
-Mana fills by itself in 2 minutes of walking around, plus 1 each turn of a fight. Spells are cast from the quick slots, ignore
+Mana fills by itself in 2 minutes of walking around, plus 1 each turn of a fight. Spells are cast from the Magic button, ignore
 armor, and use the same closing ring as weapons. To add one, copy a line in `content/spells.js`; the words are explained at the top.
 
 ## Food, drink and boosts
