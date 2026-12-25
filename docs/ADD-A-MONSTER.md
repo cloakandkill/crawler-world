@@ -35,7 +35,7 @@ monsters fake. The first three fights anyone has are gentle. A floor can turn it
 screen (`tapDelay`), and Menu > Easy timing does the taps for you.
 
 ## A new body
-Models are clay recipes in `tools/models/make_models.py` and `tools/models/floor1.py`: a body plan (`quad`, `frog`, `biped`…),
+Models are clay recipes in `tools/models/make_models.py` and `tools/models/floor1.py` (Floor 2: `floor2.py`, and so on): a body plan (`quad`, `frog`, `biped`…),
 sizes, eyes, and a list of parts (`tail:rat`, `ears:mouse`, `claws`…).
 
 1. Copy a recipe in `MONSTERS` in `floor1.py` and rename it. `extra: 'goblin'` runs the function `x_goblin` below

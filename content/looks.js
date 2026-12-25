@@ -60,4 +60,16 @@ export default {
       wallHeight: [1.7, 2.5], blockHeight: [2.4, 4], torch: '#6affb0',
     },
   },
+  over_city: {                          // Floor 3: your own streets, ruined, at a dusk that never finishes
+    build: 'town', name: 'Over-City', music: 'deep',
+    sky: { top: '#120a24', middle: '#4a1e4e', low: '#ff6d3a', clouds: .35, ring: .7, rays: .3, ink: '#23e5e8' },
+    light: { sun: '#ffb088', strength: 2.6, from: [-30, 20, 12], sky: '#7a5ab8', bounce: '#5a2a3a', fill: 1.2 },
+    fog: { colour: '#5a2648', near: .22, far: .7 },
+    ground: {
+      ...TOWN,
+      ground: '#5a4a5c', residential: '#57485e', commercial: '#66505a', industrial: '#4c4456', institution: '#625064', paved: '#6c5a68', farm: '#5e5a44', sport: '#46645a', grass: '#4c6650', park: '#476a50', cemetery: '#4e5e5e', wood: '#355a48', wetland: '#3a5e60', sand: '#8a6a58', rock: '#5e5468', water: '#1ec8c8', river: '#1ec8c8',
+      road: '#3a3044', road_path: '#8a6a5c', road_track: '#7a5e54', road_rail: '#4a3a4a', road_service: '#443850', road_primary: '#362c42', road_secondary: '#383046', road_trunk: '#322a3e', road_motorway: '#2e263a', kerb: '#7a6878', paint: '#ffb86a',
+      walls: ['#8a7080', '#7a6278', '#94786e', '#6c5a74', '#84706a', '#75668a'], roofs: ['#4a2c3c', '#3e2a44', '#54343a', '#3a3450'], towers: ['#6a5c7c', '#7a6270', '#5c5474'], towerRoofs: ['#3e3450', '#4a3444'], leaf: ['#4a8a5a', '#3a7a5e', '#6a8a4a'], pine: '#2c5e4a', trunk: '#3a2830', cars: ['#5a4a56', '#6a4a44', '#4a4a5e'],
+    },
+  },
 };

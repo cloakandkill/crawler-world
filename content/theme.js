@@ -33,6 +33,7 @@ const THEME = {
     collapse: ['acid', 'pink'],
     stone_labyrinth: ['amber', 'pink'],
     deep_maze: ['violet', 'green'],
+    over_city: ['orange', 'cyan'],
   },
   /* Loot Box tiers */
   tiers: { bronze: '#e08a4a', silver: '#cfe0ee', gold: '#ffc81f', platinum: '#7ff0ff', legendary: '#ff8a1f', celestial: '#ff6bf2' },

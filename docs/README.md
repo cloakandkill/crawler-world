@@ -15,6 +15,7 @@ reload the game.
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
 | change what the Showrunner says | `content/showrunner.js` | (at the top of the file) |
 | add a guide or a lesson | `content/guides.js` | [Add a guide](ADD-A-GUIDE.md) |
+| add a class or species (chosen on Floor 3) | `content/classes.js`, `content/species.js` | [Add a class](ADD-A-CLASS.md) |
 | add a starting hero | `content/heroes.js` | (at the top of the file) |
 | change every colour, letter and print effect | `content/theme.js` | [Style guide](STYLE-GUIDE.md) |
 | timers, tap to walk, walking, camera, fight difficulty | `content/settings.js` | (at the top of the file) |
@@ -61,7 +62,7 @@ game's files, and new fields get their starting value.
 | `js/view/` | everything 3D |
 | `js/ui/`, `css/` | menus and popups |
 | `js/core/` | the save, the events, the numbers |
-| `tools/models/` | makes the 3D models: `floor1.py` creatures, `gear.py` weapons and armour, `make_models.py` the rest |
+| `tools/models/` | makes the 3D models: `floor1.py` to `floor3.py` creatures, `gear.py` weapons and armour, `make_models.py` the rest |
 | `tools/preview.mjs` | draws any model, or a hero in gear, to a picture without a browser |
 
 House rules: no file name may start with an underscore (the site skips those), and every

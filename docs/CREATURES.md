@@ -45,31 +45,43 @@ The Rent Collector keeps his Gold box, because he had it before this table.
 
 Not made yet: Rat, Hobgoblin, Vine Creeper, Gnoll, Bugaboo, Blender Fiend, Thorn Cadaver (levels ?), Tuskling Dominatrix (8, skipped).
 
-## Floor 2
-| Kind | Level |
-|---|---|
-| Brindle Grub, Cow-Tailed Brindle Grub, Brindled Vespa | 2, 3, 8 |
-| Clurichaun | 3 |
-| Mind Horror | 4 |
-| Kobold and Kobold Rider, Danger Dingo | 5 |
-| Laminak | 6 |
-| Wandering, not to be fought: Rage Elemental | 93 |
+## Floor 2: open for hunting, no Stairwell yet
+| Kind | Level in the books | Here |
+|---|---|---|
+| Brindle Grub, Cow-Tailed Brindle Grub, Brindled Vespa | 2, 3, 8 | 2 to 5, 3 to 7, 7 to 11 |
+| Clurichaun | 3 | 3 to 6 |
+| Mind Horror | 4 | 4 to 9 |
+| Kobold, Danger Dingo | 5 | 4 to 10, 5 to 10 |
+| Laminak | 6 | 6 to 11 |
+| Bugaboo | ? | 4 to 10 |
+| Sat Nag, Contraflow Crab | | ours, 4 to 9 and 5 to 10 |
 
-Neighbourhood bosses: a tentacled seller of dubious drinks (10; one source 9), a very angry gerbil (11).
+Most people arrive at level 6 or more, so the lowest kinds run a little higher than in the books.
 
-## Floor 3
-| Kind | Level |
-|---|---|
-| Street Urchin, Former Circus Lemur | 8 |
-| Clown | 9 to 10 |
-| Shambling Berserker | 12 (stronger in the dark) |
-| Shadow Leak | 14 |
-| Mold Lion | 15 |
-| Krasue | 16 |
-| Brain Boiler, Ruin Flocker, Blood and Ink Elementals | ? |
-| Village Guard Swordsman | 75 (leave alone) |
+| Boss here | Level | Stands in for |
+|---|---|---|
+| The Upline | 10 | the many-armed seller of dubious drinks (one source: 9) |
+| Biscuit the Frenzied Gerbil | 11 | another very angry gerbil |
+| Rage Elemental | 93 | itself: it wanders, and the lesson is to walk away |
 
-Bosses: a skating bear, neighbourhood, 19; a ringmaster, city, 85.
+Not made yet: a Kobold Rider, on a dingo.
+
+## Floor 3: ready, waiting for the floor
+| Kind | Level in the books | Here |
+|---|---|---|
+| Street Urchin, Former Circus Lemur | 8 | 8 to 11 |
+| Clown | 9 to 10 | 9 to 12 |
+| Ruin Flocker, Brain Boiler, Ink Elemental | ? | 9 to 13, 10 to 14, 11 to 15 |
+| Shambling Berserker | 12 (stronger in the dark) | 11 to 14 |
+| Shadow Leak | 14 | 13 to 16 |
+| Mold Lion | 15 (grows back) | 14 to 17 |
+| Krasue | 16 | 15 to 18 |
+
+| Boss here | Level | Stands in for |
+|---|---|---|
+| Big Wheels Beryl | 19 | the skating boss with parasites, neighbourhood, 19 |
+| Maestro Bindweed | 85 | the ringmaster and his vine, city, 85 |
+| Village Guard Swordsman | 75 | itself: leave alone |
 
 ## Later floors
 | Floor | Kinds and levels |
@@ -86,7 +98,12 @@ Bosses: a skating bear, neighbourhood, 19; a ringmaster, city, 85.
 The first two floors are for everybody, with no class. On arriving at Floor 3 you choose a **species**
 (three are recommended, from hundreds; most people stay what they are), then a **class** (three
 recommended, picked from what you did, wore and achieved so far), then spend stat points. Floors 6, 9
-and 12 each let you **specialise** further. Guide and data: coming with Floor 3.
+and 12 each let you **specialise** further. Books' stats: strength, constitution, dexterity,
+intelligence, charisma.
+
+Here: 20 species and 21 classes, each class with three subclasses for Floor 6, in `content/species.js`
+and `content/classes.js`. `from: 'books'` or `'ours'` says which is which; all the descriptions, powers
+and subclass effects are ours, and most subclass names too. [How to add one](ADD-A-CLASS.md).
 
 ## Gear
 From the books: Goblin Club, Toad Cudgel, Poker, Chain-Wrapped Knuckles, Shuriken of Bloodlust,

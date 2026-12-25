@@ -2,4 +2,5 @@
 import normalWorld from './00-normal-world.js';
 import tutorial from './01-tutorial.js';
 import deepMaze from './02-deep-maze.js';
-export default [normalWorld, tutorial, deepMaze];
+import overCity from './03-over-city.js';
+export default [normalWorld, tutorial, deepMaze, overCity];
