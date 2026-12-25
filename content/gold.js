@@ -1,12 +1,15 @@
 /* =====================================================================
    GOLD                                            guide: docs/SOCIAL.md
-   What it's for: starting a guild, the guild's hall, trades and gifts.
+   What it's for: food and drink in Safe Rooms, starting a guild, the
+   guild's hall, trades and gifts.
    Gold is only ever earned by playing. Nothing sells it.
 
    earn: event name: how much. One number, or [least, most] for a random
      amount. perLevel adds that much for each level of the monster.
      The list of events is in docs/EVENTS.md.
-   Prices: content/guilds.js (guild) and content/social.js (trade fees).
+   Prices: content/food.js (food), content/guilds.js (guild) and
+   content/social.js (trade fees). The checker says how many fights a meal
+   costs, so look there after changing what a fight pays.
    ===================================================================== */
 export default {
   start: 40,                      // in a new crawler's pocket

@@ -42,6 +42,7 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `stamina.low`, `stamina.empty` | `how` (`walk` or `fight`) |
 | `boost.started` | `id`, `name`, `minutes` |
 | `snack.eaten` | `snack` |
+| `food.bought` | `item`, `id`, `n`, `gold` (what it cost), `room`, `here` (eaten at the counter), `special` ([ADD-FOOD.md](ADD-FOOD.md)) |
 | `viewers.changed`, `viewers.mark` | `by`, `viewers` · `viewers`, `mark` (a Patron Box is due) |
 | `saferoom.entered`, `saferoom.left`, `saferoom.moved` | `key`, `room` (which kind), `fresh` (first time in this kind) |
 | `room.rested`, `keeper.met` | `room`, `healed` (false while the healing is on its wait) · `room`, `gave` |
@@ -89,6 +90,8 @@ import { ROOM_PANELS, ROOM_DOORS } from './ui/screens.js'; import { el } from '.
 ROOM_PANELS.push({ id: 'guild', draw: (room, { close }) => el('button.row', { onclick: openGuild }, 'Guild board') });
 /* what is behind the spare door. Without this it is boarded up */
 ROOM_DOORS.push({ id: 'hall', label: 'Guild hall', act: (room) => openHall() });
+/* a tab at the keeper's counter, next to Food and drink */
+SHOP_TABS.push({ id: 'sell', label: 'Sell', draw: (room, { redraw, say, purse }) => node });   // from './ui/shop.js'
 ```
 `room.key` is the same for everybody at the same door (except the first one, `'first'`, which is placed
 just for you), so it can name a shared notice board. `RM.id` in `js/rooms.js` says which kind of room it is.

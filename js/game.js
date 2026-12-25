@@ -38,7 +38,7 @@ UI.root.addEventListener('pair', (e) => applyPair(e.detail)); const applyCalm = 
 const guideId = () => LS.guideOf(S.floor.number);
 UI.makeHud((id) => { wake(); if (ME.tooFast || UI.cutting()) return; if (id === 'bag') openBag(); if (id === 'stats') SC.stats(); if (id === 'boxes') VIEW === 'room' ? (S.boxes.length ? RO.walkAnd('boxes') : SC.boxes()) : SC.boxes(null, { find: findRoom }); if (id === 'viewers') SC.show(); if (id === 'menu') menu(); if (id === 'leave') g.leaveRoom(); if (id === 'gps') { if (AGG.hunted()) return UI.toast(STEALTH.words.noSwitch, 3); W.followGps(); UI.toast('Following your real steps again'); } if (id === 'goal') if (VIEW === 'room') { if (RM.view.point) RO.walkAnd(RM.view.point); } else FL.def?.comingSoon && !F.goalNow() ? soon(FL.def) : lookAtGoal(); });
 makeHunt({ playing: () => VIEW === 'map', mood: () => mood() });
-const openBag = () => { SC.bag(); }; Object.assign(SC.HERE, { inRoom: () => VIEW === 'room', sells: () => VIEW === 'room' && !!g.has.players });   // sells: gold is only spent on social things, so only then
+const openBag = () => { SC.bag(); }; Object.assign(SC.HERE, { inRoom: () => VIEW === 'room', sells: () => VIEW === 'room' });
 /* tired: say it when it happens on the street, and before a fight */
 on('stamina.low', () => UI.toast('You’re getting tired. Rest in a Safe Room soon', 3)); on('stamina.empty', (f) => { if (f.how === 'walk') UI.toast('Worn out! No dodging and weak hits until you rest in a Safe Room', 4); });
 const menu = () => SC.menu({ show: SC.show, canGps: W.mayTap() || ME.mode === 'tap', mode: ME.mode, swap: swapWalk, hero: () => SC.heroPick(false, (ok) => ok && dress(true)), replay, calm: g.calm, applyCalm });

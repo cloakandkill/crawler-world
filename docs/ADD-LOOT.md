@@ -17,6 +17,7 @@ A weapon with `ammo: 'pebble'` throws that model instead of itself; `boom: true`
 **Armour:** copy one in `armour`; `slot` is `head`, `body`, `back` or `hands`. `arm: 'L'` puts it on one arm (a shield).
 **Stats:** `stats: { strength: 1 }` on a weapon or armour adds to the wearer's stats, more at higher tiers ([STATS.md](STATS.md)).
 **Snack:** copy one in `snacks`; `heals: .4` gives back 40% (`stamina`, `mana` and a timed `boost` work too, see [STATS.md](STATS.md)), `chance` is how often it's in a box of each tier.
+Food and drink that keepers sell is in `content/food.js`: [Food and drink](ADD-FOOD.md).
 
 **Where it turns up.** With nothing else said, a new item is in every box at once. Two optional lines hold it back:
 `floor: 2` = not before Floor 2. `tier: 'gold'` = only ever as a Gold item or better (about one weapon in three

@@ -14,8 +14,9 @@
    sign     the neon on the back wall: words and colour
    light    lamp colour and how bright · glow  colour of the corners
    special  what the third television is showing
-   keeper   the hob who runs it: name, where [x, z], colours, lines, and
-            `gives`, the snack you get once a day
+   keeper   the hob who runs it: name, where [x, z], `up` = how high the
+            box they stand on is, colours, lines (small talk), and `gives`, the snack you get once a day. What they
+            sell and say while selling: content/food.js
    guide    where the floor's game guide stands · start  where you come in
    things   the furniture. `use` is a file in models/rooms, `at` [x, z]
             (0, 0 is the middle, z grows towards you), `turn` in quarter
@@ -29,7 +30,7 @@ export default {
   fish_supper: {
     name: 'The Last Fish Supper', special: 'COD', about: 'A chip shop. The fryers never went cold.', floors: [1, 2, 3], weight: 3, first: true, size: [10, 13.4],
     floor: { pattern: 'checks', a: '#23303f', b: '#e8ddc4' }, walls: { colour: '#2f6f86', band: '#f2e3c2', trim: '#ff6d1f' }, sign: { text: 'Last Fish Supper', colour: '#ffb71a' }, light: { colour: '#ffe2b0', bright: 1 }, glow: '#ff6d1f',
-    keeper: { name: 'Batterby', at: [-.7, -5.75], colours: { body_c: '#c98f6a', belly: '#f6dfb8', accent: '#ff6d1f', extra: '#fff2d2', eye: '#3a2a1a' }, gives: 'flat_cola',
+    keeper: { name: 'Batterby', at: [-1.3, -5.6], up: .55, colours: { body_c: '#c98f6a', belly: '#f6dfb8', accent: '#ff6d1f', extra: '#fff2d2', eye: '#3a2a1a' }, gives: 'flat_cola',
       lines: ['Salt? Vinegar? Existential dread? The first two are free.', 'We’re out of haddock. We’re out of most of the sea, to be fair.', 'Sit down before you fall down. House rule.', 'You’ve got a bit of monster on your sleeve, dear.'], give: 'Here. It’s flat, but it’s cold. One a day, I’m not made of cola.' },
     guide: [1.3, -2.7], start: [3.2, 4.4],
     things: [
@@ -45,14 +46,14 @@ export default {
     guide: [-.9, -2.5], start: [3.1, 4.2],
     things: [
       { use: 'washer', at: [-4.1, -5.6] }, { use: 'washer', at: [-2.65, -5.6], accent: '#ff2b84' }, { use: 'washer', at: [-1.2, -5.6] }, { use: 'washer', at: [.25, -5.6], accent: '#ffb71a' }, { use: 'washer', at: [-4.3, -3.6], turn: 1 }, { use: 'washer', at: [-4.3, -2.1], turn: 1, accent: '#ff2b84' },
-      { use: 'screens', job: 'screens', at: [3.6, -5.5], turn: -.25, main: '#fff2d2' }, { use: 'basket', at: [1.6, -3.9], main: '#ff2b84' }, { use: 'seats', job: 'rest', at: [-1.9, .6], main: '#23a5b8', accent: '#ff2b84' }, { use: 'box_bench', job: 'boxes', at: [3.2, .9], turn: -.4, accent: '#23e5e8' },
+      { use: 'screens', job: 'screens', at: [3.6, -5.5], turn: -.25, main: '#fff2d2' }, { use: 'basket', at: [1.6, -3.9], main: '#ff2b84' }, { use: 'vending', at: [1.72, -5.75], main: '#ff2b84', accent: '#23e5e8' }, { use: 'trolley', at: [2.9, -2.72], main: '#fff2d2', accent: '#23a5b8' }, { use: 'seats', job: 'rest', at: [-1.9, .6], main: '#23a5b8', accent: '#ff2b84' }, { use: 'box_bench', job: 'boxes', at: [3.2, .9], turn: -.4, accent: '#23e5e8' },
       { use: 'lockers', job: 'bag', at: [-4.4, 2.6], turn: 1, main: '#ff2b84', accent: '#23a5b8' }, { use: 'board', job: 'board', at: [-2.9, 4.6], turn: .7 }, { use: 'exit', job: 'exit', at: [4.75, 4.2], turn: -1, main: '#23a5b8' }, { use: 'door', job: 'door', at: [4.8, -2.0], turn: -1 }, { use: 'plant', at: [.4, 5.4], accent: '#a464ff' },
     ],
   },
   bay_nine: {
     name: 'Bay Nine', special: 'DELAYED', about: 'A coach station waiting room. The coach is delayed. It has been delayed since the collapse.', floors: [1, 2, 4], weight: 2, size: [10, 13.6],
     floor: { pattern: 'lino', a: '#6f6a86', b: '#8f8aa3' }, walls: { colour: '#5a4a7a', band: '#ffb71a', trim: '#0c080d' }, sign: { text: 'Bay 9', colour: '#ecff2e' }, light: { colour: '#fff0c8', bright: .95 }, glow: '#ffb71a',
-    keeper: { name: 'Norris Platform', at: [-2.2, -5.95], colours: { body_c: '#7a8aa8', belly: '#dfe8f4', accent: '#ffb71a', extra: '#3a5aa8', eye: '#1a2030' }, gives: 'flat_cola',
+    keeper: { name: 'Norris Platform', at: [-2.2, -4.95], up: .4, colours: { body_c: '#7a8aa8', belly: '#dfe8f4', accent: '#ffb71a', extra: '#3a5aa8', eye: '#1a2030' }, gives: 'flat_cola',
       lines: ['The nine-fifteen will be arriving. I’m not allowed to say on which planet.', 'Please keep your belongings with you. Someone keeps eating the belongings.', 'You can wait here as long as you like. Everyone does.', 'Mind the gap. It’s new. It’s where the road was.'], give: 'Complimentary refreshment, on account of the delay.' },
     guide: [2.2, -3.4], start: [3.1, 4.6],
     things: [
@@ -67,7 +68,7 @@ export default {
       lines: ['There’s stew. Don’t ask it questions.', 'I counted the tins again. Still the same tins. Very restful.', 'Boots off the blankets. I don’t care what’s outside.', 'It was built for storms. We had to stretch the definition.'], give: 'Best before nineteen-something. It’s fine. Mostly.' },
     guide: [-.6, -2.0], start: [3.1, 4.2],
     things: [
-      { use: 'shelf', at: [-3.4, -5.9], main: '#d8433c', accent: '#ffb71a', accent2: '#23a5b8' }, { use: 'shelf', at: [-.9, -5.9], main: '#7a8f4a', accent: '#ff6d1f', accent2: '#fff2d2' }, { use: 'stove', at: [2.2, -4.0] }, { use: 'screens', job: 'screens', at: [3.7, -5.5], turn: -.25, main: '#7a8f4a' }, { use: 'cot', job: 'rest', at: [-4.0, -2.4], main: '#7a8f4a' }, { use: 'cot', at: [-4.0, .5], main: '#a83246' },
+      { use: 'shelf', at: [-3.4, -5.9], main: '#d8433c', accent: '#ffb71a', accent2: '#23a5b8' }, { use: 'shelf', at: [-.9, -5.9], main: '#7a8f4a', accent: '#ff6d1f', accent2: '#fff2d2' }, { use: 'stove', at: [2.2, -4.0] }, { use: 'trolley', at: [1.0, -3.22], size: .8, main: '#d8a86a', accent: '#7a8f4a' }, { use: 'screens', job: 'screens', at: [3.7, -5.5], turn: -.25, main: '#7a8f4a' }, { use: 'cot', job: 'rest', at: [-4.0, -2.4], main: '#7a8f4a' }, { use: 'cot', at: [-4.0, .5], main: '#a83246' },
       { use: 'box_bench', job: 'boxes', at: [3.1, .6], turn: -.3, accent: '#3dff8a' }, { use: 'lockers', job: 'bag', at: [-4.4, 3.2], turn: 1, main: '#5c6a7a', accent: '#7a8f4a' }, { use: 'board', job: 'board', at: [-2.4, 5.0], turn: .6 }, { use: 'exit', job: 'exit', at: [4.75, 4.2], turn: -1, main: '#7a8f4a' }, { use: 'door', job: 'door', at: [4.8, -2.2], turn: -1 },
     ],
   },
@@ -78,7 +79,7 @@ export default {
       lines: ['What size are your feet? Wrong. We only have nines.', 'You can’t hit monsters in here, but you can hit pins. It’s legal and it’s loud.', 'The ball comes back. That’s more than I can say for most customers.', 'Lane three is closed. Lane three knows what it did.'], give: 'On the house. The house is on a hole, but still.' },
     guide: [-1.2, .1], start: [3.4, 5.4],
     things: [
-      { use: 'lane', at: [-3.4, -2.6], main: '#7a3ad8' }, { use: 'lane', at: [-.6, -3.4], main: '#ff2b84', accent: '#23e5e8' }, { use: 'ballrack', at: [2.6, -.6], turn: -.2 }, { use: 'screens', job: 'screens', at: [3.6, -6.2], turn: -.25, main: '#7a3ad8' }, { use: 'booth', job: 'rest', at: [-2.7, 3.0], accent: '#a464ff', main: '#ecff2e' },
+      { use: 'lane', at: [-3.4, -2.6], main: '#7a3ad8' }, { use: 'lane', at: [-.6, -3.4], main: '#ff2b84', accent: '#23e5e8' }, { use: 'ballrack', at: [2.6, -.6], turn: -.2 }, { use: 'trolley', at: [3.3, -1.97], main: '#ecff2e', accent: '#ff2b84' }, { use: 'screens', job: 'screens', at: [3.6, -6.2], turn: -.25, main: '#7a3ad8' }, { use: 'booth', job: 'rest', at: [-2.7, 3.0], accent: '#a464ff', main: '#ecff2e' },
       { use: 'box_bench', job: 'boxes', at: [3.3, 2.0], turn: -.3, accent: '#ff2b84' }, { use: 'lockers', job: 'bag', at: [4.55, .2], turn: -1, main: '#7a3ad8', accent: '#23e5e8' }, { use: 'board', job: 'board', at: [-3.6, 5.6], turn: .7 }, { use: 'exit', job: 'exit', at: [4.95, 5.4], turn: -1, main: '#7a3ad8' }, { use: 'door', job: 'door', at: [5.0, -4.6], turn: -1 },
     ],
   },
@@ -89,15 +90,15 @@ export default {
       lines: ['I’m the caretaker. I took care of it. Look, it’s still here.', 'No outdoor shoes on the hall floor. All right. No outdoor claws, then.', 'I was told there’d be two hundred of them and a buffet. There’s you.', 'The armed forces stand is closed. They’ve all been eaten.'], give: 'It was for the buffet. You’re the buffet now. I mean, you’re the guests.' },
     guide: [.6, -2.3], start: [3.3, 4.6],
     things: [
-      { use: 'kiosk', at: [-3.0, -4.4], main: '#ff2b84', accent: '#fff2d2' }, { use: 'screens', job: 'screens', at: [3.6, -5.6], turn: -.25, main: '#3a7a8a' }, { use: 'shelf', at: [1.2, -6.2], main: '#ff2b84', accent: '#ecff2e', accent2: '#3a7a8a' }, { use: 'seats', job: 'rest', at: [-2.6, -.6], main: '#ff6d1f', accent: '#3a7a8a' }, { use: 'seats', at: [-2.6, 1.6], main: '#3a7a8a', accent: '#ff6d1f' },
+      { use: 'kiosk', at: [-3.0, -4.4], main: '#ff2b84', accent: '#fff2d2' }, { use: 'trolley', at: [-.8, -3.6], main: '#fff2d2', accent: '#ff6d1f' }, { use: 'screens', job: 'screens', at: [3.6, -5.6], turn: -.25, main: '#3a7a8a' }, { use: 'shelf', at: [1.2, -6.2], main: '#ff2b84', accent: '#ecff2e', accent2: '#3a7a8a' }, { use: 'seats', job: 'rest', at: [-2.6, -.6], main: '#ff6d1f', accent: '#3a7a8a' }, { use: 'seats', at: [-2.6, 1.6], main: '#3a7a8a', accent: '#ff6d1f' },
       { use: 'box_bench', job: 'boxes', at: [3.3, 1.0], turn: -.35, accent: '#ff2b84' }, { use: 'lockers', job: 'bag', at: [-4.5, 3.8], turn: 1, main: '#3a7a8a', accent: '#ff2b84' }, { use: 'board', job: 'board', at: [-2.2, 5.3], turn: .5 }, { use: 'exit', job: 'exit', at: [4.95, 4.6], turn: -1, main: '#ff2b84' }, { use: 'door', job: 'door', at: [5.0, -2.2], turn: -1 }, { use: 'plant', at: [4.4, 6.2], accent: '#ecff2e' },
     ],
   },
   last_orders: {
     name: 'Last Orders', special: 'DARTS', about: 'The pub inside every settlement. It’s been last orders since the collapse. Nobody’s left.', floors: [3], settlement: true, size: [10.4, 13.8],
     floor: { pattern: 'carpet', a: '#5a1f2c', b: '#c98a3a' }, walls: { colour: '#4a2e22', band: '#8a5a34', trim: '#ffb71a' }, sign: { text: 'Last Orders', colour: '#ffb71a' }, light: { colour: '#ffd08a', bright: .95 }, glow: '#ffb71a',
-    keeper: { name: 'Mags', at: [-.6, -6.0], colours: { body_c: '#b86a4a', belly: '#f8d8b0', accent: '#5a1f2c', extra: '#ffb71a', eye: '#2a1810' }, gives: 'flat_cola',
-      lines: ['What’ll it be? It’ll be cola. It’s only ever cola.', 'We’ve a quiz on Thursdays. Nobody knows when Thursday is. That’s question one.', 'Don’t mind the guard. He came in once. We had to replace the doorway.', 'You’re in his seat. It’s all right. He’s not coming back for it.'], give: 'On the slate. I’ve lost the slate. On the house, then.' },
+    keeper: { name: 'Mags', at: [-1.2, -5.8], up: .55, colours: { body_c: '#b86a4a', belly: '#f8d8b0', accent: '#5a1f2c', extra: '#ffb71a', eye: '#2a1810' }, gives: 'flat_cola',
+      lines: ['What’ll it be? For years it was only cola. Then I found the kitchen.', 'We’ve a quiz on Thursdays. Nobody knows when Thursday is. That’s question one.', 'Don’t mind the guard. He came in once. We had to replace the doorway.', 'You’re in his seat. It’s all right. He’s not coming back for it.'], give: 'On the slate. I’ve lost the slate. On the house, then.' },
     guide: [1.5, -2.6], start: [3.3, 4.8],
     things: [
       { use: 'counter', at: [-1.6, -4.7], main: '#8a5a34', accent: '#ffb71a' }, { use: 'jukebox', at: [4.5, -2.4], turn: -.9, main: '#a83246' }, { use: 'screens', job: 'screens', at: [3.5, -5.8], turn: -.25, main: '#8a5a34' }, { use: 'booth', job: 'rest', at: [-2.8, -.7], accent: '#a83246', main: '#ffb71a' }, { use: 'booth', at: [-2.8, 2.3], accent: '#2f6f4a', main: '#ffb71a' },

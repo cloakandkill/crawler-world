@@ -20,7 +20,7 @@ export const TEXT = {
   "menu.seen": "Other players can see you", "menu.hidden": "You're hidden from other players", "menu.see": "Being seen",
   "connecting": "Finding your seat…", "offline.start": "Couldn't reach the online part. You're playing on this phone for now.",
   "cloud.about": "level {level}, floor {floor}", "cloud.new": "a brand new game", "cloud.loaded": "Your online game is here.",
-  "gold.got": "+{n} gold", "gold.about": "gold, for guilds and trades", "perk.xp": "+{n} XP from your party and guild",
+  "gold.got": "+{n} gold", "gold.about": "gold, for food, guilds and trades", "perk.xp": "+{n} XP from your party and guild",
   "fan.open": "A Fan Box! Your friends are voting on it.", "fan.nobody": "There's a Fan Box waiting. It needs a friend to vote. Tap Social.",
   "room.guild": "Hall, vault and gear chest. It's behind the spare door in every Safe Room", "room.door": "Guild hall", "room.none": "The guild desk", "room.noneNote": "Buy a charter, or find a guild to join",
 
