@@ -23,6 +23,7 @@ export default {
       mostCells: 14000,         // near taps stop looking after this many bits of ground and follow the streets instead
     },
     speedUp: 150, slowDown: 120, // how fast you get going and stop, in metres a second per second
+    stopMetres: { monster: 14, door: 9 },   // by tapping you walk up to a thing and stop this close
     turn: 13,                   // how quickly your hero turns to where they run (bigger = quicker)
     reachMetres: 40,            // how close you must be to touch a monster, a room or a stairwell. Generous on purpose: nobody should have to cross a road
     maxAccuracyMetres: 60,      // GPS readings vaguer than this are ignored for 20 s after a good one
@@ -55,7 +56,15 @@ export default {
   },
 
   /* ---------- the camera ---------- */
-  camera: { zoom: 24, zoomMin: 11, zoomMax: 62, tilt: .74, tiltMin: .3, tiltMax: 1.35, ease: 9 },
+  /* fingers on the map. A tap walks, a drag turns the view, two fingers zoom */
+  touch: {
+    wobblePixels: 14,           // a finger that moves less than this is still a tap
+    tapSeconds: .7,             // and it must lift again within this time
+    fingerPixels: 34,           // a tap this close to a small monster means the monster. Bigger things count their own size
+    farMetres: 400,             // a tap on the sky or far away walks this far that way
+  },
+
+  camera: { follow: 7, zoom: 24, zoomMin: 11, zoomMax: 62, tilt: .74, tiltMin: .3, tiltMax: 1.35, ease: 9 },
 
   graphics: {
     maxPixelRatio: 2, shadows: true, autoLower: true,   // autoLower: a slow phone drops sharpness first, then shadows

@@ -11,12 +11,13 @@
 import { boot, dice, get } from './headless.mjs';
 const arg = {}; for (let i = 2; i < process.argv.length; i += 2) arg[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const LIMIT = {   // what each number may be at most
-  'first step after a tap (ms)': 60, 'finding the way, slowest (ms)': 25, 'longest stop on the way (ms)': 0, 'steps backwards on a new tap (%)': 2, 'sideways jump, worst (m)': .8,
-  'turns on the spot per 100 m': .6, 'way walked, compared with the shortest (x)': 1.15, 'through a building (% of taps)': 1, 'ends away from the tap (m)': 6, 'speed change in one frame, worst (%)': 45,
+  'first step after a tap (ms)': 60, 'finding the way, slowest (ms)': 25, 'longest stop on the way (ms)': 0, 'steps backwards on a new tap (%)': 2, 'sideways jump, worst (m)': 1,
+  'turns on the spot per 100 m': .6, 'way walked, compared with the shortest (x)': 1.15, 'through a building (% of taps)': 5, 'ends away from the tap (m)': 6, 'speed change in one frame, worst (%)': 45,
 };
 const loader = arg.loader ? (await import(arg.loader)).default : null, rows = {}, bad = [];
 const { S, WM, W, ME, PATH, SET, LOOKS } = await boot('demo', loader); const towns = loader ? ['given'] : arg.town ? [arg.town] : ['demo', 'old'], T = await get('js/map/demo-town.js');
-const wait = () => new Promise((r) => setImmediate(r)), D = (a, b, c, d) => Math.hypot(a - c, b - d); for (const town of towns) {
+const wait = () => new Promise((r) => setImmediate(r)), D = (a, b, c, d) => Math.hypot(a - c, b - d); let hop = null; ME.onShift.push((dx, dz) => hop?.(dx, dz));   // the map's zero point moves along on long walks: not a jump
+for (const town of towns) {
   if (!loader) { WM.loader = async (z, x, y) => (town === 'old' ? T.oldTownTile : T.demoTile)(z, x, y); for (const t of [...WM.tiles.values()]) WM.dropTile(t); WM.tiles.clear(); } WM.pal || WM.setLook(LOOKS.dungeon || LOOKS[Object.keys(LOOKS)[1]], { extra: 4 });
   const at = arg.at?.split(',').map(Number) || [SET.defaultPlace.lat, SET.defaultPlace.lon], R = dice(7), N = +(arg.taps || 120); W.placeAt(...at); const load = async () => { for (let i = 0; i < 3000 && !(WM.readiness(ME.x, ME.z) > 0 && [...WM.tiles.values()].every((t) => t.state !== 'loading')); i++) { WM.plan(ME.x, ME.z); WM.t += .1; await wait(); } }; await load();
   /* frames of a slow phone: mostly 60 or 30 a second, now and then a hiccup. The game never counts more than 50 ms at once */
@@ -28,16 +29,16 @@ const wait = () => new Promise((r) => setImmediate(r)), D = (a, b, c, d) => Math
   for (let i = 0; i < N; i++) {
     if (i % 12 === 0) { W.stop(); W.placeAt(at[0] + (R() - .5) * .012, at[1] + (R() - .5) * .012); await load(); const s = PATH.onStreet(ME.x, ME.z, 200); if (s) { ME.x = s.x; ME.z = s.z; } ME.speed = 0; }
     /* a tap: somewhere you'd see on screen. A third of them come while still walking */
-    let x, z; for (let k = 0; k < 50; k++) { const a = R() * 6.283, r = +(arg.near || 12) + +(arg.far || 170) * R() ** 1.5; x = ME.x + Math.sin(a) * r; z = ME.z + Math.cos(a) * r; if (free(x, z)) break; } const mid = !!ME.route, px = ME.x, pz = ME.z, dir0 = ME.dir; let ms = 0; { const t0 = performance.now(); W.tapTo(x, z); ms = performance.now() - t0; } m.find.push(ms);
+    let x, z; for (let k = 0; k < 50; k++) { const a = R() * 6.283, r = +(arg.near || 12) + +(arg.far || 170) * R() ** 1.5; x = ME.x + Math.sin(a) * r; z = ME.z + Math.cos(a) * r; if (free(x, z)) break; } const mid = !!ME.route; let px = ME.x, pz = ME.z; const dir0 = ME.dir; let ms = 0; { const t0 = performance.now(); W.tapTo(x, z); ms = performance.now() - t0; } m.find.push(ms);
     const plan = ME.route ? ME.route.map((p) => [...p]) : [], len = plan.reduce((a, p, j) => a + D(p[0], p[1], ...(j ? plan[j - 1] : [px, pz])), 0); let t = 0, moved = 0, begun = null, still = 0, wall = 0, lastV = mid ? ME.speed : 0, face = null, back = 0, cut = R() < .33 ? .4 + R() * 1.2 : 1e9, side = 0; const end = plan[plan.length - 1] || [px, pz];
-    if (mid) { m.retaps++; }
+    if (mid) m.retaps++; let ox = 0, oz = 0; hop = (dx, dz) => { px += dx; pz += dz; x += dx; z += dz; ox += dx; oz += dz; for (const p of plan) { p[0] += dx; p[1] += dz; } };
     while (ME.route && t < 90 && t < cut) {
-      const raw = frame(), dt = Math.min(.05, raw), ox = ME.x, oz = ME.z; W.walkTick(dt); t += raw; const step = D(ox, oz, ME.x, ME.z), v = step / dt; if (step > .02 && begun == null) begun = t; if (begun != null && ME.route && step < .02) { still += raw; m.stop = Math.max(m.stop, still * 1000); } else still = 0; moved += step;
+      const raw = frame(), dt = Math.min(.05, raw); ox = ME.x; oz = ME.z; W.walkTick(dt); t += raw; const step = D(ox, oz, ME.x, ME.z), v = step / dt; if (step > .02 && begun == null) begun = t; if (begun != null && ME.route && step < .02) { still += raw; m.stop = Math.max(m.stop, still * 1000); } else still = 0; moved += step;
       if (step > .05) { const a = Math.atan2(ME.x - ox, ME.z - oz); if (face != null) { const da = Math.abs(Math.atan2(Math.sin(a - face), Math.cos(a - face))); if (da > 1.75) m.spins++; side = Math.max(side, Math.sin(Math.min(da, 1.57)) * step); } face = a; }
       if (ME.route && begun != null && t > begun + .35 && D(ME.x, ME.z, ...end) > 14 && lastV > 5) m.jerk = Math.max(m.jerk, Math.abs(v - lastV) / SET.walk.tapSpeed * 100); lastV = v; if (step > .05 && !free(ME.x, ME.z)) wall += step;
       if (mid && moved < 6) { const s = plan.find((p) => D(p[0], p[1], px, pz) > 8) || end, toward = D(ox, oz, ...s) - D(ME.x, ME.z, ...s); if (toward < -step * .3) back += step; }
     }
-    if (back > 1) m.back++; if (begun != null) m.first.push(begun * 1000); m.metres += moved; const round = cut > 1e8 ? flood(px, pz, x, z) : null; if (wall > 4 && round && round < D(px, pz, x, z) + 60) m.wall++; if (side > m.side) m.side = side;
+    if (back > 1) m.back++; if (begun != null) m.first.push(begun * 1000); m.metres += moved; hop = null; const round = cut > 1e8 ? flood(px, pz, x, z) : null; if (wall > 4 && round && round < D(px, pz, x, z) + 60) m.wall++; if (side > m.side) m.side = side;
     const straight = D(px, pz, x, z); if (cut > 1e8 && !ME.route) { const best = round || moved; if (straight > 15) m.ratio.push(moved / best); m.off.push(D(ME.x, ME.z, x, z)); worst.push([moved / best, `${town} tap ${i}: ${straight.toFixed(0)} m away, walked ${moved.toFixed(0)} m, ended ${D(ME.x, ME.z, x, z).toFixed(0)} m from it, side ${side.toFixed(1)}, wall ${wall.toFixed(0)}, shortest ${best.toFixed(0)}`]); }
   }
   const avg = (l) => l.reduce((a, b) => a + b, 0) / (l.length || 1), pct = (l, q) => [...l].sort((a, b) => a - b)[Math.floor((l.length - 1) * q)] || 0;

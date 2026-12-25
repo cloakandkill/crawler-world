@@ -26,7 +26,7 @@ function chart(x0, z0, x1, z1, pad = PAD) {
     const t = WM.ready(tx, ty), W = t?.data.walk; if (W) any = true; const xa = Math.max(i0, tx * WALK_N), xb = Math.min(i0 + w, (tx + 1) * WALK_N), ya = Math.max(j0, ty * WALK_N), yb = Math.min(j0 + h, (ty + 1) * WALK_N);
     for (let y = ya; y < yb; y++) { let k = (y - j0) * w + xa - i0, q = (y - ty * WALK_N) * WALK_N + xa - tx * WALK_N; for (let x = xa; x < xb; x++) c[k++] = W ? C[W[q++]] : 1; }
   }
-  return any ? { w, h, c, size: a.size, to: (x, z) => { const p = WM.cell(x, z); return [p.x - i0, p.y - j0]; }, back: (x, y) => [x0 + (x + i0 - a.x) * a.sx, z0 + (y + j0 - a.y) * a.sz] } : null;
+  return any ? { w, h, c, wall: cost.building, size: a.size, to: (x, z) => { const p = WM.cell(x, z); return [p.x - i0, p.y - j0]; }, back: (x, y) => [x0 + (x + i0 - a.x) * a.sx, z0 + (y + j0 - a.y) * a.sz] } : null;
 }
 /* what a straight line costs, in cells */
 function lineCost(M, ax, ay, bx, by, most = Infinity) { const l = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(l * 1.6)); let s = 0; for (let i = 0; i < n; i++) { const u = (i + .5) / n, x = Math.floor(ax + (bx - ax) * u), y = Math.floor(ay + (by - ay) * u); s += x < 0 || y < 0 || x >= M.w || y >= M.h ? 3 : M.c[y * M.w + x]; if (s * l / n > most) return Infinity; } return s * l / n; }
@@ -49,9 +49,9 @@ function tight(M, p) {
   while (i < p.length - 1) { let far = i + 1; for (let step = Math.min(p.length - 1 - i, 90); step > 1; step = Math.floor(step * .8)) { const j = i + step, was = sum[j] - sum[i]; if (lineCost(M, ...p[i], ...p[j], was * 1.03 + .3) <= was * 1.03 + .3) { far = j; break; } } out.push(p[far]); i = far; } return out;
 }
 /* rounds the corners, in metres */
-function rounded(p, r = O.cornerMetres) {
+function rounded(p, r = O.cornerMetres, hits = null) {
   const out = [p[0]]; for (let i = 1; i < p.length - 1; i++) {
-    const [ax, az] = p[i - 1], [bx, bz] = p[i], [cx, cz] = p[i + 1], l0 = Math.hypot(ax - bx, az - bz), l1 = Math.hypot(cx - bx, cz - bz), k = Math.min(r, l0 * .48, l1 * .48); if (k < .3) { out.push(p[i]); continue; }
+    const [ax, az] = p[i - 1], [bx, bz] = p[i], [cx, cz] = p[i + 1], l0 = Math.hypot(ax - bx, az - bz), l1 = Math.hypot(cx - bx, cz - bz), most = Math.min(r, l0 * .48, l1 * .48); let k = most; if (hits) while (k > .3 && hits(bx + (ax - bx) / l0 * k, bz + (az - bz) / l0 * k, bx + (cx - bx) / l1 * k, bz + (cz - bz) / l1 * k)) k *= .6; if (k < .3) { out.push(p[i]); continue; }
     const sx = bx + (ax - bx) / l0 * k, sz = bz + (az - bz) / l0 * k, ex = bx + (cx - bx) / l1 * k, ez = bz + (cz - bz) / l1 * k, bend = Math.abs(Math.atan2((bx - ax) * (cz - bz) - (bz - az) * (cx - bx), (bx - ax) * (cx - bx) + (bz - az) * (cz - bz))), n = Math.max(1, Math.ceil(bend / .16)); for (let q = 0; q <= n; q++) { const u = q / n, v = 1 - u; out.push([v * v * sx + 2 * u * v * bx + u * u * ex, v * v * sz + 2 * u * v * bz + u * u * ez]); }
   } out.push(p[p.length - 1]); return out;
 }
@@ -60,11 +60,12 @@ function offWall(M, b) { const at = (x, y) => (x < 1 || y < 1 || x >= M.w - 1 ||
 
 /* `heading`: the way somebody is already running, so a new tap bends their path instead of breaking it */
 export function findWay(x0, z0, x1, z1, { heading = null, enter = false } = {}) {
-  let pts = null; const d = Math.hypot(x1 - x0, z1 - z0); if (d < .5) return [[x1, z1]];
-  const M = chart(x0, z0, x1, z1); if (M) { const a = M.to(x0, z0), b = enter ? M.to(x1, z1) : offWall(M, M.to(x1, z1)), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (lineCost(M, ...a, ...b, l * 1.12 + 1) < Infinity) pts = [a, b]; else { const p = search(M, a, b); if (p) pts = tight(M, p); } if (pts) pts = pts.map((q) => M.back(...q)); }
+  let pts = null, hits = null; const d = Math.hypot(x1 - x0, z1 - z0); if (d < .5) return [[x1, z1]];
+  const M = chart(x0, z0, x1, z1); if (M) { const a = M.to(x0, z0), b = enter ? M.to(x1, z1) : offWall(M, M.to(x1, z1)), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (lineCost(M, ...a, ...b, l * 1.12 + 1) < Infinity) pts = [a, b]; else { const p = search(M, a, b); if (p) pts = tight(M, p); } if (pts) { pts = pts.map((q) => M.back(...q)); const wall = M.wall; hits = (...q) => { const a = M.to(q[0], q[1]), b = M.to(q[2], q[3]), n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2); for (let i = 1; i < n; i++) if (M.c[Math.floor(a[1] + (b[1] - a[1]) * i / n) * M.w + Math.floor(a[0] + (b[0] - a[0]) * i / n)] >= wall) return true; return false; }; } }
   if (!pts) { // far away: along the streets, with both ends and every corner tidied up over the chart
-    const r = streets(x0, z0, x1, z1), out = [[x0, z0]]; let i = 0; const line = [[x0, z0], ...r]; while (i < line.length - 1) { let far = i + 1; for (let j = Math.min(line.length - 1, i + 8); j > i + 1; j--) { const N = chart(...line[i], ...line[j], 2); if (!N) continue; const s = N.to(...line[i]), e = N.to(...line[j]); let was = 0; for (let q = i; q < j; q++) was += lineCost(N, ...N.to(...line[q]), ...N.to(...line[q + 1])); if (lineCost(N, ...s, ...e, was + 1) <= was + 1) { far = j; break; } } out.push(line[far]); i = far; } pts = out;
+    const r = streets(x0, z0, x1, z1), out = [[x0, z0]]; let i = 0; const leg = (a, b) => { const N = chart(...a, ...b, 14); if (!N) return [b]; const s = N.to(...a), e = N.to(...b), q = lineCost(N, ...s, ...e, Math.hypot(e[0] - s[0], e[1] - s[1]) * 1.12 + 1) < Infinity ? null : search(N, s, e); return q ? tight(N, q).slice(1).map((v) => N.back(...v)) : [b]; };
+    if (!enter) { const N = chart(x1, z1, x1, z1, 24); if (N) r[r.length - 1] = N.back(...offWall(N, N.to(x1, z1))); } const line = [[x0, z0], ...leg([x0, z0], r[0]), ...r.slice(1, -1), ...(r.length > 1 ? leg(r[r.length - 2], r[r.length - 1]) : [])]; while (i < line.length - 1) { let far = i + 1; for (let j = Math.min(line.length - 1, i + 8); j > i + 1; j--) { const N = chart(...line[i], ...line[j], 2); if (!N) continue; const s = N.to(...line[i]), e = N.to(...line[j]); let was = 0; for (let q = i; q < j; q++) was += lineCost(N, ...N.to(...line[q]), ...N.to(...line[q + 1])); if (lineCost(N, ...s, ...e, was + 1) <= was + 1) { far = j; break; } } out.push(line[far]); i = far; } pts = out;
   }
   if (heading && pts.length > 1) { const [ax, az] = pts[0], hx = Math.sin(heading.dir), hz = Math.cos(heading.dir), k = heading.metres, [bx, bz] = pts[1], l = Math.hypot(bx - ax, bz - az); if (l > k * 2 && (hx * (bx - ax) + hz * (bz - az)) / l > .25) pts.splice(1, 0, [ax + hx * k, az + hz * k]); }
-  pts = rounded(rounded(pts), 2.5); pts.shift(); return pts;
+  pts = rounded(rounded(pts, O.cornerMetres, hits), 2.5); pts.shift(); return pts;
 }
