@@ -18,7 +18,7 @@ async function setup(game) {
   document.head.append(UI.el('link', { rel: 'stylesheet', href: 'css/dev.css' })); REP.listen();
   const { g } = game;
   D = {
-    game, g, S, save, ST, ME, W, WM, UI, SV, CA, GI, CH, THREE, emit, on, sfx, wait, dist, gold, addGold, viewers, dirty, endFight, rested, testing, testOnline, DEV, setDev, LOOK, REP, CLOCK, PANEL, CONF, world: game.world, F: game.F, FL: game.FL, LT: game.LT, LS: game.LS, RO: game.RO, RM: game.RM, SC: game.SC, AG: game.AG, tools: [],
+    game, g, S, save, ST, ME, W, WM, UI, SV, CA, GI, CH, THREE, emit, on, sfx, wait, dist, gold, addGold, viewers, dirty, endFight, rested, testing, testOnline, DEV, setDev, LOOK, REP, CLOCK, PANEL, CONF, world: game.world, F: game.F, FL: game.FL, LT: game.LT, LS: game.LS, RO: game.RO, RM: game.RM, SC: game.SC, SY: game.SY, AG: game.AG, CU: game.CU, tools: [],
     C: { SET, MONSTERS, ITEMS, LOOT, ACH, FLOORS, GUIDES, ROOMS, LOOKS, LINES, CLASSES, SPECIES, SPELLS, STATS, VIEWERS, GOLD },
     say: (t, s) => UI.toast(t, s), view: game.view,
     mode: () => (ME.mode === 'gps' ? 'gps' : 'tap'),

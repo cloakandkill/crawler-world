@@ -7,13 +7,11 @@
      crawler-world/dev/backup     the real save as it was before devmode changed it (the last three times)
      crawler-world/dev/moments    test saves you kept    .../rest   see below
    ===================================================================== */
-import { S, save, replaceSave, fresh, KEY } from '../core/save.js'; import { DEV, setDev, testing, saveKey } from './flag.js'; import D from '../../content/devmode.js';
+import { S, save, replaceSave, fresh, KEY } from '../core/save.js'; import { DEV, setDev, testing, saveKey, asideKey } from './flag.js'; import D from '../../content/devmode.js';
 const P = 'crawler-world', AT = P + '/dev/', get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } }, json = (k, d) => { try { return JSON.parse(get(k)) ?? d; } catch (e) { return d; } };
-/* other things the game keeps on the phone outside the save (a walked map, say). They're set aside while testing and put
-   back after. Sign-in, the online copy's bookmark and the map's address stay as they are */
-const MINE = (k) => k.startsWith(P) && !k.startsWith(KEY) && !k.startsWith(P + '/dev') && !/cloud|later|account|auth|map-source|owner/i.test(k);
-const others = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (MINE(k)) o[k] = get(k); } } catch (e) { } return o; };
-function putBack() { const was = json(AT + 'rest', null); if (!was) return; for (const k of Object.keys(others())) if (!(k in was)) put(k, null); for (const [k, v] of Object.entries(was)) put(k, v); put(AT + 'rest', null); }
+/* other things the game keeps on the phone outside the save (a walked map, say). They're set aside while testing, and
+   js/dev/flag.js puts them back when the real save opens. Sign-in, the online copy's bookmark and the map's address stay as they are */
+const others = () => { const o = {}; try { for (const k of Object.keys(localStorage)) if (asideKey(k)) o[k] = get(k); } catch (e) { } return o; };
 
 /* reload and go on without the title screen. then = { open, start } for js/dev/main.js */
 export function again(then = {}, mode) { try { sessionStorage.setItem(AT + 'go', JSON.stringify({ mode, ...then })); } catch (e) { } location.reload(); return new Promise(() => { }); }
@@ -25,7 +23,7 @@ export async function toTest(text = JSON.stringify(S), then, mode) {
   await close(); if (!testing()) put(AT + 'rest', JSON.stringify(others())); if (!put(KEY + '/test', text)) throw new Error('This phone has no room for a second save');
   if (testing()) replaceSave(text); setDev({ on: true, slot: 'test' }); return again(then, mode);
 }
-export async function toReal(then, mode) { await close(); putBack(); setDev({ slot: 'real', online: false }); return again(then, mode); }
+export async function toReal(then, mode) { await close(); setDev({ slot: 'real', online: false }); return again(then, mode); }
 /* what the real save looks like, while a test copy is being played */
 export const realSave = () => json(KEY, null);
 export const about = (s) => (!s ? 'nothing yet' : !s.sceneDone ? 'a brand new game' : `level ${s.hero.level}, Floor ${s.floor.number}, ${s.bag.length} things`);

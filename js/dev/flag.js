@@ -14,4 +14,8 @@ const slot = DEV.on ? DEV.slot : 'real';       // fixed for as long as this page
 export const testing = () => slot === 'test';
 export const testOnline = () => testing() && !!DEV.online;
 export const saveKey = (key) => (testing() ? key + '/test' : key);
+/* what the game keeps on the phone outside the save (the map you've walked, say) is put aside when a test copy is made
+   (js/dev/saves.js) and goes back here, before anything has read it: nothing from the test can be written over it */
+export const asideKey = (k) => k.startsWith('crawler-world') && !k.startsWith('crawler-world/save-v1') && !k.startsWith(KEY) && !/cloud|later|account|auth|map-source|owner/i.test(k);
+if (!testing()) try { const t = localStorage.getItem(KEY + '/rest'); if (t) { const was = JSON.parse(t); for (const k of Object.keys(localStorage)) if (asideKey(k) && !(k in was)) localStorage.removeItem(k); for (const [k, v] of Object.entries(was)) localStorage.setItem(k, v); localStorage.removeItem(KEY + '/rest'); } } catch (e) { }
 export function setDev(change) { Object.assign(DEV, change); try { localStorage.setItem(KEY, JSON.stringify(DEV)); } catch (e) { } }

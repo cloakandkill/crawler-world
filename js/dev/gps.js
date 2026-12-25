@@ -12,4 +12,4 @@ export async function start(d) {
   real = Object.getOwnPropertyDescriptor(navigator, 'geolocation') || null; Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { watchPosition: (f) => { cbs.set(++n, f); f(fix()); return n; }, clearWatch: (i) => cbs.delete(i), getCurrentPosition: (f) => f(fix()) } });
   D.pretend = true; D.g.onGround = tap; timer = setInterval(step, 1000); await D.W.startGps();
 }
-export function off(d) { D = d; if (!D.pretend) return; clearInterval(timer); D.W.stopGps(); cbs.clear(); if (real) Object.defineProperty(navigator, 'geolocation', real); else delete navigator.geolocation; D.pretend = false; if (D.g.onGround === tap) D.g.onGround = null; if (D.hadGps) D.W.startGps(); }
+export function off(d) { D = d; if (!D.pretend) return; clearInterval(timer); D.W.stopGps(); cbs.clear(); if (real) Object.defineProperty(navigator, 'geolocation', real); else delete navigator.geolocation; D.pretend = false; if (D.g.onGround === tap) D.g.onGround = null; if (D.ME.tooFast) { D.ME.tooFast = false; D.emit('walk.resumed'); } if (D.hadGps) D.W.startGps(); }
