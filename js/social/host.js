@@ -1,7 +1,7 @@
 /* What the game offers the social part ("the host", listed in docs/SOCIAL.md), and small things the
    social part changes in the game: perks, pictures, rewards. Only js/social/start.js uses this file. */
 import { S, save, extra } from '../core/save.js'; import { emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as LT from '../systems/loot.js'; import { viewers } from '../systems/show.js'; import { gold, addGold, amount } from '../systems/gold.js';
-import { visible } from '../core/visible.js'; import { snap, itemPic } from '../view/snap.js'; import { makeHero, lookOf } from '../view/hero.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import THEME from '../../content/theme.js'; import { hash32, clamp } from '../util.js';
+import { visible } from '../core/visible.js'; import { snap, itemPic } from '../view/snap.js'; import { makeHero, lookOf } from '../view/hero.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import THEME from '../../content/theme.js'; import { hash32, clamp } from '../util.js'; import { testing } from '../dev/flag.js'; import DEVMODE from '../../content/devmode.js';
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CARDS = ['pink', 'acid', 'cyan', 'amber', 'green', 'red'].filter((c) => THEME.inks[c]);
 export const store = () => extra('social', {});
 export const code = () => (store().code ||= Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => LETTERS[x % LETTERS.length]).join(''));
@@ -22,7 +22,7 @@ function boxOf(box, tier) { const B = LOOT.boxes[box]; if (!B) return null; cons
 
 export function makeHost(game, { toast, badge, opened, ready }) {
   return {
-    me: () => ({ name: S.hero.name || 'Crawler', code: code(), level: S.hero.level, floor: S.floor.number, viewers: viewers(), gold: gold(), hp: clamp(Math.round(ST.healthShare()), 0, 100), weapon: ST.weapon() ? ST.defOf(ST.weapon()).name : 'Bare hands', look: lookOut(S.hero.look), cls: '' }),
+    me: () => ({ name: (testing() ? DEVMODE.online.mark : '') + (S.hero.name || 'Crawler'), code: code(), level: S.hero.level, floor: S.floor.number, viewers: viewers(), gold: gold(), hp: clamp(Math.round(ST.healthShare()), 0, 100), weapon: ST.weapon() ? ST.defOf(ST.weapon()).name : 'Bare hands', look: lookOut(S.hero.look), cls: '' }),
     gold: addGold,
     bag: () => S.bag.filter((i) => !worn(i.id) && !i.loved && known(i)).map((i) => ({ iid: i.id, ...describe(i) })),
     takeItem(iid) { const it = ST.byId(iid); if (!it) return null; for (const [slot, id] of Object.entries(S.worn)) if (id === iid) LT.takeOff(slot); S.bag = S.bag.filter((x) => x.id !== iid); save(); return raw(it); },
