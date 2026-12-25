@@ -1,16 +1,16 @@
 /* What the game offers the social part ("the host", listed in docs/SOCIAL.md), and small things the
    social part changes in the game: perks, pictures, rewards. Only js/social/start.js uses this file. */
 import { S, save, extra } from '../core/save.js'; import { emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as LT from '../systems/loot.js'; import { viewers } from '../systems/show.js'; import { gold, addGold, amount } from '../systems/gold.js';
-import { visible } from '../core/visible.js'; import { snap, itemPic } from '../view/snap.js'; import { makeHero, lookOf } from '../view/hero.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import THEME from '../../content/theme.js'; import { hash32, clamp } from '../util.js';
+import { visible } from '../core/visible.js'; import { snap, itemPic } from '../view/snap.js'; import { makeHero, lookOf } from '../view/hero.js'; import { slim } from '../customize/look.js'; import SET from '../../content/settings.js'; import LOOT from '../../content/loot-boxes.js'; import THEME from '../../content/theme.js'; import { hash32, clamp } from '../util.js';
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CARDS = ['pink', 'acid', 'cyan', 'amber', 'green', 'red'].filter((c) => THEME.inks[c]);
 export const store = () => extra('social', {});
 export const code = () => (store().code ||= Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => LETTERS[x % LETTERS.length]).join(''));
 /* ---------- pictures: drawn once by the game, then put into every <img data-pic> that waits for them ---------- */
 const pics = new Map();
 function pic(key, make, size, extra = '') { if (!pics.has(key)) { pics.set(key, ''); make().then((u) => { pics.set(key, u); if (u) document.querySelectorAll(`img[data-pic="${key}"]`).forEach((i) => { i.src = u; }); }); } const u = pics.get(key); return `<img data-pic="${key}" alt="" width="${size}" height="${size}" ${extra}${u ? ` src="${u}"` : ''}>`; }
-/* a look travels as a map: { id } for a ready-made hero, or the whole recipe for a customised one */
-export const lookOut = (l) => (!l ? null : typeof l === 'string' ? { id: l } : l), lookIn = (l) => (l && Object.keys(l).length > 1 ? l : lookOf(l?.id));
-const face = (look, size, uid) => { const L = lookIn(look), id = L.id && lookOf(L.id) === L ? L.id : hash32(JSON.stringify(L)).toString(36); return `<span class="cwFace" style="width:${size}px;height:${size}px;background:var(--ink-${CARDS[hash32(String(uid || id)) % CARDS.length]})">${pic('face-' + id, () => snap('f:' + id, () => makeHero(L), { yaw: .25, face: true, zoom: .8 }), size)}</span>`; };
+/* a look travels as a map: what differs from the plain hero (slim in js/customize/look.js). { id } is an old ready-made one */
+export const lookOut = (l) => (!l ? null : slim(l)), lookIn = (l) => lookOf(l && Object.keys(l).length > 1 ? l : l?.id);
+const face = (look, size, uid) => { const L = lookIn(look), id = hash32(JSON.stringify(L)).toString(36); return `<span class="cwFace" style="width:${size}px;height:${size}px;background:var(--ink-${CARDS[hash32(String(uid || id)) % CARDS.length]})">${pic('face-' + id, () => snap('f:' + id, () => makeHero(L, {}, { detail: 'map' }), { yaw: .35, face: true, pitch: .04 }), size)}</span>`; };
 /* ---------- things ---------- */
 const raw = (it) => ({ item: it.item, tier: it.tier, level: it.level });
 const known = (r) => !!(r && typeof r.item === 'string' && ST.defOf(r) && Object.hasOwn(LOOT.tiers, r.tier));
