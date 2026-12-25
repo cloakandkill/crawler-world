@@ -11,7 +11,7 @@
 |---|---|
 | `intro` | what the Showrunner says on arrival |
 | `levels: [1, 6]` | monster levels; they follow yours inside these limits |
-| `timerDays` | days you *play* before the floor closes. Leave out for no timer |
+| `timerDays` | days you *play* before the floor closes. Leave out for no timer. What each day brings is in `content/days.js` ([The days of a floor](DAYS.md)): one card for each day |
 | `monsters` | who lives here; a bigger number = more often |
 | `spawns` | how many at once, how far away, how often a far too strong one (`dareChance`) |
 | `fights` | optional: `speed`, `window`, `fakes` make every fight on this floor harder or easier to dodge (1 = normal) |
@@ -43,6 +43,8 @@ rules: [
 | `bosses` | bosses on their own street corners |
 | `roamers` | mini-bosses that walk the streets and come over when they see you: `{ use: 'roamers', list: ['gerbil_wheel'], ring: [90, 230], speed: 7, sees: 75, waits: 45, backAfterMinutes: 25 }` |
 | `settlements` | villages with a gate, a ring of lamps and no monsters inside; the gate leads to a Safe Room with `settlement: true` |
+
+Any block can wait for a later day of the floor: `fromDay: 6`.
 
 What each number means is at the top of its file in `js/rules/`.
 

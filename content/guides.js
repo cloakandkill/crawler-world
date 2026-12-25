@@ -64,7 +64,8 @@ export default {
         { say: 'See that number up there? Folk watching. They like nerve: close shaves, big monsters, bare hands. Enough of them, and somebody rich sends a Patron Box.', glow: 'viewers' },
       ] },
       { id: 'stairs', name: 'The timer and the Stairwell', about: 'Seven days of playing to find the stairs. Someone owns them.', steps: [
-        { say: 'You’ve seven days on this floor, and only days you play count. Find the Stairwell before then. The arrow knows the way.', glow: 'goal' },
+        { say: 'You’ve seven days on this floor, and only days you play count. The Stairwell’s the way down. The arrow knows where it is.', glow: 'goal' },
+        { say: 'But don’t dash off, love. Every day here brings a bigger crowd, better boxes and something new. Tap the day, top left, and see.', glow: 'day' },
         { say: 'Whoever’s sitting on the stairs thinks they own them. Be level three before you argue. And watch the real road, not just this one.' },
       ] },
     ],
@@ -90,6 +91,7 @@ export default {
       { id: 'dead_end', name: 'The way down', about: 'There’s a wall on the stairs. It has opinions.', steps: [
         { say: 'You’ve eight days down here. The Stairwells are on my map, but there’s a wall sitting on them. The Dead End. It moves.', glow: 'goal' },
         { say: 'It’s level thirteen. I’d want to be eleven, with something heavy. Or something that goes bang. I never said that.' },
+        { say: 'No hurry, though. The good stuff turns up late, same as the buses. Tap the day, top left. It’s all written down.', glow: 'day' },
       ] },
     ],
   },
