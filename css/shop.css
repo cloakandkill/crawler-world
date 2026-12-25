@@ -1,0 +1,41 @@
+/* The keeper's counter (js/ui/shop.js). Colours and letters come from content/theme.js as --names. */
+.sheet.shop { top: 33%; padding: 0 14px calc(env(safe-area-inset-bottom) + 92px); box-shadow: 0 -5px 0 var(--ink-black), 0 -8px 0 var(--ink-cyan); overflow: hidden auto; }
+.sheet.shop::before { position: absolute; }
+/* the room and your health stay in view above it; the rest of the display steps aside */
+#ui:has(.sheet.shop) :is(#goal, #day, #live, #dock, #d-social, #credit, #tags) { visibility: hidden; }
+.shop .counter { display: grid; gap: 10px; }
+
+/* the keeper talking */
+.talk { position: sticky; top: 0; z-index: 2; margin: 0 -14px; padding: 20px 16px 12px 96px; min-height: 82px; text-align: left; background: var(--ink-black); box-shadow: 0 3px 0 var(--sc); display: flex; align-items: center; width: auto; }
+.talk img { position: absolute; left: 6px; bottom: 3px; width: 84px; height: 84px; object-fit: contain; object-position: bottom; }
+.talk .who { position: absolute; left: 92px; top: 6px; background: var(--sc); color: var(--ink-black); padding: 4px 7px 3px; border-radius: 3px; transform: rotate(-2deg); }
+.talk .txt { font: 500 16px/1.28 var(--font-text); padding-top: 10px; } .talk.new .txt { animation: up .22s cubic-bezier(.2, 1.6, .5, 1); }
+
+#ui:has(.sheet.shop) #me { pointer-events: none !important; }
+
+/* gold */
+.coins { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font: 400 20px/1 var(--font-head); } .coins b { font-weight: 400; } .coin { width: 1.15em; height: 1.15em; flex: none; }
+.purse { position: absolute; z-index: 9; right: 10px; top: calc(env(safe-area-inset-top) + 10px); background: var(--ink-black); border-radius: var(--corner); padding: 9px 12px 7px; box-shadow: 3px 4px 0 rgba(12, 8, 13, .55); pointer-events: none !important; } .purse .coins { font-size: 25px; color: var(--ink-amber); } .purse.spent { animation: spent .45s; } @keyframes spent { 30% { transform: scale(1.22) rotate(-4deg); } }
+
+/* the menu */
+.dish { width: 58px; height: 58px; flex: none; margin: -5px 0; } .food { padding: 8px 12px 8px 8px; gap: 10px; } .food:active, .special:active { transform: translate(2px, 3px); }
+.does { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 4px; } .does i { font: 700 14px/1.15 var(--font-text); font-style: normal; color: var(--ink-green); } .does .stamina { color: var(--ink-acid); } .does .mana { color: var(--ink-cyan); } .does .boost { color: var(--ink-orange); background: none; padding: 0; }
+.own { font: 400 16px/1 var(--font-head); background: var(--ink-plum); padding: 5px 7px 3px; border-radius: 3px; } .poor .coins { color: var(--ink-ash); } .poor .coin { filter: grayscale(1) brightness(.7); }
+.special { position: relative; display: flex; align-items: center; gap: 10px; text-align: left; margin-top: 12px; padding: 16px 12px 11px 8px; background: var(--ink-plum); border-radius: var(--corner); box-shadow: 0 0 0 3px var(--loud), 5px 6px 0 3px var(--ink-black); } .special .dish { width: 78px; height: 78px; } .special .g { flex: 1; min-width: 0; } .special .head { font-size: 20px; } .special small { display: block; margin-top: 4px; font: 500 13px/1.2 var(--font-text); color: var(--ink-ash); }
+.special .kick { position: absolute; left: 10px; top: -13px; background: var(--loud); color: var(--ink-black); font: 400 17px/1 var(--font-head); padding: 5px 9px 3px; border-radius: 3px; transform: rotate(-2deg); } .special .pay { display: grid; justify-items: end; gap: 4px; } .special s { font: 400 15px/1 var(--font-head); color: var(--ink-ash); } .special.gone { filter: grayscale(1) brightness(.75); }
+/* dishes in the Bag and in quick slots */
+.dish.small { width: 44px; height: 44px; margin: -4px -4px -4px -6px; } .qs .dish { width: 32px; height: 32px; margin: -4px 0; }
+
+.shop .boost:not(i) { display: flex; gap: 8px; align-items: center; background: var(--ink-orange); color: var(--ink-black); font: 700 14px/1.25 var(--font-text); padding: 8px 11px; border-radius: var(--corner); }
+.shoptabs { display: flex; gap: 8px; } .shoptabs:empty { display: none; } .shoptabs button { flex: 1; min-height: 44px; font: 400 17px/1 var(--font-head); background: var(--ink-night); border-radius: var(--corner); } .shoptabs button.on { background: var(--loud); color: var(--ink-black); }
+
+/* one dish, big */
+.shop .detail { --tc: var(--loud); padding: 16px 16px calc(env(safe-area-inset-bottom) + 14px); gap: 10px; box-shadow: 0 -4px 0 var(--tc), 0 -40px 0 40px rgba(12, 8, 13, .55); max-width: none; } .shop .detail .dish { width: 104px; height: 104px; margin: 0; } .shop .detail p { font: 500 15px/1.3 var(--font-text); margin-top: 6px; }
+.shop .note { font: 700 15px/1.25 var(--font-text); color: var(--ink-ash); } .shop .note.bad { color: var(--ink-red); }
+.many { display: flex; align-items: center; gap: 8px; } .many b { min-width: 28px; text-align: center; font: 400 26px/1 var(--font-head); } .step { width: 50px; height: 50px; display: grid; place-items: center; background: var(--ink-night); border-radius: var(--corner); font: 400 28px/1 var(--font-head); } .step[disabled] { opacity: .35; } .many .btn { flex: 1; margin-left: 6px; } .shop .detail .acts .btn { padding-inline: .5em; } .shop .detail .acts .btn:first-child { flex: .55; }
+.shop .btn .coins { font-size: inherit; } .shop .btn[disabled] { filter: grayscale(1) brightness(.6); }
+/* what you just got */
+.gain { position: absolute; left: 50%; top: 24%; width: max-content; max-width: 90vw; transform: translateX(-50%) rotate(-3deg); font: 400 31px/1 var(--font-head); color: var(--ink-green); text-shadow: var(--edge); animation: gain 1.5s forwards; pointer-events: none !important; z-index: 10; } .gain.bag { color: var(--ink-amber); } @keyframes gain { 0% { opacity: 0; scale: .5; } 15% { opacity: 1; scale: 1.15; } 25% { scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -46px; } }
+.calm .gain { animation: none; } .calm .purse.spent, .calm .talk.new .txt { animation: none; }
+/* a wide screen: the menu stands beside the keeper */
+@media (min-aspect-ratio: 1/1) { .sheet.shop { top: 0; left: 50%; } .shop .detail, .sheet.shop .foot { left: 50%; } .purse { right: calc(50% + 14px); } .gain { left: 25%; } }

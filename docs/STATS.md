@@ -73,6 +73,7 @@ strong_tea: { name: 'Strong Tea', stamina: .3, heals: .1, boost: { minutes: 10, 
 ```
 `heals`, `stamina`, `mana` are shares of the bar. A boost wears off after real minutes; having the same one again starts its time over
 instead of adding up. `shop: true` without `chance` keeps it out of Loot Boxes. They all show in the Bag under Snacks and fit in quick slots.
+What Safe Room keepers sell is written the same way, in `content/food.js`: [ADD-FOOD.md](ADD-FOOD.md). Only one food boost runs at a time: a new one takes the old one's place.
 
 ## For code
 `js/core/stats.js`, imported as `ST`:

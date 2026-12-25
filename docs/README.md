@@ -15,6 +15,7 @@ reload the game.
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
 | change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
+| change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
 | change what the Showrunner says | `content/showrunner.js` | (at the top of the file) |
 | add a guide or a lesson | `content/guides.js` | [Add a guide](ADD-A-GUIDE.md) |
@@ -37,6 +38,7 @@ At the top of `content/settings.js`, one line each:
 - [`looks.html`](../looks.html): every floor's look on a made-up town, and a **Flatten** button
 - [`rooms.html`](../rooms.html): walk around every Safe Room
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
+- [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
 - Add to the game's address: `?town=demo` for a made-up town, `?at=48.8584,2.2945` to start
