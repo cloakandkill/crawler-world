@@ -63,7 +63,7 @@ export class FlatRenderer {
 
   /* ---------- a thing: move its points to the screen, then paint its triangles ---------- */
   mesh(o) {
-    const g = o.geometry, mats = [].concat(o.material); if (mats[0].isShaderMaterial) return 0; const P = g.attributes.position, n = P.count; if (this.xyz.length < n * 3) { this.xyz = new Float32Array(n * 3); this.clip = new Float32Array(n * 4); }
+    const g = o.geometry, mats = [].concat(o.material); if (mats[0].isShaderMaterial) return 0; if (mats[0].userData.hero) o.onBeforeRender(); const P = g.attributes.position, n = P.count; if (this.xyz.length < n * 3) { this.xyz = new Float32Array(n * 3); this.clip = new Float32Array(n * 4); }
     if (o.isInstancedMesh) { let k = 0; const base = o.matrixWorld.clone(), one = new THREE.Matrix4(), cs = o.instanceColor; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, one); if (Math.abs(one.elements[0]) + Math.abs(one.elements[1]) + Math.abs(one.elements[2]) < 1e-6) continue; this.place(P, _w.multiplyMatrices(base, one)); k += this.paint(g, mats, o, cs ? [cs.getX(i), cs.getY(i), cs.getZ(i)] : null); } return k; }
     if (o.isSkinnedMesh) this.bend(o, P); else if (g.attributes.aC && FLAT.uClock.value > -50) this.collapse(o, P, g.attributes.aC); else this.place(P, o.matrixWorld); return this.paint(g, mats, o, null);
   }

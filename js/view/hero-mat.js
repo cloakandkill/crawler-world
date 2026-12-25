@@ -51,7 +51,7 @@ function ramp() {
 }
 export function heroMat() {
   const L = HERO_INK, m = new THREE.MeshToonMaterial({ gradientMap: ramp() }); m.userData.hero = true;
-  m.uniformsHero = { tFace: { value: null }, tSkin: { value: null }, uTile: { value: new THREE.Vector4(0, 0, .5, 1 / 3) }, uPat: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1, 1, 1, 0)) }, uGrime: { value: 0 }, uGore: { value: 0 }, uGrimeC: { value: new THREE.Color('#4a3428') } };
+  m.uniformsHero = { tFace: { value: null }, tSkin: { value: null }, uTile: { value: new THREE.Vector4(0, 2 / 3, .5, 1 / 3) }, uPat: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1, 1, 1, 0)) }, uGrime: { value: 0 }, uGore: { value: 0 }, uGrimeC: { value: new THREE.Color('#4a3428') } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, m.uniformsHero, DOTS); sh.vertexShader = VERT + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vA = vec4(cA.rgb * (cA.rgb * (cA.rgb * .305306011 + .682171111) + .012522878), floor(cA.a * 255. + .5)); vB = vec4(cB.rgb * (cB.rgb * (cB.rgb * .305306011 + .682171111) + .012522878), floor(cB.a * 255. + .5)); vS = vec4(aS.x * 2. - 1., aS.y, floor(aS.zw * 255. + .5)); vF = aF * 8.; vRest = position; vRestN = normal; uUp = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);`);
     sh.fragmentShader = DOTS_HEAD + UNI_FRAG_HEAD.replace('varying vec4 vC2; varying vec3 vSurf; ', '') + FRAG + sh.fragmentShader
