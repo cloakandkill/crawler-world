@@ -178,5 +178,7 @@ SY.start({ show: SC.show, settings: menu, lookAtGoal: () => (VIEW === 'room' ? R
 window.crawler = { S, ME, WT: W, FL, WM, AGG, world, arena, g, LOG, emit, LT, F, LS, UI, RO, RM, act, enterRoom, startFight, tapAt, reachFor, descend, gainXp, view: () => VIEW, save, CU, look: () => JSON.stringify(S.hero.look) };
 /* boss maps and the Map screen */
 import('./ui/mapscreen.js').then((m) => m.join(window.crawler)).catch((e) => console.warn('[maps]', e));
+/* skills that grow as you use them */
+import('./ui/skills.js').then((m) => m.join(window.crawler)).catch((e) => console.warn('[skills]', e));
 /* friends, parties, guilds and online saves. Without firebase-config.js filled in, the game plays alone */
 const joined = import('./social/start.js').then((m) => m.join(window.crawler)).catch((e) => console.warn('[social]', e)); g.beforeStart.push(() => Promise.race([joined, wait(9)]));
