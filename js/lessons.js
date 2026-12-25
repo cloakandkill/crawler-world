@@ -24,7 +24,8 @@ async function skipAll(id) { L.hold = false; L.on = L.step = L.goal = null; ++L.
 export async function play(id, lessonId, token) {
   const my = token || ++L.token, l = GUIDES[id].lessons.find((x) => x.id === lessonId), again = !token; L.on = lessonId; L.hold = false;
   for (let i = 0; i < l.steps.length; i++) { const s = l.steps[i];
-    if (s.already && !again && already[s.already]()) continue; if (!s.inFight) await clear(my); if (my !== L.token) return 'gone'; quietShow(8); let hit = null; const done = s.until ? new Promise((ok) => { const off = on(s.until, (f) => { if (allFit(f, s.if)) { off(); hit = true; ok('did'); } }); }) : null;
+    if (s.already && !again && already[s.already]()) continue; let hit = false; const done = s.until ? new Promise((ok) => { const off = on(s.until, (f) => { if (allFit(f, s.if)) { off(); hit = true; ok('did'); } }); }) : null;
+    if (!s.inFight) await clear(my); if (my !== L.token) return 'gone'; if (hit || (s.already && !again && already[s.already]())) continue; quietShow(8);
     if (s.do?.spawn) G.practice(s.do.spawn, s.do.level || 1, s.do.easy); if (s.do?.give) giveBox(s.do.give, GUIDES[id].short); if (again && s.glow === 'boxes' && !S.boxes.length) giveBox(['adventurer', 'bronze'], 'From ' + GUIDES[id].short); L.step = s; UI.glow(s.glow || null); L.goal = s.goal ? { text: s.goal, point: s.do?.point || (s.do?.spawn || s.inFight ? 'practice' : null) } : null;
     if (s.do?.point) setTimeout(() => G.lookAtGoal(), 300);
     if (s.inFight) { let off; const lost = new Promise((ok) => { off = [on('fight.lost', () => ok('lost')), on('fight.fled', () => ok('lost'))]; }), r = await Promise.race([done, lost, gone(my)]); off.forEach((f) => f()); if (r === 'gone') return 'gone'; if (r === 'lost') i -= 2; continue; }
