@@ -15,7 +15,7 @@ export function daysScreen() {
   return sheet({ title: last ? 'Last day' : `Day ${n}`, body: el('div.rows', { style: 'gap:14px' },
     el('div.panel.today', {}, el('div.sec', {}, el('div.head', { style: 'font-size:26px' }, c.name), skulls(c.danger)), c.say || c.tease ? el('p', {}, c.say || c.tease) : null, brings(c, d)),
     last ? el('div.panel.warn', {}, icon('clock'), el('div', {}, S.beaten[d.number] || !d.boss ? W.lastDay : W.lastShut)) : null,
-    open.length ? [el('div.label.dim', {}, open.length === 1 ? W.request : W.request + 's'), open.map(ask)] : null,
+    open.length ? [el('div.label.dim', {}, open.length === 1 ? W.request : W.request + 's'), ...open.map(ask)] : null,
     el('div.label.dim', {}, `The ${all.length} days of ${d.name}`), el('div.rows', { style: 'gap:6px' }, all.map(line)), el('p.dim', {}, W.counts)) });
 }
 /* at an open Stairwell */
