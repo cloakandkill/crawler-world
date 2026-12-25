@@ -32,6 +32,7 @@ After any change, run `node tools/check_social.mjs`. It lists misspelled rewards
 - **Favorites:** three to give. Everyone who picked you adds to your lowest Viewer Count.
 - **Chat:** with friends, your party and your guild. Text, emotes and stickers. Links can't be tapped.
 - **Party:** up to six. Health bars, level, weapon, a chat, and titles that only the leader gives. When one of you beats a boss, clears a floor or earns an achievement, the others get a cut, also if they were away.
+- **Going to each other:** through Backstage, the curtain in every Safe Room, to the Safe Room nearest a party member. Its own page: [PARTY-TELEPORT.md](PARTY-TELEPORT.md).
 - **Trades:** offer, answer, yes. Up to three things and gold on each side, at any distance.
 - **Fan Box vote:** friends pick one of three prizes for an hour. A tie, or no votes, is your pick.
 - **Top Ten:** players this week, your friends, guilds, and deepest floor. The Top Ten get a Patron Box on their next visit after the week ends.
@@ -72,6 +73,7 @@ Anywhere a file says `reward`, you can use one or more of these:
 - **While you're seen:** only while the game is open and somebody is playing. Closing it or switching apps takes you off the map at once. If the phone dies or loses its connection, it takes `nearby.minutes`.
 - **Everyone else gets a rough square** about 150 metres wide. The phone works it out before anything is sent, and keeps the same square until you're well outside it, so watching for a long time gives away nothing more. On the map you stand at a made-up spot inside it.
 - **Friends get the exact spot**, and it only leaves the phone while a friend is close by. The Firebase rules let nobody else read it. A second switch turns it off.
+- **Your party** is apart from both. With the switch "Let my party come to me" on, people in your party right now can see where the Safe Room nearest you is, and your exact spot while you're close to each other. It works while you're hidden from everyone else. Everybody is asked once, when they're first in a party with somebody, and it's off until they say yes.
 - **Hidden** also means nobody sees that you're playing. Friends can still write, and your name stays on the Top Ten.
 - **Blocking works both ways:** you two disappear for each other on the map, in search, chats, trades, invites and lists. In a party or guild you share, each is a "Hidden crawler" to the other. The friendship and its chat are deleted, and open trades are called off.
 - **Everyone signed in** can look up your name, code, level, floor, Viewer Count, look, guild name and, unless you're hidden, roughly when you last played. Never your email.
@@ -149,6 +151,7 @@ await SOC.stop();                     // before signing out
 | `showItem(data)` | `{ name, sub, tier, icon }`, or `null` |
 | `give(reward, why)` | hands out a reward line and gives back a short text like "25 gold" |
 | `visible()` | whether other players may see you |
+| `nearDoor(metres)`, `route()`, `trip()` | the closest Safe Room, the way you're walking by tapping, and the visit you're on. For Backstage |
 | `inSafeRoom()`, `busy()` | true or false. `busy` means in a fight |
 | `store()`, `save()` | an object inside the save for the social part, and saving it |
 | `toast(text)`, `badge(n)`, `emit(event, facts)` | a notice, the number on the Social button, an event for the Showrunner |

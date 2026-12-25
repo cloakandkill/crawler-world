@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid #23e5e8;outline-offset:3px}
 small{display:block;margin-top:5px;font-size:14px;color:var(--ash);overflow-wrap:anywhere}
 textarea{width:100%;height:160px;margin-top:10px;font:14px/1.4 monospace;background:var(--plum);color:var(--bone);border:0}
 </style></head><body>
-<header><h1>Crawler World<br>Firebase setup</h1><p>Steps 1 to 4 and step 6 were done on December 25. Only step 5, Connect the game, is left. The rest is here for later changes or a fresh start.</p></header>
+<header><h1>Crawler World<br>Firebase setup</h1><p>All of this was done on December 25. When an update brings new rules, only the last step is needed: put in the rules and publish. The rest is here for a fresh start.</p></header>
 <main><ol class="steps">${steps.map(([t, b]) => `<li><b class="t">${t}</b>${b}</li>`).join('')}<li><b class="t">Put in the rules</b>Open the ${A(C + 'project/_/firestore/rules', 'Firestore Rules editor')} and pick Crawler World, not EPIC. Clear the editor. Then copy part 1 below and paste it there, and do the same with each next part, always at the very end.</li></ol>
 <h2>The rules, in ${parts.length} parts</h2><div id="parts"></div>
 <h2>Check, then publish</h2><p>The editor should show <b>${lines.length} lines</b>, give or take an empty one at the end. The first is <code>rules_version = '2';</code> and the last is a single <code>}</code>. Then tap <b>Publish</b>.</p>

@@ -57,6 +57,8 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `scene.finished`, `scene.skipped` | `scene`, `replay` |
 | `walk.arrived`, `walk.tooFast`, `walk.resumed` | |
 | `gold.earned` | `gold`, `from` (only the purse, see SOCIAL.md) |
+| `party.jump`, `party.home` | `name` (whose place), `floors` (1 when it's on another floor) · `name` |
+| `party.visited`, `party.door` | `name` (who came to you) · `open` (the switch was changed) |
 | `friend.added`, `party.joined`, `guild.founded` … | with online play on. The whole list is in [SOCIAL.md](SOCIAL.md) |
 | `idle` | nothing has happened for a while |
 
@@ -80,6 +82,7 @@ mine.friends.push('abc'); save();
 | `boxes` | unopened: `{ id, box, tier, why }` |
 | `floor` | `number`, `playDays`, `cleared`, … |
 | `achievements`, `viewers`, `stats`, `settings`, `guide` | as named |
+| `trip` | only while you're visiting a party member: where, and where home is (`js/systems/trip.js`) |
 | `ext` | one drawer for each thing that joins later |
 
 Give boxes with `giveBox([box, tier], why)` and items with `addItem({ item, tier, level })` from

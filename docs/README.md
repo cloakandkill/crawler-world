@@ -32,6 +32,7 @@ reload the game.
 | timers, tap to walk, walking, camera, fight difficulty | `content/settings.js` | (at the top of the file) |
 | change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
 | change guild prices, ranks, upgrades, contracts | `content/guilds.js` | [Guilds](GUILDS.md) |
+| change Backstage, the way to party members: its words, the corridor, how long a visit lasts | `content/backstage.js`, `party.come` in `content/social.js` | [Party teleport](PARTY-TELEPORT.md) |
 | set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
 | write what's new in an update | `content/patch-notes/` | [Patch notes](PATCH-NOTES.md) |
 | hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
@@ -46,6 +47,7 @@ At the top of `content/settings.js`, one line each:
 - [`looks.html`](../looks.html): every floor's look on a made-up town, and a **Flatten** button
 - [`rooms.html`](../rooms.html): walk around every Safe Room
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
+- [`backstage.html`](../backstage.html): the Backstage screen with made-up party members, and the corridor
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
 - [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth

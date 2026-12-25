@@ -8,6 +8,7 @@ rules_version = '2';
 //   blocks/{uid}             who you blocked (only you) · blockedBy/{uid}: who hid themselves from you
 //   here/{uid}               where you roughly are, while you play and want to be seen (everyone signed in)
 //   spots/{uid}              your exact spot (friends only)
+//   mates/{uid}              the way to you for your party: the Safe Room nearest you, and your spot once somebody came
 //   invites/{k_group_uid}    an invite to a party (p) or guild (g)
 //   parties/{id}             name, leader, members, titles, health; /msgs chat
 //   guilds/{id}              name, crest, members, ranks, vault, hall, renown (anyone signed in may look)
@@ -182,6 +183,29 @@ service cloud.firestore {
       allow get: if isMe(uid) || (signedIn() && od().x > now() && areFriends(uid, me()));
       allow create, update: if isMe(uid) && nd().keys().hasOnly(['c', 'x']) && nd().c is string && nd().c.matches('^[0-9b-hjkmnp-z]{9}$')
         && nd().x is timestamp && nd().x > now() && nd().x <= now() + secs({{nearby.exactSeconds}});
+      allow delete: if isMe(uid);
+    }
+
+    /* ---------- the way to you, for your party ----------
+       p = the party · d, r = the place and kind of the Safe Room nearest you (empty = nobody may come) · f = your floor
+       c = your exact spot, only while a party member is close by, and w = the way you're walking
+       h = whose place you're visiting. Whoever that player blocked can't read this either, or it would give them away.
+       Read by people in that same party right now, never by a blocked one. Runs out in minutes. */
+    match /mates/{uid} {
+      function apart(a, b) { return blocked(a, b) || blocked(b, a); }
+      function mayCome(m) {
+        let ids = party(m.p).ids;
+        return uid in ids && me() in ids && !apart(uid, me())
+          && (m.h == '' || m.h == me() || (m.h in ids && !apart(m.h, me())));
+      }
+      allow get: if signedIn() && (isMe(uid) || resource == null || (od().x > now() && mayCome(od())));
+      allow create, update: if isMe(uid) && nd().keys().hasOnly(['p', 'x', 'f', 'd', 'r', 'c', 'w', 'h'])
+        && str(nd().p, 1, 40) && me() in party(nd().p).ids
+        && nd().x is timestamp && nd().x > now() && nd().x <= now() + secs({{party.comeSeconds}})
+        && nd().f is int && nd().f >= 1 && nd().f <= 18
+        && nd().d is string && nd().d.matches('^([0-9b-hjkmnp-z]{9})?$') && nd().r is string && nd().r.matches('^[a-z0-9_]{0,24}$')
+        && nd().c is string && nd().c.matches('^([0-9b-hjkmnp-z]{9})?$') && nd().w is string && nd().w.matches('^([0-9b-hjkmnp-z]{9}){0,20}$')
+        && nd().h is string && (nd().h == '' || (nd().h != me() && nd().d == '' && nd().h in party(nd().p).ids));
       allow delete: if isMe(uid);
     }
 
