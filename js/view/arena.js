@@ -3,7 +3,7 @@
    floor's ink, a spotlight, and a wall of eyes watching.
    js/fight.js says what happens; this file only acts it out.
    ===================================================================== */
-import * as THREE from 'three'; import THEME, { ink } from '../../content/theme.js'; import MONSTERS from '../../content/monsters.js'; import ITEMS from '../../content/items.js'; import LOOT from '../../content/loot-boxes.js'; import { Sky } from './sky.js'; import { Fx } from './fx.js'; import { sculpt, playAnim } from './models.js'; import { makeHero, itemModel, dropHero } from './hero.js'; import { clamp, lerp, easeOut, smooth, rand } from '../util.js';
+import * as THREE from 'three'; import THEME, { ink } from '../../content/theme.js'; import MONSTERS from '../../content/monsters.js'; import ITEMS from '../../content/items.js'; import LOOT from '../../content/loot-boxes.js'; import SCREEN from '../../content/fight-screen.js'; import { Sky } from './sky.js'; import { Fx } from './fx.js'; import { sculpt, playAnim } from './models.js'; import { makeHero, itemModel, dropHero } from './hero.js'; import { clamp, lerp, easeOut, smooth, rand } from '../util.js';
 /* what the hero does for each `swing` in content/items.js, and how many seconds into that move the blow lands (js/view/moves.js) */
 const HITS = { punch: ['Punch', .27], overhead: ['Swing', .4], thrust: ['Thrust', .285] };
 const HERO = new THREE.Vector3(-1.05, 0, 2.5), FOE = new THREE.Vector3(1.05, 0, -1.8);
@@ -27,7 +27,7 @@ export class Arena {
   }
   open({ look, worn, foe, pair = ['amber', 'pink'], viewers = .5, facing }) {
     this.close(); this.paint(ink(pair[0]), ink(pair[1])); this.crowd.material.uniforms.show.value = clamp(viewers, .15, 1); this.hero = makeHero(look, worn); this.hero.position.copy(HERO); this.hero.rotation.y = Math.atan2(FOE.x - HERO.x, FOE.z - HERO.z); this.scene.add(this.hero); playAnim(this.hero, 'Fight'); this.worn = worn;
-    const M = MONSTERS[foe], m = this.foe = sculpt(`models/monsters/${M.model}.glb`, M.colours); this.foeK = (M.scale || 1) * 1.12; m.scale.setScalar(this.foeK); m.position.copy(FOE); m.rotation.y = Math.atan2(HERO.x - FOE.x, HERO.z - FOE.z) + .1; this.scene.add(m); this.M = M; this.scene.userData.asleep = false; this.t0 = this.t; this.zoom = 1; this.jobs = []; this.win = 0; return Promise.all([this.hero.userData.ready.then((h) => h.userData.dressed), m.userData.ready]);
+    const M = MONSTERS[foe], m = this.foe = sculpt(`models/monsters/${M.model}.glb`, M.colours); this.foeK = (M.scale || 1) * 1.12; m.scale.setScalar(this.foeK); m.position.copy(FOE); m.rotation.y = Math.atan2(HERO.x - FOE.x, HERO.z - FOE.z) + .1; this.scene.add(m); this.M = M; this.scene.userData.asleep = false; this.t0 = this.t; this.zoom = 1; this.jobs = []; this.win = 0; this.view = null; return Promise.all([this.hero.userData.ready.then((h) => h.userData.dressed), m.userData.ready]);
   }
   close() { for (const o of [this.hero, this.foe, this.prop]) if (o) this.scene.remove(o); if (this.hero) dropHero(this.hero); this.hero = this.foe = this.prop = null; this.jobs = []; this.scene.userData.asleep = true; }
   /* run fn(k) with k 0..1 over `s` seconds */
@@ -68,9 +68,18 @@ export class Arena {
   async foeDown() { const m = this.foe, p = this.middle('foe'); this.shake = 1; this.flash.intensity = 130; this.wow(1.6); this.fx.sparks(p.x, p.y, p.z, [ink('bone'), this.M.glow, ink('pink'), ink('acid')], 60, 10, .9); await this.over(.55, (k) => { m.position.y = Math.sin(Math.min(1, k * 1.4) * 3.14) * 1.4; m.rotation.x = -k * 1.9; m.rotation.z = k * 1.2; m.scale.setScalar(this.foeK * (1 - k * .55)); }); this.fx.dust(m.position.x, .1, m.position.z, { n: 16, r: 1.1, colour: '#8a6a9a', size: 1.6 }); m.visible = false; playAnim(this.hero, 'Win', { once: true }); this.over(.6, (k) => { this.hero.rotation.y = lerp(Math.atan2(FOE.x - HERO.x, FOE.z - HERO.z), .3, smooth(k)); this.win = k; }); }
   async heroDown() { const h = this.hero; this.wow(1.2); playAnim(this.foe, 'Happy'); playAnim(h, 'Down', { once: true, then: null, fade: .08 }); const y = h.rotation.y; await this.over(1, (k) => { h.position.x = HERO.x + .5 * smooth(k); h.position.z = HERO.z - .9 * smooth(k); h.rotation.y = y + 1 * smooth(k); }); }
   wow(v) { this.crowdWow = Math.max(this.crowdWow || 0, v); }
+  /* keeps the hero's shoes above the buttons and both heads under the monster's bar: zooms out if it must, then moves the picture up.
+     `room` is the free part of the screen, 0 to 1 from the top (js/ui/fight-ui.js) */
+  fit(C, W, H, dt, k) {
+    C.updateMatrixWorld(); const r = this.room, y = (x, h, z) => (1 - new THREE.Vector3(x, h, z).project(C).y) / 2; let zoom = 1, up = 0;
+    if (r && this.hero && this.foe) { const feet = y(HERO.x, 0, HERO.z + .35), head = Math.min(y(HERO.x, 2.2, HERO.z), y(FOE.x, (this.foe.userData.info?.height || 2) * this.foeK, FOE.z)); zoom = clamp((feet - head) / (r.bottom - r.top), 1, SCREEN.camera.widest); up = clamp(.5 + (feet - .5) / zoom - r.bottom, 0, Math.max(0, .48 + (head - .5) / zoom)); }   // heads win over shoes where both can't fit
+   
+    const e = this.view && dt < 1 ? 1 - Math.exp(-dt * 9) : 1, v = this.view = { zoom: lerp(this.view?.zoom ?? zoom, zoom, e), up: lerp(this.view?.up ?? up, up, e) };
+    C.fov = 2 * Math.atan(Math.tan(C.fov * Math.PI / 360) * lerp(1, v.zoom, k)) * 180 / Math.PI; C.updateProjectionMatrix(); if (v.up * k > .001) C.setViewOffset(W, H, 0, v.up * k * H, W, H);
+  }
   frame(dt, W, H) {
     this.t += dt; this.sky.u.t.value += dt * 3; for (const j of [...this.jobs]) { j.t += dt; const k = clamp(j.t / j.s, 0, 1); j.fn(k); if (k >= 1) { this.jobs.splice(this.jobs.indexOf(j), 1); j.ok(); } }
     this.shake = Math.max(0, this.shake - dt * 2.4); this.flash.intensity *= Math.exp(-dt * 9); this.crowdWow = Math.max(0, (this.crowdWow || 0) - dt * .9); const u = this.crowd.material.uniforms; u.t.value = this.t; u.wow.value = clamp(this.crowdWow, 0, 1); u.look.value.set(Math.sin(this.t * .7) * .5, -.35);
-    const C = this.cam, q = easeOut((this.t - this.t0) / 1.1), s = this.shake ** 2 * .35, P = W < H, w = this.win || 0; const tall = this.foe ? clamp(((this.foe.userData.info?.height || 2) * this.foeK - 2.8) / 2.4, 0, 1) * (1 - w) : 0; C.fov = (P ? 46 : 36) + tall * 11; C.aspect = W / H; const x = lerp(5, P ? .75 : -2.2, q) + Math.sin(this.t * .4) * .12 + Math.sin(this.t * 61) * s, y = lerp(5, P ? 4.5 : 3, q) + Math.sin(this.t * 53) * s, z = lerp(11, P ? 11 : 8.6, q); C.position.set(lerp(x, -.4, w), lerp(y, 2.1, w), lerp(z, 9.2, w)); C.lookAt(lerp(.12, -.9, w), (P ? lerp(-.15, .5, w) : .9) + tall * .55, 0); C.updateProjectionMatrix(); this.fx.frame(dt, H * (window.devicePixelRatio || 1) * 1.1);
+    const C = this.cam, q = easeOut((this.t - this.t0) / 1.1), s = this.shake ** 2 * .35, P = W < H, w = this.win || 0; const tall = this.foe ? clamp(((this.foe.userData.info?.height || 2) * this.foeK - 2.8) / 2.4, 0, 1) * (1 - w) : 0; C.fov = (P ? 46 : 36) + tall * 11; C.aspect = W / H; const x = lerp(5, P ? .75 : -2.2, q) + Math.sin(this.t * .4) * .12 + Math.sin(this.t * 61) * s, y = lerp(5, P ? 4.5 : 3, q) + Math.sin(this.t * 53) * s, z = lerp(11, P ? 11 : 8.6, q); C.position.set(lerp(x, -.4, w), lerp(y, 2.1, w), lerp(z, 9.2, w)); C.lookAt(lerp(.12, -.9, w), (P ? lerp(-.15, .5, w) : .9) + tall * .55, 0); C.clearViewOffset(); this.fit(C, W, H, dt, q * (1 - w)); this.fx.frame(dt, H * (window.devicePixelRatio || 1) * 1.1);
   }
 }

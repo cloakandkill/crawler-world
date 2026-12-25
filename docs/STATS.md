@@ -63,7 +63,7 @@ full heal is `healEveryMinutes` (30) later. The clock keeps going while the game
 around (`restPerMinute` in `content/settings.js`, about 16 minutes from nothing), so waiting out the 30 minutes never leaves you stuck.
 
 ## Mana and spells
-Mana fills by itself in 2 minutes of walking around, plus 1 each turn of a fight. Spells are cast from the quick slots, ignore
+Mana fills by itself in 2 minutes of walking around, plus 1 each turn of a fight. Spells are cast from the Magic button, ignore
 armor, and use the same closing ring as weapons. To add one, copy a line in `content/spells.js`; the words are explained at the top.
 
 ## Food, drink and boosts
@@ -90,6 +90,8 @@ What Safe Room keepers sell is written the same way, in `content/food.js`: [ADD-
 | `ST.rest()`, `ST.healWait()` | a Safe Room rest · milliseconds until it heals again |
 | `ST.buyPrice(gold)`, `ST.sellPrice(item)` | prices with this player's Charisma |
 | `ST.spend({ strength: 2 })`, `ST.pointsLeft()`, `ST.takeBack()` | points |
+| `ST.worthIt(level)` | what a monster of that level is worth to you, 1 down to `fights.outgrown.least` |
+| `ST.XP_TIMES.push(() => 1.2)`, `ST.FOE_TIMES.push(() => ({ power: 1.2, health: 1.1 }))` | multiply all XP · make ordinary monsters tougher ([the days](DAYS.md) do both) |
 
 After changing any of these, call `save()`. Events: `stats.spent`, `stats.reset`, `stamina.low`, `stamina.empty`, `boost.started`,
 `spell.cast`, `fight.charmed`, `gear.sold` ([EVENTS.md](EVENTS.md)).

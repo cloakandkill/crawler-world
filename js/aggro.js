@@ -15,8 +15,8 @@
    Only this phone's player counts: monsters live on each phone by itself, so
    nobody's chase ever pulls anything onto another player.
    ===================================================================== */
-import SET from '../content/settings.js'; import D from '../content/stealth.js'; import { fx } from './systems/gifts.js';
-import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { ME } from './walk.js'; import { FL } from './floor.js'; import { L as LESSON } from './lessons.js'; import { temperOf, heroSpeed } from './flee.js'; import { STREET } from './streets.js'; import { calm } from './rules/roamers.js'; import { clamp, dist, rand } from './util.js';
+import SET from '../content/settings.js'; import D from '../content/stealth.js';
+import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { ME } from './walk.js'; import { FL } from './floor.js'; import { L as LESSON } from './lessons.js'; import { temperOf, heroSpeed } from './flee.js'; import { STREET } from './streets.js'; import { calm } from './rules/roamers.js'; import { today } from './systems/days.js'; import { fx } from './systems/gifts.js'; import { clamp, dist, rand } from './util.js';
 
 export const AG = { sneaking: false, eye: { level: 0, state: 'hidden' }, peaceUntil: 0, runLeft: 0, chase: null };
 let G = null; export const useGame = (g) => { G = g; };
@@ -75,7 +75,9 @@ function notice(m, T) {
 function startChase(m) { const first = !after().length; set(m, 'chase', { step: TRAIL.n - 1, blind: 0, lx: ME.x, lz: ME.z, seen: 1 }); if (first) { AG.chase = { at: G.time }; AG.runLeft = D.run.seconds; if (!onFoot()) sneak(false); emit('chase.started', facts(m)); } }
 /* it gives up. how: 'sight', 'far', 'tired', 'home', 'still', 'time', 'room' */
 function giveUp(m, how) { const was = after().includes(m); set(m, how === 'gone' ? 'idle' : 'back', { calmUntil: G.time + C.leaveAlone, seen: 0, again: 0 }); if (was && !after().length) chaseOver(how, m); }
-function chaseOver(how, m) { peace(onFoot() ? D.street.betweenSeconds : C.betweenSeconds); const seconds = Math.round(G.time - (AG.chase?.at ?? G.time)); AG.chase = null; if (how !== 'gone') emit('chase.lost', { ...facts(m), how, seconds }); }
+/* the pause until the next one. Late days on a floor make it shorter (content/days.js, hunted), never on real streets */
+const pause = () => (onFoot() ? D.street.betweenSeconds : C.betweenSeconds * today().hunted);
+function chaseOver(how, m) { peace(pause()); const seconds = Math.round(G.time - (AG.chase?.at ?? G.time)); AG.chase = null; if (how !== 'gone') emit('chase.lost', { ...facts(m), how, seconds }); }
 /* everybody forgets you. No event: use it when the game itself ends the chase */
 export function forget() { for (const m of FL.monsters) if (m.ag && m.ag.s !== 'idle') { set(m, dist(m.x, m.z, m.hx ?? m.x, m.hz ?? m.z) > 3 ? 'back' : 'idle', { seen: 0, calmUntil: G.time + C.leaveAlone }); } AG.chase = null; AG.eye = { level: 0, state: 'hidden' }; ME.pace = 1; }
 
@@ -140,7 +142,7 @@ export function opening(m) { if (!AG.sneaking || !unaware(m)) return null; if (!
 
 /* ---------- after a fight. true = it stays on the map, because it's coming after you ---------- */
 export function fightOver(m, result, hurt) {
-  if (AG.chase) peace(onFoot() ? D.street.betweenSeconds : C.betweenSeconds); forget(); peace(result === 'lost' ? C.restSeconds.defeat : C.restSeconds.fight); if (result !== 'fled' || m.boss || m.easy || m.practice) return false; const T = temper(m);
+  if (AG.chase) peace(pause()); forget(); peace(result === 'lost' ? C.restSeconds.defeat : C.restSeconds.fight); if (result !== 'fled' || m.boss || m.easy || m.practice) return false; const T = temper(m);
   if (!T.pursues || onFoot() || !settledForPursuit() || (m.pursued || 0) >= D.leave.pursuits) return false; m.pursued = (m.pursued || 0) + 1; m.hurt = hurt; set(m, 'wait', { seen: 1, calmUntil: 0 }); AG.chase = { at: G.time + D.leave.headStart }; return true;
 }
 const settledForPursuit = () => S.stats.won >= C.from.wins && !LESSON.hold && !LESSON.on;
