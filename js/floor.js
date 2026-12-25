@@ -29,7 +29,7 @@ export function target(point) { if (!point) return null; if (point.lat != null) 
 /* once a second */
 export function tick() {
   const d = FL.def; if (!d) return; for (const r of live()) r.hooks?.tick?.(G, r); if (d.number === 0) return places();
-  if (DAY.dayTick(G.playing() || G.indoors()) === 'over') { if (!G.fighting && !G.falling) timeout(); return; }
+  if (DAY.dayTick(G.playing() || !!G.indoors?.()) === 'over') { if (!G.fighting && !G.falling) timeout(); return; }
   if (health()) places(); if (d.monsters && G.playing()) spawn(d);
 }
 function health() { if (ST.health() < ST.maxHealth() && !G.busy()) ST.setHealth(ST.health() + ST.maxHealth() * ST.restPerMinute() / 60 * fx().rest); if (ST.mana() < ST.maxMana() && !G.busy()) ST.setMana(ST.mana() + ST.maxMana() / STATS.mana.minutesToFull / 60); return true; }
