@@ -8,7 +8,7 @@ import ROOMS from '../content/safe-rooms.js'; import GUIDES from '../content/gui
 export const RM = { id: null, def: null, place: null, view: null }; let G = null, hero = null, told = {}; export const useGame = (g) => { G = g; };
 /* which room is behind a door: always the same one for the same door */
 export function roomFor(place, floor = S.floor.number) {
-  const all = Object.entries(ROOMS), ok = all.filter(([, r]) => r.floors.includes(floor)), list = ok.length ? ok : all; if (place.key === 'first') { const f = list.find(([, r]) => r.first === true || r.first === floor); if (f) return f[0]; }
+  const all = Object.entries(ROOMS), inn = place.kind === 'settlement', ok = all.filter(([, r]) => r.floors.includes(floor) && !!r.settlement === inn), list = ok.length ? ok : all.filter(([, r]) => !r.settlement); if (place.key === 'first') { const f = list.find(([, r]) => r.first === floor) || list.find(([, r]) => r.first === true); if (f) return f[0]; }
   const sum = list.reduce((a, [, r]) => a + (r.weight || 1), 0); let k = (hash32(String(place.key) + ':' + floor) % 10007) / 10007 * sum; for (const [id, r] of list) if ((k -= r.weight || 1) < 0) return id; return list[0][0];
 }
 const guideHere = () => Object.keys(GUIDES).find((k) => GUIDES[k].floor === S.floor.number) || null; export const guideIn = () => !!RM.view?.guide && !!RM.def;

@@ -1,12 +1,11 @@
 /* FLOOR 2: The Deep Maze.                     guide: docs/ADD-A-FLOOR.md
-   Its monsters and street-corner bosses are in, so it's open for hunting. Its Stairwells, the
-   guard on them and the pet slot come with the next milestone: then `comingSoon` goes and
-   `boss` and `stairwells` come. */
+   Dark streets, tight corridors, and a mini-boss that walks them. The pet slot comes later. */
 export default {
   id: 'deep_maze', number: 2, name: 'The Deep Maze', short: 'Floor 2',
   look: 'deep_maze',
-  intro: ['Floor Two. The Deep Maze. It’s darker, it’s tighter, and everything in it has had longer to think.', 'The way down isn’t finished. The things that live here are.'],
-  levels: [4, 11],
+  intro: ['Floor Two. The Deep Maze. It’s darker, it’s tighter, and everything in it has had longer to think.', 'Something on this floor does laps. If you hear squeaking, that’s it. If the squeaking stops, that’s worse.'],
+  levels: [4, 12],
+  timerDays: 8,
   monsters: {                           // from the books: docs/CREATURES.md
     brindle_grub: 5, cow_tailed_grub: 5, brindled_vespa: 5, mind_horror: 4, danger_dingo: 5, kobold: 6, clurichaun: 4, laminak: 4, bugaboo: 4,
     sat_nag: 4, cone_crab: 4, coat_stalker: 1, lampjaw: 1,   // ours
@@ -15,14 +14,18 @@ export default {
   fights: { speed: 1.05, fakes: 1.2 },  // a little faster and a little sneakier than Floor 1
   rules: [
     { use: 'maze', corridorExtraMetres: 2.5, wallHurts: 0 },
-    { use: 'bosses', everyMetres: 380, list: ['the_upline', 'gerbil_wheel'], backAfterHours: 20 },
+    { use: 'bosses', everyMetres: 380, list: ['the_upline'], backAfterHours: 20 },   // on her own street corners
+    { use: 'roamers', list: ['gerbil_wheel'], ring: [90, 230], speed: 7, sees: 75, waits: 45, backAfterMinutes: 25 },   // walks the streets, and comes over when it sees you
     { use: 'bosses', everyMetres: 2600, list: ['rage_elemental'], backAfterHours: 200 },   // level 93. There so you learn to walk away
   ],
+  boss: 'dead_end',                     // sits on every Stairwell here
+  stairwells: { everyMetres: 620, hintAlways: true, openBesideAfterMetres: 900 },
   safeRooms: { everyMetres: 330 },
-  comingSoon: 'Floor 2 is open for hunting: new monsters, new bosses on the corners, better loot. The Stairwell down isn’t built yet. Go back up to Floor 1 any time.',
   goals: [
-    { text: 'Beat The Upline', done: 'boss.beaten', if: { monster: 'the_upline' } },
-    { text: 'Beat Biscuit the Frenzied Gerbil', done: 'boss.beaten', if: { monster: 'gerbil_wheel' } },
+    { text: 'Find Norman in the Safe Room', done: 'guide.met', point: 'safeRoom', inside: 'guide' },
+    { text: 'Reach level 11', done: 'level.up', if: { level: '>=11' }, point: 'monster' },
+    { text: 'Beat The Dead End', done: 'boss.beaten', if: { monster: 'dead_end' }, point: 'stairwell' },
+    { text: 'Take the Stairwell', done: 'floor.cleared', point: 'stairwell' },
   ],
   next: 'over_city',
 };

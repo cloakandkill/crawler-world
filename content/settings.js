@@ -83,5 +83,13 @@ export default {
     xpPerLevelGap: .22,         // stronger monsters give this much more XP per level above you
   },
 
+  /* ---------- species and classes (content/species.js, classes.js) ---------- */
+  classes: {
+    fromFloor: 3,               // chosen here
+    changeMindOn: [3],          // on these floors you can go back to the guide and choose again
+    offers: 3,                  // how many are suggested; the rest are behind “All of them”
+    likedWeapon: 1.1,           // damage with a kind of weapon the class likes
+  },
+
   timing: { bannerSeconds: 5.2, lineSeconds: 4.6, quietSeconds: 14 },   // how long a banner and a remark stay, and the least time between idle remarks
 };

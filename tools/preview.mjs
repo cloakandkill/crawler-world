@@ -6,6 +6,7 @@
      --clip Attack --t .4    a moment of a movement (Idle Walk Attack Hit Happy)
      --yaw .5 --cols 4 --size 420 --out file.png --tier gold
      --fight goblin          the fight camera: hero-sized gap, phone shape
+     --room careers_day      the furniture of a Safe Room, from the game's camera
      --wear a,b,c            a hero wearing those items: one picture per item
                              (join with + to wear several: cone_helm+slingshot)
    ===================================================================== */
@@ -48,4 +49,9 @@ function dressed(list) {
 }
 const clip = arg.clip || 'Idle', t = +(arg.t ?? .1), yaw = +(arg.yaw ?? .45);
 if (arg.fight) { const F = find(arg.fight), D = 1; canvas(420, 747, hex('#2a1836')); const tall = Math.max(0, Math.min(1, (F.h * F.k * 1.12 - 2.8) / 2.4)), cam = { eye: [.75, 4.5, 11], look: [.12, -.15 + tall * .55, 0], fov: (46 + tall * 11) * Math.PI / 180 }; draw(parts(F.g, F.colours, clip, t), { ...cam, at: [1.05, 0, -1.8], yaw: Math.atan2(-2.1, 4.3) + .1, k: F.k * 1.12 }); png(arg.out || 'preview.png'); }
+else if (arg.room) {   // the furniture of a Safe Room from where the game looks at it (no walls or floor pattern)
+  const R = (await get('safe-rooms'))[arg.room], [w, d] = R.size, tilt = .74, D = 18.6, cam = { eye: [0, 1 + Math.sin(tilt) * D, -.6 + Math.cos(tilt) * D], look: [0, .9, -.6], fov: 44 * Math.PI / 180 }, put = (file, colours, at, turn = 0, k = 1) => { const g = load(path.join(DIR, file)); const extra = JSON.parse(g.J.scenes[0].extras.unis); draw(parts(g, { ...(extra.look || {}), bulb: '#ffe7a0', main: '#d0a060', accent: '#ff2b7c', accent2: '#ecff2e', ...colours }, 'Idle', .1), { ...cam, at: [at[0], 0, at[1]], yaw: turn * Math.PI / 2, k }); };
+  canvas(560, 900, hex(R.walls.colour)); const V = [[-w / 2, d / 2], [w / 2, d / 2], [w / 2, -d / 2], [-w / 2, -d / 2]].flatMap(([x, z]) => [x, -.02, z]); draw([{ V: Float32Array.from(V), Q: Float32Array.from([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), F: [0, 1, 2, 0, 2, 3], S: new Uint8Array(16), pal: [hex(R.floor.a)], mat: [0], glow: true }], { ...cam, at: [0, 0, 0], yaw: 0, k: 1 });
+  for (const t of R.things) put(`rooms/${t.use}.glb`, Object.fromEntries(['main', 'accent', 'accent2'].filter((k) => t[k]).map((k) => [k, t[k]])), t.at, t.turn || 0, t.size || 1); put('rooms/hob.glb', R.keeper.colours, R.keeper.at); const G = Object.values(GUIDES).find((g) => R.floors.includes(g.floor) && (arg.guide ? g.short === arg.guide : g.floor === Math.max(...R.floors))) || Object.values(GUIDES)[0]; put(`guides/${G.model}.glb`, G.colours, R.guide, 0, 1.1); png(arg.out || 'preview.png');
+}
 else { if (arg.wear) ids.push(...arg.wear.split(',')); const size = +(arg.size || 420), cols = +(arg.cols || Math.min(ids.length, 4)), rows = Math.ceil(ids.length / cols); canvas(size * cols, size * rows, hex(arg.bg || '#cfd8e6')); ids.forEach((id, i) => { if (arg.wear) { const h = +(arg.zoom || 1) * 3.1; draw(dressed(id.split('+')), { yaw, eye: [0, 1.5 + h * .5, h * 2.4], look: [0, 1.4, 0], fov: .5, view: [(i % cols) * size * SS, Math.floor(i / cols) * size * SS, size * SS, size * SS] }); return; } const m = find(id), h = Math.max(1.1, m.h * m.k) * (+(arg.zoom || 1)), d = h * 2.55, y = +(arg.y ?? m.h * m.k * .5); draw(parts(m.g, m.colours, clip, t), { k: m.k, yaw, eye: [0, y + d * .24, d], look: [0, y, 0], fov: .5, view: [(i % cols) * size * SS, Math.floor(i / cols) * size * SS, size * SS, size * SS] }); }); png(arg.out || 'preview.png'); }

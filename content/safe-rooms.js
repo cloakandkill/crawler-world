@@ -6,6 +6,7 @@
 
    floors   where it can appear · weight  how often (bigger = more often)
    first    the very first door you find on that floor always leads here
+   settlement: true  only behind a settlement's gate (js/rules/settlements.js)
    size     [width, depth] in steps (a hero is about one wide)
    floor    pattern: 'checks', 'tiles', 'planks', 'lino', 'concrete' or
             'carpet', and two colours
@@ -79,6 +80,28 @@ export default {
     things: [
       { use: 'lane', at: [-3.4, -2.6], main: '#7a3ad8' }, { use: 'lane', at: [-.6, -3.4], main: '#ff2b84', accent: '#23e5e8' }, { use: 'ballrack', at: [2.6, -.6], turn: -.2 }, { use: 'screens', job: 'screens', at: [3.6, -6.2], turn: -.25, main: '#7a3ad8' }, { use: 'booth', job: 'rest', at: [-2.7, 3.0], accent: '#a464ff', main: '#ecff2e' },
       { use: 'box_bench', job: 'boxes', at: [3.3, 2.0], turn: -.3, accent: '#ff2b84' }, { use: 'lockers', job: 'bag', at: [4.55, .2], turn: -1, main: '#7a3ad8', accent: '#23e5e8' }, { use: 'board', job: 'board', at: [-3.6, 5.6], turn: .7 }, { use: 'exit', job: 'exit', at: [4.95, 5.4], turn: -1, main: '#7a3ad8' }, { use: 'door', job: 'door', at: [5.0, -4.6], turn: -1 },
+    ],
+  },
+  careers_day: {
+    name: 'Careers Day', special: 'JOBS', about: 'A school hall. The stands are still up. Nobody told them it was cancelled.', floors: [3], weight: 1, first: 3, size: [10.4, 13.6],
+    floor: { pattern: 'planks', a: '#b8783a', b: '#c98a4a' }, walls: { colour: '#3a7a8a', band: '#fff2d2', trim: '#ff2b84' }, sign: { text: 'Careers Day', colour: '#ff2b84' }, light: { colour: '#fff0d8', bright: 1 }, glow: '#ff2b84',
+    keeper: { name: 'Mr. Dibble', at: [-.8, -4.7], colours: { body_c: '#a88a6a', belly: '#f0e0c0', accent: '#3a7a8a', extra: '#ecff2e', eye: '#2a2018' }, gives: 'flat_cola',
+      lines: ['I’m the caretaker. I took care of it. Look, it’s still here.', 'No outdoor shoes on the hall floor. All right. No outdoor claws, then.', 'I was told there’d be two hundred of them and a buffet. There’s you.', 'The armed forces stand is closed. They’ve all been eaten.'], give: 'It was for the buffet. You’re the buffet now. I mean, you’re the guests.' },
+    guide: [.6, -2.3], start: [3.3, 4.6],
+    things: [
+      { use: 'kiosk', at: [-3.0, -4.4], main: '#ff2b84', accent: '#fff2d2' }, { use: 'screens', job: 'screens', at: [3.6, -5.6], turn: -.25, main: '#3a7a8a' }, { use: 'shelf', at: [1.2, -6.2], main: '#ff2b84', accent: '#ecff2e', accent2: '#3a7a8a' }, { use: 'seats', job: 'rest', at: [-2.6, -.6], main: '#ff6d1f', accent: '#3a7a8a' }, { use: 'seats', at: [-2.6, 1.6], main: '#3a7a8a', accent: '#ff6d1f' },
+      { use: 'box_bench', job: 'boxes', at: [3.3, 1.0], turn: -.35, accent: '#ff2b84' }, { use: 'lockers', job: 'bag', at: [-4.5, 3.8], turn: 1, main: '#3a7a8a', accent: '#ff2b84' }, { use: 'board', job: 'board', at: [-2.2, 5.3], turn: .5 }, { use: 'exit', job: 'exit', at: [4.95, 4.6], turn: -1, main: '#ff2b84' }, { use: 'door', job: 'door', at: [5.0, -2.2], turn: -1 }, { use: 'plant', at: [4.4, 6.2], accent: '#ecff2e' },
+    ],
+  },
+  last_orders: {
+    name: 'Last Orders', special: 'DARTS', about: 'The pub inside every settlement. It’s been last orders since the collapse. Nobody’s left.', floors: [3], settlement: true, size: [10.4, 13.8],
+    floor: { pattern: 'carpet', a: '#5a1f2c', b: '#c98a3a' }, walls: { colour: '#4a2e22', band: '#8a5a34', trim: '#ffb71a' }, sign: { text: 'Last Orders', colour: '#ffb71a' }, light: { colour: '#ffd08a', bright: .95 }, glow: '#ffb71a',
+    keeper: { name: 'Mags', at: [-.6, -6.0], colours: { body_c: '#b86a4a', belly: '#f8d8b0', accent: '#5a1f2c', extra: '#ffb71a', eye: '#2a1810' }, gives: 'flat_cola',
+      lines: ['What’ll it be? It’ll be cola. It’s only ever cola.', 'We’ve a quiz on Thursdays. Nobody knows when Thursday is. That’s question one.', 'Don’t mind the guard. He came in once. We had to replace the doorway.', 'You’re in his seat. It’s all right. He’s not coming back for it.'], give: 'On the slate. I’ve lost the slate. On the house, then.' },
+    guide: [1.5, -2.6], start: [3.3, 4.8],
+    things: [
+      { use: 'counter', at: [-1.6, -4.7], main: '#8a5a34', accent: '#ffb71a' }, { use: 'jukebox', at: [4.5, -2.4], turn: -.9, main: '#a83246' }, { use: 'screens', job: 'screens', at: [3.5, -5.8], turn: -.25, main: '#8a5a34' }, { use: 'booth', job: 'rest', at: [-2.8, -.7], accent: '#a83246', main: '#ffb71a' }, { use: 'booth', at: [-2.8, 2.3], accent: '#2f6f4a', main: '#ffb71a' },
+      { use: 'box_bench', job: 'boxes', at: [3.0, 1.1], turn: -.2, accent: '#ffb71a' }, { use: 'lockers', job: 'bag', at: [-4.5, 4.9], turn: 1, main: '#8a5a34', accent: '#a83246' }, { use: 'board', job: 'board', at: [-1.2, 5.9], turn: .35 }, { use: 'exit', job: 'exit', at: [4.95, 4.7], turn: -1, main: '#2f6f4a' }, { use: 'door', job: 'door', at: [-5.0, -3.4], turn: 1 }, { use: 'plant', at: [4.4, 6.3], accent: '#a83246' },
     ],
   },
 };

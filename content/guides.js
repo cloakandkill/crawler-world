@@ -19,7 +19,8 @@
      until   the event that finishes the step (docs/EVENTS.md); without it,
              a tap on Next does
      if      facts the event must have, as in achievements
-     already 'gear', 'box', 'points' or 'visible': skip it if that's done or answered
+     already 'gear', 'box', 'points', 'visible', 'species' or 'class': skip it if that's done or answered
+     screen  opens a whole screen, 'species' or 'class'; button = its button
      choose  a question with buttons. The answer is kept in the settings
    needs     on a lesson: wait until the game has it ('players' = other
              players are live, 'points' = there are stat points to spend) · must: skipping the rest doesn't skip this
@@ -65,6 +66,51 @@ export default {
       { id: 'stairs', name: 'The timer and the Stairwell', about: 'Seven days of playing to find the stairs. Someone owns them.', steps: [
         { say: 'You’ve seven days on this floor, and only days you play count. Find the Stairwell before then. The arrow knows the way.', glow: 'goal' },
         { say: 'Whoever’s sitting on the stairs thinks they own them. Be level three before you argue. And watch the real road, not just this one.' },
+      ] },
+    ],
+  },
+  norman: {
+    name: 'Norman Delve', short: 'Norman', role: 'Game guide, Floor 2', model: 'norman', floor: 2,
+    colours: { body_c: '#5a4a5e', belly: '#8a7488', accent: '#ff6d1f', extra: '#ecff2e', eye: '#1a1216' },
+    about: 'Mapped the city’s drains for thirty years. Knows every tunnel by smell. Would rather not say which smell.',
+    heckle: 'That’s Norman. He’s a mole. He’s been working in the dark so long he thinks we’re on the radio.',
+    hello: 'Who’s that? Come into the light. Not that light, that’s mine. Norman. I do the maps. You’ll be wanting one.',
+    bye: 'That’s your lot. Mind your head, mind your feet, and mind whatever that squeaking is. I’m in any Safe Room down here.',
+    skip: 'Suit yourself. Everyone says they know the way. I’ve got a drawer full of their hats.',
+    lessons: [
+      { id: 'dark', name: 'The dark', about: 'Tighter corridors, harder monsters, walls that keep quiet.', steps: [
+        { say: 'It’s narrower down here, and darker. Walls won’t hurt you on this floor. They’re only disappointed.' },
+        { say: 'Things here are quicker than upstairs, and they fake more. Watch the ring, not the face. The face is lying.' },
+      ] },
+      { id: 'roamers', name: 'Bosses that walk', about: 'Not everything waits for you on a corner.', steps: [
+        { say: 'Most bosses keep to a corner. Not Biscuit. He’s a gerbil, he’s in a wheel, and he does laps of the whole district.' },
+        { say: 'Get close and he’ll come to you. Not ready? Stand still a bit. He gets bored and rolls off.' },
+        { say: 'And if the number over something starts with a nine, go round. I’ve surveyed that one. It’s mostly teeth and grievances.' },
+      ] },
+      { id: 'dead_end', name: 'The way down', about: 'There’s a wall on the stairs. It has opinions.', steps: [
+        { say: 'You’ve eight days down here. The Stairwells are on my map, but there’s a wall sitting on them. The Dead End. It moves.', glow: 'goal' },
+        { say: 'It’s level thirteen. I’d want to be eleven, with something heavy. Or something that goes bang. I never said that.' },
+      ] },
+    ],
+  },
+  constance: {
+    name: 'Constance Billington', short: 'Constance', role: 'Game guide and careers adviser, Floor 3', model: 'constance', floor: 3,
+    colours: { body_c: '#fff2e6', belly: '#ffffff', accent: '#ff2b84', extra: '#ffb02a', eye: '#2a1a30' },
+    about: 'Careers adviser at three schools, all of them now holes. Keeps everybody’s file in her beak. Has never lost one. Has swallowed two.',
+    heckle: 'A pelican with a clipboard! Sit up straight. She’s about to decide who you are.',
+    hello: 'Ah! There you are. I’ve got your file. It was in here somewhere. Sit, sit. Constance Billington. We need to talk about your future.',
+    bye: 'Marvellous. I’ll put that in the beak. Do come back if it isn’t working out. You’d be amazed how many people panic about being a sofa.',
+    skip: 'Oh, very independent. I’ll write that down. Under “attitude”.',
+    lessons: [
+      { id: 'species', name: 'What you are', about: 'Your species. Have another look while you’re on this floor.', must: true, steps: [
+        { say: 'First things first: what are you? Human’s fine. Human’s always fine. But I’ve watched your two floors, and I’ve got ideas.', goal: 'Choose your species', screen: 'species', button: 'Show me', until: 'species.chosen', already: 'species' },
+      ] },
+      { id: 'class', name: 'What you do', about: 'Your class: one new power, and weapons it’s good with.', must: true, steps: [
+        { say: 'Suits you. Now, what do you do all day? Hitting things isn’t an answer. It’s a department. Let’s find your job in it.', goal: 'Choose your class', screen: 'class', button: 'Go on then', until: 'class.chosen', already: 'class' },
+      ] },
+      { id: 'settlements', name: 'Settlements', about: 'Lamps in a ring mean nothing bites.', steps: [
+        { say: 'People still live up here. Look for a gate with bunting and a ring of lamps. Inside the lamps, nothing hunts you.', glow: 'goal' },
+        { say: 'There’s a pub in every one. There’s also a guard. He’s level seventy-five and very bored. Do not be interesting near him.' },
       ] },
     ],
   },

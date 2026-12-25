@@ -35,6 +35,8 @@ MONSTERS = {
     eyes=dict(style='open', w=.12, h=.14, iris='#23c8b8', lid=.3, lash=True), nose=None, mouth='grin+row', parts=['hat:beehive*1.0@#ffd24a', 'suckers'], extra='upline'),
  'gerbil_wheel': dict(plan='quad', skin='fur', size=2.9, stage=2, maxWide=3.0, look=dict(body_c='#e0b070', belly='#fff2dc', accent='#ff2b7c', extra='#c8d2e0', eye='#ff3a3a'), body=dict(len=.42, r=.34, chest=1.05, hip=1.1, leg=.18, legr=.09, neck=.05, nang=42, head=[.42, .38, .4], snout=[.12, .14, .07], foot='paw'),
     eyes=dict(style='open', w=.13, h=.15, iris='#ff3a3a', look=(.2, .1)), nose='button*1.1@#ff8aa0', mouth='grin+buck', parts=['ears:round*1.2', 'whiskers', 'claws*1.0'], marks=['belly'], extra='wheel'),
+ 'dead_end': dict(plan='block', skin='stone', size=3.9, stage=2, maxWide=4.2, maxDeep=2.6, look=dict(body_c='#a8553f', belly='#c88a6a', accent='#2a6ad8', extra='#d8c8b0', eye='#ffe04a'), body=dict(size=[.86, .82, .3], legs=1, leg=.2, legr=.16, arm=.62, armr=.15, face=.02, armCol='#a8553f', handCol='#8a4434', shoeCol='#6a5a5a', legCol='#8a4434'),
+    eyes=dict(style='slit', w=.13, h=.12, iris='#ffe04a', lid=.4, tilt=.3), nose=None, mouth='frown', parts=[], extra='deadend'),
  'rage_elemental': dict(plan='biped', skin='stone', size=4.4, stage=2, maxWide=4., look=dict(body_c='#3a2030', belly='#ff5a1a', accent='#ff7a1a', extra='#ffd24a', eye='#fff6a0'), body=dict(head=[.32, .28, .3], snout=[.08, .16, .08, 1.3], h=.6, w=.56, d=.4, waist=.7, leg=.2, legr=.16, arm=.62, armr=.19, hand=.22, foot='block', pose=['cheer', 'fists'], shoulders=1.35, brow=1), wear=dict(top='body_c stone', bottom='#4a5a8a cloth', sleeves='body_c stone'),
     eyes=dict(style='glow', w=.08, h=.07, iris='#fff6a0', tilt=.6), nose=None, mouth='jagged', marks=['cracks@#ff7a1a'], extra='rage'),
 }
@@ -153,4 +155,31 @@ def x_rage(u):
     p, n_ = u.head_hit(0, 84); b = m.bone('top', p, 'head'); [K.flame(u, b, p + A(x, -.05 - abs(x) * .3, z), norm(A(x * 1.4, 1, z)), L, .13) for x, z, L in ((0, 0, .75), (.17, -.02, .55), (-.17, -.02, .55), (.08, -.16, .5), (-.08, -.16, .5), (0, .1, .45))]
     for S, s in (('L', 1), ('R', -1)): el = m.bones['fore.' + S][0]; K.flame(u, 'arm.' + S, vec(m.bones['arm.' + S][0]) + A(s * .12, .16, -.02), norm(A(s * .5, 1, -.1)), .5, .14)
     h, d, bn, r = u.handL; o = vec(h) + A(.0, .26, .02); gy = c('#d8dce8', 0, 'gloss'); brick(u, o, A(.4, .2, .3), gy, bn, rz(.2) @ ry(.3), p_=7.); R = rz(.2) @ ry(.3); brick(u, o + R @ A(0, .2, -.05), A(.3, .05, .2), c('#4a5270', 0, 'gloss'), bn, R); brick(u, o + R @ A(0, -.02, .32), A(.27, .02, .14), wh, bn, R); m.mesh(pillow([(-.2, 0), (.2, 0), (.24, -.3), (.05, -.24), (-.1, -.36), (-.22, -.26)], .02, .06), wh, bn, o + R @ A(0, -.04, .46), R @ rx(-.3)); brick(u, o + R @ A(.28, .1, .3), A(.05, .03, .02), c('#ff3a3a'), bn, R, glow=True); K.flame(u, bn, o + R @ A(-.2, .2, 0), UP, .4, .12)
+def x_deadend(u):
+    """a brick wall that has had enough: courses of brick, a coping stone, a road sign, ivy, one flyer too many"""
+    c, m = u.c, u.m; bc, S = u.box; rnd = random.Random(12); mo = c('extra', -.12, 'stone'); st = c('extra', 0, 'stone'); eye = [u.head_hit(s * 24, 10)[0] for s in (1, -1)]
+    rows = 9; H = S[1] * 2 / rows
+    for z in (1, -1):
+        for r in range(rows):
+            y = bc[1] - S[1] + H * (r + .5); n = 5
+            for i in range(n + r % 2):
+                w = S[0] * 2 / n; x = -S[0] + w * (i + .5 * (1 - r % 2)); half = w * .46
+                lo, hi = max(-S[0], x - half), min(S[0], x + half)
+                if hi - lo < .06: continue
+                q = A((lo + hi) / 2, y, S[2] * z)
+                if z > 0 and (min(np.hypot((q - e)[0], (q - e)[1] * 1.2) for e in eye) < .2 or (abs(q[0]) < .4 and abs(y - (bc[1] - S[1] * .3)) < .16)): continue
+                out = rnd.uniform(-.01, .035); brick(u, q + A(0, 0, z * out), A((hi - lo) / 2, H * .42, .055), c('body_c', rnd.uniform(-.2, .16), 'stone'), 'chest', rz(rnd.uniform(-.02, .02)), 9., 3)
+    T = bc[1] + S[1]; b = m.bone('top', (0, T, 0), 'chest')
+    for i in range(4): brick(u, A(-S[0] * .76 + S[0] * .507 * i, T + .05, 0), A(S[0] * .245, .085, S[2] * 1.28), c('extra', rnd.uniform(-.1, .06), 'stone'), 'chest', rz(rnd.uniform(-.03, .03)), 8., 4)
+    P0 = A(.34, T + .1, .02); rod(u, P0, P0 + A(.05, 1.05, 0), .045, c('#c9d2de', 0, 'metal'), b)                                           # the sign: this road goes nowhere
+    q = P0 + A(.05, .82, .06); R = rz(-.09); brick(u, q, A(.36, .36, .03), c('#fff8ec', 0, 'gloss'), b, R, 12., 5); brick(u, q + A(0, 0, .02), A(.325, .325, .025), c('accent', 0, 'gloss'), b, R, 12., 5); brick(u, q + R @ A(0, -.09, .045), A(.055, .2, .012), c('#fff8ec', 0, 'gloss'), b, R, 9.); brick(u, q + R @ A(0, .16, .05), A(.2, .062, .014), c('#e8303c', 0, 'gloss'), b, R, 9.)
+    L = A(-S[0] * .62, T + .1, 0); rod(u, L, L + A(0, .5, 0), .04, c('#2a2c3c', 0, 'metal'), b); m.mesh(lathe([(0, .3), (.05, .28), (.17, .2), (.13, .18), (.1, 0), (0, -.02)], 8), c('#2a2c3c', 0, 'metal'), b, L + A(0, .48, 0)); m.mesh(lathe([(.125, .17), (.095, .01)], 8), c('#ffe9a0'), b, L + A(0, .48, 0), glow=True)
+    for k in range(3):                                                                                                                     # ivy over one shoulder
+        x = S[0] * (.96 - .13 * k); V = [A(x, T + .12, S[2] * .5), A(x + .05, T + .05, S[2] * 1.32), A(x - .03, T - .35, S[2] * 1.25), A(x + .04 * k, T - .72 + .2 * k, S[2] * 1.22)]; m.mesh(tube(V, .022, 5, 14), c('#4a7a3a', 0, 'leaf'), 'chest')
+        for i in range(8): t = i / 7; j = min(2, int(t * 3)); q = lerp(V[j], V[j + 1], t * 3 - j); m.mesh(pillow([(0, .1), (.07, .03), (.05, -.06), (0, -.03), (-.05, -.06), (-.07, .03)], .015, .03), c('#5a9a44', rnd.uniform(-.15, .12), 'leaf'), 'chest', q + A(rnd.uniform(-.08, .08), 0, .04), rz(rnd.uniform(-1, 1)))
+    for x, y, a, k, w, h in ((-.58, -.5, .1, '#ff2b84', .15, .19), (-.3, -.62, -.12, '#ecff2e', .13, .15), (.52, -.55, .06, '#23e5e8', .16, .13)):    # posters: lost cat, lost cat, found cat
+        q = bc + A(x * S[0] / .86, y, S[2] + .085); brick(u, q, A(w, h, .008), c(k, 0, 'cloth'), 'chest', rz(a), 14., 4); brick(u, q + rz(a) @ A(0, .04, .012), A(w * .6, h * .35, .004), c('#2a1c36', 0, 'cloth'), 'chest', rz(a), 9.)
+    for S_ in 'LR':                                                                                                                       # knuckles of loose brick
+        h, d, bn, r = getattr(u, 'hand' + S_)
+        for i in range(4): a = i * 1.57; brick(u, h + A(math.cos(a) * .16, math.sin(a) * .14, .05 * (i % 2)), A(.14, .1, .13), c('body_c', -.14 + .1 * (i % 3), 'stone'), bn, rz(a * .3 + .2), 8., 4)
 EXTRA = {k[2:]: v for k, v in list(globals().items()) if k.startswith('x_')}
