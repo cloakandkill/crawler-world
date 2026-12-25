@@ -162,7 +162,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 watchForUpdates(() => VIEW === 'map' && !UI.anyOpen() && !UI.cutting() && !document.querySelector('#speech.guide') && !document.querySelector('#ui.scene'));
 /* the System AI: its menu, and what changed since you last played, said once when nothing else is going on */
 SY.start({ show: SC.show, settings: menu, lookAtGoal: () => (VIEW === 'room' ? RM.view.point && RO.walkAnd(RM.view.point) : lookAtGoal()), where: () => { const d = FL.def || {}, t = document.querySelector('#goal:not(.off) .t')?.textContent; return { number: d.number ?? 0, name: d.name || '', day: F.dayOf(), days: d.timerDays, level: S.hero.level, health: ST.healthShare(), goal: t }; },
-  quiet: () => started && S.sceneDone && S.floor.number > 0 && (VIEW === 'map' || VIEW === 'room') && !g.fighting && g.free && !g.covered && !ME.tooFast && !LS.L.on && !AGG.hunted() && !UI.anyOpen() && !UI.cutting() && !document.querySelector('.cut, .scene, #banner, #speech, #update, #sxAsk, #start') });
+  quiet: () => started && S.sceneDone && S.floor.number > 0 && (VIEW === 'map' || VIEW === 'room') && !g.fighting && g.free && !g.covered && !ME.tooFast && !LS.L.on && !AGG.hunted() && !UI.anyOpen() && !UI.cutting() && !document.querySelector('#customize, .cut, .scene, #banner, #speech, #update, #sxAsk, #start') });
 /* for tests and the curious: crawler.S is the save, crawler.LOG the last events, crawler.look() your hero as text for content/heroes.js */
 window.crawler = { S, ME, FL, WM, AGG, world, arena, g, LOG, emit, LT, F, LS, UI, RO, RM, act, enterRoom, startFight, tapAt, reachFor, descend, gainXp, view: () => VIEW, save, CU, look: () => JSON.stringify(S.hero.look) };
 /* boss maps and the Map screen */
