@@ -6,7 +6,7 @@ world goes flat, the streets turn into corridors, and somebody starts filming.
 Play: https://cloakandkill.github.io/crawler-world/ (Android Chrome or iPhone Safari)
 
 **This version:** the collapse opening, walk-in Safe Rooms with Maude the game guide, and Floor 1 from start
-to Stairwell. Floor 2 is open for hunting; its own Stairwell comes next.
+to Stairwell. Floor 2 is open for hunting; its own Stairwell comes next. Five stats, stamina, spells and a bag with no bottom.
 
 - Want to change something? Start at [docs/README.md](docs/README.md). Nearly everything
   is a plain list in `content/`: change it, save, reload.
