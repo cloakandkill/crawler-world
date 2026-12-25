@@ -26,6 +26,7 @@ reload the game.
 | change friends, parties, trades, gold, or how players are seen | `content/social.js`, `content/gold.js` | [Friends and players](SOCIAL.md) |
 | change guild prices, ranks, upgrades, contracts | `content/guilds.js` | [Guilds](GUILDS.md) |
 | set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
+| write what's new in an update | `content/patch-notes/` | [Patch notes](PATCH-NOTES.md) |
 | hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
 
 ## The three big choices
@@ -49,7 +50,8 @@ At the top of `content/settings.js`, one line each:
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
 
 ## New versions
-Run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
+Every update a player would notice gets a patch note: `node tools/new_note.mjs name-of-the-update`, fill in the file it
+makes ([Patch notes](PATCH-NOTES.md)). Then run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
 **Reload** bar within a few minutes (never during a fight). Edited on GitHub without it? Fine:
 reloading the page brings the newest files anyway. Saves stay: they are kept apart from the
 game's files, and new fields get their starting value.
