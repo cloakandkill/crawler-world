@@ -38,7 +38,9 @@ export const stat = (id) => Math.max(0, parts(id).reduce((n, [, v]) => n + v, 0)
 /* what a stat is good for right now: effect('dodge') = .12 */
 const FROM = Object.fromEntries(STAT_IDS.flatMap((id) => Object.entries(STATS.stats[id].gives).map(([e, each]) => [e, [id, each]])));
 export const effectAt = (e, value) => { const [, each] = FROM[e], E = STATS.effects[e], v = (value - (E.whole ? 0 : STATS.start)) * each; return Math.min(E.most ?? Infinity, v); };
-export const effect = (e) => (FROM[e] ? effectAt(e, stat(FROM[e][0])) : 0);
+/* anything else that adds to an effect: MORE.push((e) => (e === 'dodge' ? .05 : 0)). Skills do (js/systems/skills.js) */
+export const MORE = [];
+export const effect = (e) => (FROM[e] ? Math.min(STATS.effects[e].most ?? Infinity, MORE.reduce((n, f) => n + (f(e) || 0), effectAt(e, stat(FROM[e][0])))) : 0);
 /* put points in: spend({ strength: 2, charisma: 1 }). Your health and stamina keep their share of the bar */
 export function spend(add) { const n = Object.values(add).reduce((a, b) => a + Math.max(0, b), 0); if (n < 1 || n > pointsLeft()) return false; const p = { ...put() }; for (const [k, v] of Object.entries(add)) if (STATS.stats[k] && v > 0) p[k] = (p[k] || 0) + v; keepShare(() => { S.hero.points = p; }); emit('stats.spent', { points: n, highest: Math.max(...STAT_IDS.map(stat)) }); return true; }
 export function takeBack() { const n = pointsAll() - pointsLeft(); if (!n) return 0; keepShare(() => { S.hero.points = {}; }); emit('stats.reset', { points: n }); return n; }
@@ -87,7 +89,13 @@ const NUMBERS = [['Damage', power], ['Armor', armour], ['Health', () => maxHealt
 export function ifWorn(slot, id) { const was = S.worn[slot], all = () => [...NUMBERS.map(([n, f]) => [n, Math.round(f())]), ...STAT_IDS.map((k) => [STATS.stats[k].name, stat(k)])], a = all(); S.worn[slot] = id; const b = all(); S.worn[slot] = was; return a.map(([n, v], i) => [n, v, b[i][1]]).filter(([, x, y]) => x !== y); }
 
 export const xpNeeded = (level = S.hero.level) => H.xpForLevel(level);
-export function monsterAt(id, level) { const m = MONSTERS[id], k = 1 + m.growth * (level - 1), xp = Math.round(m.xp * (1 + .16 * (level - 1)) * (1 + Math.max(0, level - S.hero.level) * SET.fights.xpPerLevelGap)); return { id, level, name: m.name, maxHealth: Math.round(m.health * k), power: m.power * k, armour: m.armour * k, xp }; }
+/* what beating something this level is worth to you: 1, and less and less once you've outgrown it. XP, dropped boxes and viewers all go by it */
+export const worthIt = (level) => { const O = SET.fights.outgrown; return clamp(1 - O.each * (S.hero.level - level - O.from), O.least, 1); };
+/* others can multiply XP: XP_TIMES.push(() => 1.2) (js/systems/days.js does) */
+export const XP_TIMES = [];
+/* and make ordinary monsters tougher, never bosses: FOE_TIMES.push(() => ({ power: 1.2, health: 1.1 })) */
+export const FOE_TIMES = [];
+export function monsterAt(id, level) { const m = MONSTERS[id], k = 1 + m.growth * (level - 1), xp = Math.max(1, Math.round(XP_TIMES.reduce((n, f) => n * f(), m.xp * (1 + .16 * (level - 1)) * (1 + Math.max(0, level - S.hero.level) * SET.fights.xpPerLevelGap) * worthIt(level)))); const [hits, holds] = m.boss ? [1, 1] : ['power', 'health'].map((w) => FOE_TIMES.reduce((n, f) => n * (f()[w] || 1), 1)); return { id, level, name: m.name, maxHealth: Math.round(m.health * k * holds), power: m.power * k * hits, armour: m.armour * k, xp }; }
 /* "+12%" or "+36": an effect's amount in words */
 export function amount(e, v, plus = true) { const p = STATS.effects[e].as === 'percent', n = one(p ? v * 100 : v); return `${plus && n >= 0 ? '+' : ''}${n}${p ? '%' : ''}`; }
 export const words = (e, v, plus) => STATS.effects[e].text.replace('{v}', amount(e, v, plus));

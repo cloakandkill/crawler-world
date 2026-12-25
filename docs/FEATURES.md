@@ -108,9 +108,9 @@ You need materials (from monsters), a table, and a safe place [2]. A table's lev
 - **Here:** spells come from Intelligence alone. Add tomes, spell levels, scrolls and a "one book a floor" club.
 - **Files:** `content/spells.js` gets `levels`, `tome`; new `content/scrolls.js`.
 
-### Skills  ·  Floor 1
+### Skills  ·  Floor 1  ·  [SKILLS.md](SKILLS.md)
 - **Books:** separate from stats, raised by doing [2]; start at 1 to 3 [1], stop at 15, or 20 with a class [2]; something special every five levels (tabletop game) [1]. Over a hundred. Useful here: Pugilism, Powerful Strike, Iron Punch, Smush, Dodge, Explosives Handling, Find Traps, Find Crawler, Pathfinder (stairs and Safe Rooms further away), Acute Ears (names dots on the map), Regeneration, Night Vision, Negotiation, Determine Value.
-- **Here:** none yet. **The cheapest big win:** progress in every fight, on every floor.
+- **Here:** 16 of them, 9 with the books' names. Traps, night and spell levels come with their own pieces.
 - **Files:** `content/skills.js`: what raises it, what each level gives, the gift at 5, 10, 15.
 
 ### Loot and gear  ·  every floor
@@ -154,7 +154,7 @@ Each piece goes live by itself, and old saves keep working. **Alone / together**
 | # | Piece | Needs | New files | Alone / together | GPS / tap |
 |---|---|---|---|---|---|
 | **1** (live) | **Boss maps**, and neighborhoods with their own monsters | | `content/maps.js` | same / each fighter gets a copy | same map; "Point me there" works for both |
-| **2** | **Skills that grow by doing** | | `content/skills.js` | same / same | the walking skills grow on GPS only |
+| **2** (live) | **Skills that grow by doing** | | `content/skills.js` | same / same | real steps teach six times as much as tapping |
 | **3** | **More loot**: kinds of box, unique gear with enchantments *and silly drawbacks you can see*, accessories, upgrade scrolls. **Gear, enchantments, drawbacks and the two new places to wear things are live** ([MAGIC-GEAR.md](MAGIC-GEAR.md)); kinds of box and upgrade scrolls come next | | `content/effects.js` | same / trade what you don't use | same |
 | **4** | **Pets**: Floor 2's cage room, bond, levels, carrier | 3 | `content/pets.js` | company when alone / pets show beside friends | walking for real raises the bond faster |
 | **5** | **Personal space**, sizes 1 to 3, furniture, bed, shower | Floor 3 | `content/spaces.js` | yours / friends may visit | through any Safe Room |

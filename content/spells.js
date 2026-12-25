@@ -1,6 +1,6 @@
 /* =====================================================================
    SPELLS                                          guide: docs/STATS.md
-   Cast in a fight from the quick slots. Paid for with mana, and you have
+   Cast in a fight from the Magic button. Paid for with mana, and you have
    as much mana as Intelligence.
 
    needs   the Intelligence at which everybody learns it

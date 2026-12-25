@@ -19,8 +19,11 @@ export function strikes(M, mv, level, { easy, angry, floor = {}, wins = 99, firs
   const K = D.fake, chance = easy || first || wins < D.gentle.wins ? 0 : mv.fake ?? m.fake ?? (level >= K.fromLevel ? Math.min(K.most, K.chance + K.perLevel * (level - K.fromLevel)) * (floor.fakes ?? 1) * fakes : 0);
   return Array.from({ length: mv.hits || 1 }, (_, i) => ({ seconds: Math.max(.42, (i ? mv.gap || m.gap || D.gap : mv.windUp) * k), perfect: D.perfect * wide, good: D.good * wide, late: D.late * wide, fake: rnd() < chance ? { at: .55 + rnd() * .2, hold: K.hold[0] + rnd() * (K.hold[1] - K.hold[0]) } : null }));
 }
-/* one hit's damage */
-export function damage(power, hurts, armour, timing, rnd = Math.random) { const d = power * hurts * timing * (1 + (rnd() * 2 - 1) * F.wildness) - armour * F.armourWorth; return Math.max(1, Math.round(d)); }
+/* one of your hits on a monster */
+export function damage(power, hurts, armour, timing, rnd = Math.random) { const d = power * hurts * timing * (1 + (rnd() * 2 - 1) * F.wildness) - armour * F.monsterArmour; return Math.max(1, Math.round(d)); }
+/* one of its hits on you. Your armour stops a share of it: stops(90, 66) = .58 against a monster with 66 power */
+export const stops = (armour, power) => { const a = Math.max(0, armour) * F.armour.worth; return Math.min(F.armour.most, a / (a + Math.max(1, power))); };
+export function hurts(power, move, armour, taken, rnd = Math.random) { return Math.max(1, power * move * taken * (1 + (rnd() * 2 - 1) * F.wildness) * (1 - stops(armour, power))); }
 const quiet = new Proxy({}, { get: () => () => Promise.resolve() });
 /* opening: 'ambush' = it never saw you, 'pounce' = it swings first. hurt: the share of its health it has left, for one that followed you
    out of the last fight. came: it walked up to you, not you to it. Running: the chance is js/flee.js, f.leave shows it */
@@ -30,9 +33,9 @@ export async function fight({ foe, level, easy = false, opening = null, came = f
   /* practice is free: the first lessons never tire anybody */
   const Z = STATS.stamina, tire = (n) => { if (easy) return; ST.tire(n, 'fight'); if (!f.tired && ST.tired()) { f.tired = true; ui.tired?.(f); } ui.bars?.(f); }, soft = () => (f.tired ? Z.tiredHits : 1), keep = () => { ST.setHealth(Math.max(0, f.mine)); ST.setMana(f.mana); };
   f.tired = !easy && ST.tired(); Object.assign(f, { opening, tries: 0, leave: 1, hp: Math.max(1, Math.round(f.max * hurt)) });
-  const surprise = opening === 'ambush' ? ambushOf(foe) : null, WORDS = STEALTH.words, opener = () => (surprise && f.turns === 1 ? surprise.hurts : 1); let pounce = opening === 'pounce', slip = 1;
+  const surprise = opening === 'ambush' ? ambushOf(foe) : null, WORDS = STEALTH.words, opener = () => (surprise && f.turns === 1 ? surprise.hurts * X.ambush : 1); let pounce = opening === 'pounce', slip = 1;
   /* what your species, class and magic gear do (js/systems/gifts.js). Practice fights leave it out */
-  const X = fx(easy),  hands = W ? 0 : handsWorth(), extraArmour = X.armour + X.armourPerLevel * (S.hero.level - 1); f.moves = [...moves, ...X.moves];
+  const X = fx(easy), who = { monster: foe, levelGap: level - S.hero.level, easy }, hands = W ? 0 : handsWorth(), extraArmour = X.armour + X.armourPerLevel * (S.hero.level - 1); f.moves = [...moves, ...X.moves];
   const end = (r) => { f.over = r; keep(); return { result: r, turns: f.turns, hitsTaken: f.hitsTaken, perfects: f.perfects, xp: r === 'won' ? m.xp : 0, spells: f.spellsCast || 0, tired: f.tired, weapon: W?.item || 'bare_hands', level, foe, left: f.hp / f.max }; };
   Object.assign(f, { boss: !!M.boss, shell: Math.round(f.myMax * X.shell), cameToYou: came || pounce, grudge: !easy && S.hero.grudge, poisoned: 0 }); if (!opening && !easy && rnd() < X.caughtOut) pounce = true;
   const heal = (h, from) => { h = Math.min(f.myMax - f.mine, Math.round(h * (from === 'gift' ? X.healing : 1))); if (!(h > 0) || X.noHeal) return 0; f.mine += h; stage.heal(); ui.float?.('hero', '+' + h, 'heal'); ui.bars?.(f); return h; };
@@ -59,7 +62,7 @@ export async function fight({ foe, level, easy = false, opening = null, came = f
       let g = grade(await ui.ring({ kind: 'strike', seconds: mv.ring, label: mv.name })); if (g === 'perfect' && rnd() < X.sneeze) { g = 'good'; ui.float?.('hero', 'Achoo!', 'stun'); } const t = F.hit[g] * soft() * opener() * (mixed ? X.mixHit : 1); if (g === 'perfect') { f.perfects++; S.stats.perfect++; } f.rest[mv.id] = mv.rest + 1; if (mv.cost) f.mine = Math.max(1, f.mine - Math.round(f.myMax * mv.cost)); const own = mv.hits || 1, total = own + (rnd() < X.echo ? 1 : 0); ui.grade?.(g);
       if (g === 'perfect' && X.keepReady && mv.rest < 90) delete f.rest[mv.id]; const swing = mv.swing || WD.swing, times = (i) => hitTimes(f, { swing, item: W?.item, foe, first: !f.landed }) * (i >= own ? .5 : 1);
       await stage.heroStrike(swing, total, (i) => { const crit = rnd() < (mv.crit || 0) + ST.effect('crit') + X.crit, d = damage(ST.power() + hands, mv.hurts * times(i), mv.pierce ? 0 : m.armour, t * (crit ? 2 : 1), rnd); landed(d); f.hp = Math.max(0, f.hp - d); stage.foeHurt(g === 'perfect' || crit, i % 2 ? -1 : 1); ui.float?.('foe', d, crit ? 'crit' : g); ui.hit?.(g, crit); ui.bars?.(f); });
-      f.dodged = false; if (mv.guard) { f.guard = mv.guard; f.guardFor = X.guardTurns; stage.heroGuard(); } if (mv.heal) heal(f.myMax * mv.heal); if (mv.stun && f.hp > 0 && rnd() < mv.stun * (g === 'miss' ? .5 : 1)) f.stunned = true; tire(Z.strike); ui.bars?.(f);
+      emit('hit.landed', { ...who, swing, boom: !!WD.boom && swing === WD.swing, grade: g }); f.dodged = false; if (mv.guard) { f.guard = mv.guard; f.guardFor = X.guardTurns; stage.heroGuard(); } if (mv.heal) heal(f.myMax * mv.heal); if (mv.stun && f.hp > 0 && rnd() < mv.stun * (g === 'miss' ? .5 : 1)) f.stunned = true; tire(Z.strike); ui.bars?.(f);
     }
     if (X.healing > 1 && f.mine > before && !X.noHeal) { const h = Math.min(f.myMax - f.mine, Math.round((f.mine - before) * (X.healing - 1))); f.mine += h; ui.bars?.(f); }
     /* what your gear does after your turn */
@@ -78,11 +81,11 @@ export async function fight({ foe, level, easy = false, opening = null, came = f
     const mv = M.moves[+weighted(Object.fromEntries(M.moves.map((x, i) => [i, x.weight])), rnd)], set = strikes(M, mv, level, { easy, angry: f.angry, floor, wins: S.stats.won, first: f.turns <= 1, quick: (1 + ST.effect('dodge')) * X.dodge - 1, fakes: X.fakes, rnd }); let hitMe = false; ui.tell?.(f.tired ? 'Too tired to dodge!' : mv.tell, mv.name);
     if (X.noFakes) for (const s of set) s.fake = null; const had = f.mine;
     for (const s of set) {
-      const w = stage.windUp(s.seconds + (s.fake?.hold || 0)), off = f.tired ? null : await ui.ring({ kind: 'dodge', label: mv.tell, ...s }); await w; const g = f.tired ? 'miss' : gradeDodge(off, s), t = F.dodge.takes[g]; ui.tell?.(null); if (off != null) tire(Z.dodge); if (g === 'perfect') { f.perfects++; f.dodged = true; stage.heroDodge(); }
-      await stage.foeStrike(1, () => { if (t <= 0) { ui.float?.('hero', 'Dodged', 'dodge'); return; } let d = Math.max(1, Math.round(damage(m.power, mv.hurts * slip, ST.armour() + extraArmour, t, rnd) * (1 - f.guard) * hurtTimes(f, foe, M))); hitMe = true; f.felt = (f.felt || 0) + 1; if (f.shell > 0) { const held = Math.min(f.shell, d); f.shell -= held; d -= held; ui.float?.('hero', f.shell > 0 ? 'Shell' : 'Shell broken', 'dodge'); if (!d) { ui.bars?.(f); return; } }
+      const w = stage.windUp(s.seconds + (s.fake?.hold || 0)), off = f.tired ? null : await ui.ring({ kind: 'dodge', label: mv.tell, ...s }); await w; const g = f.tired ? 'miss' : gradeDodge(off, s), t = F.dodge.takes[g]; ui.tell?.(null); if (off != null) tire(Z.dodge * X.dodgeCost); if (g !== 'miss') emit('hit.dodged', { ...who, grade: g }); if (g === 'perfect') { f.perfects++; f.dodged = true; stage.heroDodge(); }
+      await stage.foeStrike(1, () => { if (t <= 0) { ui.float?.('hero', 'Dodged', 'dodge'); return; } let d = Math.max(1, Math.round(hurts(m.power, mv.hurts * slip, ST.armour() + extraArmour, t, rnd) * (1 - f.guard) * hurtTimes(f, foe, M))); hitMe = true; f.felt = (f.felt || 0) + 1; if (f.shell > 0) { const held = Math.min(f.shell, d); f.shell -= held; d -= held; ui.float?.('hero', f.shell > 0 ? 'Shell' : 'Shell broken', 'dodge'); if (!d) { ui.bars?.(f); return; } }
         if (d >= f.mine && X.lifeline && !easy && lifelineReady()) { useLifeline(); d = Math.max(0, f.mine - Math.round(f.myMax * .15)); ui.float?.('hero', 'Not today', 'heal'); emit('fight.saved', { monster: foe }); } f.mine = Math.max(0, f.mine - d); stage.heroHurt(d / f.myMax); ui.float?.('hero', '-' + d, 'hurt'); ui.hurt?.(d / f.myMax); ui.bars?.(f); }); if (f.mine <= 0) break;
     }
-    if (hitMe) f.hitsTaken++;
+    if (hitMe) { f.hitsTaken++; emit('hit.taken', { ...who, share: Math.round((had - f.mine) / f.myMax * 100) }); }
     if (X.thorns && f.mine < had && f.mine > 0) { const d = Math.max(1, Math.round((had - f.mine) * X.thorns)); f.hp = Math.max(0, f.hp - d); stage.foeHurt(false, 1); ui.float?.('foe', d, 'good'); ui.bars?.(f); if (f.hp <= 0) { await stage.foeDown(); return end('won'); } }
     if (X.secondWind && !f.wind && f.mine > 0 && f.mine / f.myMax < .34) { f.wind = true; if (heal(f.myMax * X.secondWind, 'gift')) await ui.say?.('Second wind!'); }
     if (f.mine <= 0) { if (easy) { f.mine = 1; continue; } await stage.heroDown(); return end('lost'); }

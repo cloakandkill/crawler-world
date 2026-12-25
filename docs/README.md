@@ -8,11 +8,13 @@ reload the game.
 |---|---|---|
 | change the opening, its lines or timing | `content/scenes/collapse.js` | [Change the opening](CHANGE-THE-OPENING.md) |
 | add a floor, or recolour one | `content/floors/`, `content/looks.js` | [Add a floor](ADD-A-FLOOR.md) |
+| change what each day on a floor brings, Crowd Requests, how it pays to stay | `content/days.js` | [The days of a floor](DAYS.md) |
 | add or tune a monster or boss | `content/monsters.js` | [Add a monster](ADD-A-MONSTER.md) |
 | change who chases you, sneaking, running away | `content/tempers.js`, `content/stealth.js` | [Tempers and sneaking](TEMPERS.md) |
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
 | change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
+| change the fight screen: Run, Magic and Bag, sizes, words | `content/fight-screen.js` | [Fight screen](FIGHT-SCREEN.md) |
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
 | change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
 | change how big things on the map are, or how much room they need | `content/map-things.js` | [Things on the map](MAP-THINGS.md) |
@@ -27,6 +29,7 @@ reload the game.
 | add a ready-made starting hero | `content/heroes.js` | [Customize](CUSTOMIZE.md) |
 | change how gear sits on a hero, or how heroes move | `content/items.js`, `js/view/moves.js` | [Heroes](HEROES.md) |
 | change what boss maps show and how far, the fog, neighborhoods | `content/maps.js` | [Boss maps](BOSS-MAPS.md) |
+| change a skill or add one, and how fast they grow | `content/skills.js` | [Skills](SKILLS.md) |
 | see everything the game still needs, and in what order | | [The whole plan](FEATURES.md) |
 | change every colour, letter and print effect | `content/theme.js` | [Style guide](STYLE-GUIDE.md) |
 | timers, tap to walk, walking, camera, fight difficulty | `content/settings.js` | (at the top of the file) |
@@ -53,6 +56,7 @@ At the top of `content/settings.js`, one line each:
 - [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth
 - [`customize.html`](../customize.html): the Customize screen with everything unlocked. It saves nothing. `customize.html?first` shows it as new players see it
+- [`days.html`](../days.html): every day of every floor, and the question at the Stairwell
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
 - Add `?flat=1` to the game's address for the **flat view**: what a device that can't draw 3D gets

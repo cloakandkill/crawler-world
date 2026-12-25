@@ -17,6 +17,7 @@ export default {
     { use: 'maze', corridorExtraMetres: 4, wallHurts: 3, wallEverySeconds: 25 },
     { use: 'bosses', everyMetres: 420, list: ['fly_tipper', 'gaffer_sprocket', 'personal_trainer'], backAfterHours: 20 },   // on their own street corners
     { use: 'bosses', everyMetres: 1400, list: ['boar_ball'], backAfterHours: 44 },   // rare and huge. Beating it opens the Stairwells too
+    { use: 'roamers', fromDay: 6, list: ['last_orders'], ring: [90, 220], speed: 5, sees: 75, waits: 60, backAfterMinutes: 25 },   // only out in the last days (docs/DAYS.md)
   ],
   stairwells: { everyMetres: 620, hintAlways: true, openBesideAfterMetres: 900 },   // none nearby? one opens beside you after this much walking
   safeRooms: { everyMetres: 330 },

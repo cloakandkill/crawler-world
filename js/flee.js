@@ -17,7 +17,7 @@ export const heroSpeed = () => 1 + ST.effect('quick');
 export function leaveChance({ foe, level, tries = 0, easy }) {
   const L = D.leave, t = temperOf(foe); if (easy || S.stats.won < SET.fights.dodge.gentle.wins) return 1;
   const quick = (heroSpeed() - t.speed * (t.danger || 1)) * L.perSpeed, above = Math.min(L.levelMost, Math.max(0, level - S.hero.level) * L.perLevel);
-  return Math.round(clamp(L.base + quick - above + tries * L.perTry + fx().leave, L.least, L.most) * 20) / 20;
+  return Math.round(clamp(L.base + fx().leave + quick - above + tries * L.perTry, L.least, L.most) * 20) / 20;
 }
 /* what an unnoticed first strike is worth */
 export const ambushOf = (foe) => (MONSTERS[foe].boss ? D.ambush.boss : D.ambush);

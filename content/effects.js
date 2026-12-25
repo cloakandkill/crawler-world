@@ -122,7 +122,7 @@ export default {
   party:     { only: true, name: 'Life of the Party', icon: 'star', about: '{viewers} more viewers, and food and drink heal {snackPower} more.', does: { viewers: 1.6, snackPower: 1.4 }, stats: { charisma: 3 } },
   growth:    { only: true, name: 'Growth Spurt', icon: 'up', about: 'Every win in a row makes you bigger and hit {streak} harder, up to ten. A rest puts you back.', does: { streak: .035 }, shows: [{ do: 'grow', each: .05 }] },
   target:    { only: true, catch: 2, name: 'Bigger Target', icon: 'eye', about: '{dodge} less time to dodge.', does: { dodge: .88 } },
-  tiptoe:    { only: true, name: 'Below Notice', icon: 'foot', about: 'Monsters see and hear you {heard} less, and catching one unaware hurts it {ambush} more.', does: { seen: .6, heard: .5, ambush: 1.6 } },
+  tiptoe:    { only: true, name: 'Below Notice', icon: 'foot', about: 'Monsters see and hear you {heard} less, swings go over your head ({dodge} more time to dodge), and catching one unaware hurts it {ambush} more.', does: { seen: .6, heard: .5, dodge: 1.2, ambush: 1.6 } },
   greed:     { only: true, name: 'Everything Has a Price', icon: 'coin', about: '{gold} more gold, and {boxChance} more chance of a Loot Box.', does: { gold: 1.7, boxChance: .05 } },
   blaster:   { only: true, name: 'Hot Hands', icon: 'bomb', about: '{explosives} more damage with anything that goes off, and it keeps burning for {burn} more.', does: { explosives: 1.2, burn: .18 } },
   sooty:     { only: true, catch: 1, name: 'On Fire, a Bit', icon: 'flame', about: 'You smoke. Seen from {seen} further, and everything hurts {hurt} more.', does: { seen: 1.3, hurt: 1.05 }, shows: [{ do: 'puffs', colour: '#4a4450' }, { do: 'sparks', colour: '#ff8a2a' }] },

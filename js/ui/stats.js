@@ -1,5 +1,7 @@
 /* The Stats screen, resting, and the three bars. Words and numbers: content/stats.js. Guide: docs/STATS.md */
 import { marksPanel } from './magic.js'; import { el, icon, sheet, toast, add, root } from './ui.js'; import { S, save } from '../core/save.js'; import * as ST from '../core/stats.js'; import STATS from '../../content/stats.js'; import SPELLS from '../../content/spells.js'; import { sfx } from '../audio.js'; import { wait } from '../util.js';
+/* boxes on the Stats screen, under the bars: STATS_PANELS.push(() => node) */
+export const STATS_PANELS = [];
 const ink = (c) => `var(--ink-${c})`, r0 = (n) => Math.round(n);
 export const mins = (ms) => { const m = Math.max(1, Math.ceil(ms / 6e4)); return m === 1 ? '1 minute' : `${m} minutes`; };
 /* like el(): lists are fine and empty things are left out */
@@ -27,7 +29,7 @@ export function statsScreen({ inRoom = () => false } = {}) {
     const all = ST.pointsAll(), can = ST.pointsLeft(), spent = all - can, b = ST.boosts();
     fill(body, el('div.points' + (left() ? '.have' : ''), {}, el('b', {}, String(left())), el('div', {}, el('div.head', {}, left() === 1 ? 'point to spend' : 'points to spend'), el('small', {}, can ? 'Put them anywhere. Nothing is final until you confirm.' : `You get ${STATS.perLevel} more at level ${S.hero.level + 1}.`))),
       el('div.vitals', {}, bars().map(barRow)), b.length ? el('div.panel', {}, b.map((x) => el('div', {}, el('b', {}, x.name), el('span.dim', {}, ` wears off in ${mins(x.until - Date.now())}`)))) : null,
-      marksPanel(), ST.STAT_IDS.map(row), can > 0 ? el('button.link', { style: 'justify-self:start', onclick: () => { sfx('tap'); let k = 0; const ids = [...ST.STAT_IDS]; while (left() > 0) { ids.sort((x, y) => ST.stat(x) + (plan[x] || 0) - ST.stat(y) - (plan[y] || 0)); k = ids[0]; plan[k] = (plan[k] || 0) + 1; } draw(); } }, 'Share them out for me') : null,
+marksPanel(),       STATS_PANELS.map((f) => f()), ST.STAT_IDS.map(row), can > 0 ? el('button.link', { style: 'justify-self:start', onclick: () => { sfx('tap'); let k = 0; const ids = [...ST.STAT_IDS]; while (left() > 0) { ids.sort((x, y) => ST.stat(x) + (plan[x] || 0) - ST.stat(y) - (plan[y] || 0)); k = ids[0]; plan[k] = (plan[k] || 0) + 1; } draw(); } }, 'Share them out for me') : null,
       spent && STATS.takeBack !== 'never' ? (STATS.takeBack === 'anywhere' || inRoom() ? el('button.link', { style: 'justify-self:start', onclick: (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = `Tap again to take back all ${spent} points`; return; } ST.takeBack(); plan = {}; save(true); sfx('close'); draw(); } }, 'Take my points back') : el('p.dim', {}, 'Changed your mind about old points? You can take them back in any Safe Room, for free.')) : null);
     const n = used(); foot.replaceChildren(...(n ? [el('button.btn.plain', { onclick: () => { plan = {}; sfx('tap'); draw(); } }, 'Undo'), el('button.btn', { onclick: () => { if (ST.spend(plan)) { plan = {}; save(true); sfx('level'); toast('Done. You feel different'); } draw(); } }, `Confirm ${n}`)] : [])); s?.node.classList.toggle('planning', !!n);
   }
@@ -35,9 +37,10 @@ export function statsScreen({ inRoom = () => false } = {}) {
 }
 
 /* ---------- resting: a screen that says what you'll get, then a short sit-down ---------- */
-export function restScreen({ done }) {
+/* extra: (close) => a row to add, or nothing (sleeping until the floor's next day) */
+export function restScreen({ done, extra }) {
   const w = ST.healWait(), hurt = ST.health() < ST.maxHealth(), all = STATS.rest.healEveryMinutes, line = !hurt ? 'You’re in one piece, so your next full heal stays saved for later.' : w ? `Your stamina and mana come back. You were patched up a little while ago, so a rest heals you again in ${mins(w)}.` : `Your stamina and mana come back, and you’re healed completely. After that, a rest heals you again in ${all} minutes.`;
-  const s = sheet({ title: 'Rest', body: el('div.rows', { style: 'gap:16px;font-size:18px' }, el('div.vitals', {}, bars().map(barRow)), el('p', {}, line), hurt && w ? el('p.dim', {}, 'Food and potions still work, and health comes back slowly while you walk around.') : null), foot: el('button.btn', { onclick: async () => {
+  const s = sheet({ title: 'Rest', body: el('div.rows', { style: 'gap:16px;font-size:18px' }, el('div.vitals', {}, bars().map(barRow)), el('p', {}, line), hurt && w ? el('p.dim', {}, 'Food and potions still work, and health comes back slowly while you walk around.') : null, extra?.(() => s.close())), foot: el('button.btn', { onclick: async () => {
     s.close(); const before = bars(), box = el('div.vitals'), n = add(el('div', { id: 'resting', role: 'status' }, el('div.zz', {}, el('span', {}, 'z'), el('span', {}, 'z'), el('span', {}, 'z')), el('div.title', {}, 'Resting'), box)); box.append(...before.map(barRow)); const r = ST.rest(); save(true); await wait(.35);
     bars().forEach(([, , v, m], i) => { const q = box.children[i]; q.querySelector('i').style.width = `${m ? v / m * 100 : 0}%`; q.querySelector('b').textContent = `${Math.ceil(v)} / ${m}`; }); sfx('heal'); await wait(root.closest('.calm') || document.documentElement.classList.contains('calm') ? 1 : STATS.rest.seconds); n.classList.add('out'); setTimeout(() => n.remove(), 300); done(r);
   } }, 'Sit down') }); return s;
