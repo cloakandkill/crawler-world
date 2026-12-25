@@ -5,7 +5,7 @@ import { sculpt, fetchModel, recolour, uniMat, uniOutline, playAnim } from './mo
 import ITEMS from '../../content/items.js'; import LOOT from '../../content/loot-boxes.js'; import HEROES from '../../content/heroes.js';
 const DIR = 'models/hero/', CLASHING = /^p_(hair|hat|top|bottoms|shoes|back|neck|eyes)/, COVER = { top_robe: .36 }, IN_BASE = { hair_short: 'p_hair_short', top_jacket: 'p_top_jacket', bottoms_trousers: 'p_bottoms_trousers', shoes_boots: 'p_shoes_boots', eyes_round: 'p_eyes_round' };
 /* where armour sits: bone, position, turn, size */
-const WEAR = { head: [['head', [0, .62, -.02], [0, 0, 0], .92]], body: [['spine', [0, .33, .37], [-.08, 0, 0], .95]], back: [['spine', [0, .62, -.2], [0, 0, 0], 1.25]], hands: [['arm.L', [0, -.5, 0], [Math.PI, 0, 0], 1.05], ['arm.R', [0, -.5, 0], [Math.PI, 0, 0], 1.05]] };
+const WEAR = { head: [['head', [0, .66, -.04], [-.1, 0, 0], 1.14]], body: [['spine', [0, .33, .37], [-.08, 0, 0], .95]], back: [['spine', [0, .62, -.2], [0, 0, 0], 1.25]], hands: [['arm.L', [.13, -.5, .06], [0, 0, .3], 1.05], ['arm.R', [-.13, -.5, .06], [0, 0, -.3], 1.05]] };
 const HOLD = { kerbstone_maul: [[-.02, -.5, .12], [1.25, 0, .15], .95], railing_spear: [[-.02, -.5, .1], [1.05, 0, .1], 1], bin_lid_discus: [[-.08, -.5, .1], [.2, -.5, 0], .85] };
 export const lookOf = (id) => HEROES.find((h) => h.id === id) || HEROES[0];
 export function heroColours(L) { const c = { skin: L.skin, hair: L.hairColour, tip: L.hairColour, eyes: L.eyes }; for (const k of ['top', 'bottoms', 'shoes']) ['main', 'trim', 'detail'].forEach((n, i) => { c[`${k}.${n}`] = L[k + 'Colours']?.[i] || L[k + 'Colours']?.[0] || '#ffffff'; }); return c; }
@@ -29,7 +29,7 @@ function dress(holder, gl, L, colours) {
 export function wear(holder, worn = {}) {
   const u = holder.userData; u.wantWorn = worn; if (!u.bones) return; for (const slot of ['weapon', 'head', 'body', 'back', 'hands']) {
     const it = worn[slot], key = it ? it.item + it.tier : ''; if (u.worn[slot]?.key === key) continue; for (const o of u.worn[slot]?.list || []) o.parent?.remove(o); u.worn[slot] = { key, list: [] }; if (!it) continue; const d = ITEMS.weapons[it.item] || ITEMS.armour[it.item]; if (!d?.model) continue;
-    for (const [bone, p, r, s] of slot === 'weapon' ? [['arm.R', ...HOLD[d.model] || [[0, -.5, .1], [1, 0, 0], 1]]] : WEAR[slot]) { const m = itemModel(it); m.position.set(...p); m.rotation.set(...r); m.scale.setScalar(s); if (bone === 'arm.R' && slot === 'hands') m.scale.x *= -1; const b = u.bones[bone] || u.bones[bone.replace('.', '')]; b?.add(m); u.worn[slot].list.push(m); }
+    for (const [bone, p, r, s] of slot === 'weapon' ? [['arm.R', ...d.hold || HOLD[d.model] || [[-.1, -.52, .1], [.8, 0, .22], .95]]] : WEAR[slot].filter((w) => !d.arm || w[0] === 'arm.' + d.arm).map((w) => d.wear ? [w[0], ...d.wear] : w)) { const m = itemModel(it); m.position.set(...p); m.rotation.set(...r); m.scale.setScalar(s); if (bone === 'arm.R' && slot === 'hands') m.scale.x *= -1; const b = u.bones[bone] || u.bones[bone.replace('.', '')]; b?.add(m); u.worn[slot].list.push(m); }
   }
 }
 export function itemModel(it) { const d = ITEMS.weapons[it.item] || ITEMS.armour[it.item]; return sculpt(`models/props/${d.model}.glb`, { main: d.main || '#ffffff', ...(LOOT.tiers[it.tier]?.colours || {}) }); }

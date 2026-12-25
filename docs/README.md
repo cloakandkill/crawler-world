@@ -9,6 +9,7 @@ reload the game.
 | change the opening, its lines or timing | `content/scenes/collapse.js` | [Change the opening](CHANGE-THE-OPENING.md) |
 | add a floor, or recolour one | `content/floors/`, `content/looks.js` | [Add a floor](ADD-A-FLOOR.md) |
 | add or tune a monster or boss | `content/monsters.js` | [Add a monster](ADD-A-MONSTER.md) |
+| see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
@@ -48,7 +49,7 @@ game's files, and new fields get their starting value.
 |---|---|
 | `js/game.js` | starts everything: title, touching things, fights, going down |
 | `js/floor.js` | a floor at work: timer, monsters, rooms, Stairwells, the to-do line |
-| `js/rules/` | rule blocks: what makes a floor different (`maze`, `scene`) |
+| `js/rules/` | rule blocks: what makes a floor different (`maze`, `scene`, `bosses`) |
 | `js/rooms.js` | what happens inside a Safe Room |
 | `js/lessons.js` | plays the guide's lessons |
 | `js/fight.js` | the rules of a fight, with no pictures in it |
@@ -57,7 +58,8 @@ game's files, and new fields get their starting value.
 | `js/view/` | everything 3D |
 | `js/ui/`, `css/` | menus and popups |
 | `js/core/` | the save, the events, the numbers |
-| `tools/models/` | makes the 3D models |
+| `tools/models/` | makes the 3D models: `floor1.py` creatures, `gear.py` weapons and armour, `make_models.py` the rest |
+| `tools/preview.mjs` | draws any model, or a hero in gear, to a picture without a browser |
 
 House rules: no file name may start with an underscore (the site skips those), and every
 saved name starts with `crawler-world`, because EPIC lives on the same address.

@@ -18,7 +18,8 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 |---|---|
 | `fight.started` | `monster`, `level`, `levelGap`, `boss`, `easy` |
 | `fight.won`, `fight.lost`, `fight.fled` | `monster`, `levelGap`, `turns`, `hitsTaken`, `perfects`, `weapon`, `ownsWeapon`, `boss`, `easy`, `myHealth` |
-| `boss.beaten` | `monster`, `turns` |
+| `boss.near` | `monster`, `tier`, `levelGap` (a street-corner boss is within 120 m, once each) |
+| `boss.beaten` | `monster`, `turns`, `tier` (`neighbourhood`, `borough` ...), `lair` (which corner; empty at a Stairwell) |
 | `level.up` | `level` |
 | `achievement.earned` | `id`, `name` |
 | `loot.earned` | `box`, `tier`, `why` |
@@ -32,7 +33,7 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `room.rested`, `keeper.met` | `room` · `room`, `gave` |
 | `visible.changed` | `visible` |
 | `stairwell.found`, `stairwell.moved` | |
-| `floor.entered`, `floor.cleared`, `floor.timeout` | `number`, `first` |
+| `floor.entered`, `floor.cleared`, `floor.timeout` | `number`, `first`, `day` (on `floor.cleared`: which day of the floor's timer) |
 | `wall.crossed` | `hurts` |
 | `guide.met`, `guide.lesson`, `guide.skipped` | `guide`, `lesson` |
 | `scene.finished`, `scene.skipped` | `scene`, `replay` |

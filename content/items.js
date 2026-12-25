@@ -4,11 +4,23 @@
      moves: three per weapon. hurts (1 = your power), hits, ring = seconds the
      ring takes (shorter is harder), rest = turns before you can use it again,
      and optional extras: crit (chance of double), stun (chance it loses a
-     turn), guard (share taken off the next hit), cost (share of your health).
+     turn), guard (share taken off the next hit), heal, cost (shares of your
+     health).
+     swing: punch, overhead, thrust or throw. ammo = the model that flies when
+     it throws something other than itself (a slingshot's pebble). boom: true
+     makes that land with a bang.
+     hold: [[x, y, z], [turn x, y, z], size] in the hand, if it sits badly.
    armour: `slot` is head, body, back or hands; `armour` works like power.
-   snacks: used from the bag or in a fight.
-   `model` is a file in models/props, `main` its colour. The metal parts
-   take the colour of the tier.
+     wear: the same three numbers as hold, for where it sits.
+     arm: 'L' = one arm only (a shield).
+   snacks: used from the bag or in a fight. heals = share of your health.
+     chance: how often each one comes up in a box of that tier.
+   Where it turns up (weapons and armour, both optional):
+     floor: 2          not in boxes before Floor 2
+     tier: 'gold'      only ever comes out at this tier or higher
+   `model` is a file in models/props (recipes: tools/models/gear.py), `main`
+   its colour. The metal parts take the colour of the tier.
+   Never rename or delete an id: somebody may have one in their bag.
    ===================================================================== */
 export default {
   weapons: {
@@ -48,16 +60,182 @@ export default {
         { id: 'lid', name: 'Lid Down', hurts: .5, ring: 1.0, rest: 2, guard: .9, heal: .1, about: 'Hide behind it, catch your breath' },
       ],
     },
+    goblin_club: {
+      name: 'Goblin Club', power: 5.5, model: 'goblin_club', icon: 'club', swing: 'overhead',
+      about: 'A stick with a pineapple on it. Goblins consider this finished technology.',
+      moves: [
+        { id: 'bonk', name: 'Bonk', hurts: 1.05, ring: 1.0, rest: 0, about: 'The classic' },
+        { id: 'juice', name: 'Fresh Juice', hurts: .85, hits: 2, ring: .88, rest: 1, crit: .15, about: 'Two bonks. Mind your eyes' },
+        { id: 'fruit', name: 'Low-Hanging Fruit', hurts: 1.9, ring: .82, rest: 3, about: 'Straight to the shins' },
+      ],
+    },
+    toad_cudgel: {
+      name: 'Toad Cudgel', power: 5, model: 'toad_cudgel', icon: 'club', swing: 'overhead',
+      about: 'The toad is not decoration. The toad has opinions.',
+      moves: [
+        { id: 'croak', name: 'Croak', hurts: 1, ring: 1.05, rest: 0, stun: .15, about: 'Now and then it stuns' },
+        { id: 'wart', name: 'Wart Transfer', hurts: 1.35, ring: .92, rest: 2, stun: .5, about: 'They will be distracted' },
+        { id: 'leap', name: 'Leap Year', hurts: 2.1, ring: .8, rest: 3, about: 'The toad does most of the work' },
+      ],
+    },
+    fire_poker: {
+      name: 'Fire Poker', power: 5, model: 'fire_poker', icon: 'poker', swing: 'thrust',
+      about: 'Still hot. It has been in a box for a week. Do not think about it.',
+      moves: [
+        { id: 'prod', name: 'Prod', hurts: 1, ring: .95, rest: 0, crit: .15, about: 'A warm welcome' },
+        { id: 'stoke', name: 'Stoke', hurts: .6, hits: 3, ring: .85, rest: 2, crit: .1, about: 'Three quick ones in the embers' },
+        { id: 'brand', name: 'Brand Recognition', hurts: 2, ring: .8, rest: 3, stun: .25, about: 'Leaves a mark. The mark is a logo' },
+      ],
+    },
+    chain_knuckles: {
+      name: 'Chain-Wrapped Knuckles', power: 4.5, model: 'chain_knuckles', icon: 'fist', swing: 'punch',
+      about: 'A bicycle chain round your fist. Somewhere, a bicycle is having a bad day.',
+      hold: [[-.13, -.52, .06], [0, 0, -.3], .85],
+      moves: [
+        { id: 'onetwo', name: 'One, Two', hurts: .56, hits: 2, ring: .95, rest: 0, about: 'It only counts if you do both' },
+        { id: 'gears', name: 'Change Gear', hurts: .45, hits: 4, ring: .82, rest: 2, about: 'Four punches, uphill' },
+        { id: 'offchain', name: 'Off the Chain', hurts: 2.1, ring: .78, rest: 3, crit: .2, about: 'You have been waiting to say that' },
+      ],
+    },
+    shuriken_of_bloodlust: {
+      name: 'Shuriken of Bloodlust', power: 5, model: 'shuriken', icon: 'star', swing: 'throw', tier: 'gold',
+      about: 'It hums when you’re near a fight. It hums at weddings.',
+      hold: [[-.05, -.52, .12], [.2, -.5, 0], .8],
+      moves: [
+        { id: 'whirr', name: 'Whirr', hurts: 1, ring: .92, rest: 0, crit: .25, about: 'Often hits twice as hard' },
+        { id: 'sip', name: 'A Little Sip', hurts: .9, ring: .92, rest: 2, heal: .16, about: 'Gives you some of what it takes' },
+        { id: 'frenzy', name: 'Feeding Time', hurts: .55, hits: 4, ring: .78, rest: 3, crit: .25, about: 'Four passes. It is having a lovely time' },
+      ],
+    },
+    slingshot: {
+      name: 'Slingshot', power: 4, model: 'slingshot', ammo: 'pebble', icon: 'sling', swing: 'throw',
+      about: 'A branch, an inner tube and a grudge. The oldest upgrade in the book.',
+      moves: [
+        { id: 'ping', name: 'Ping', hurts: 1.05, ring: .9, rest: 0, crit: .2, about: 'Right between the eyes, however many' },
+        { id: 'handful', name: 'Handful', hurts: .5, hits: 4, ring: .85, rest: 2, about: 'Four pebbles, no plan' },
+        { id: 'funnybone', name: 'Funny Bone', hurts: 1.2, ring: .85, rest: 3, stun: .8, about: 'Nearly always stuns. Not funny' },
+      ],
+    },
+    goblin_dynamite: {
+      name: 'Goblin Dynamite', power: 5.5, model: 'goblin_dynamite', ammo: 'dynamite_stick', boom: true, icon: 'bomb', swing: 'throw',
+      about: 'Three sticks and an alarm clock. The clock is just so it feels like a plan.',
+      hold: [[-.02, -.55, .1], [.5, 0, 0], .8],
+      moves: [
+        { id: 'lob', name: 'Lob', hurts: .95, ring: .95, rest: 0, about: 'Light it, throw it, stand like you meant it' },
+        { id: 'shortfuse', name: 'Short Fuse', hurts: 2.7, ring: .72, rest: 3, cost: .08, about: 'Enormous. Some of it is yours' },
+        { id: 'snooze', name: 'Snooze Button', hurts: 1.1, ring: .9, rest: 3, stun: .85, about: 'Nine more minutes' },
+      ],
+    },
+    jug_o_boom: {
+      name: 'Jug O’ Boom', power: 6.5, model: 'jug_o_boom', ammo: 'jug_o_boom', boom: true, icon: 'jug', swing: 'throw', tier: 'silver',
+      about: 'Homemade. The recipe is just the word “more”.',
+      hold: [[-.02, -.62, .1], [.3, 0, 0], .72],
+      moves: [
+        { id: 'splash', name: 'Splash', hurts: 1, ring: .95, rest: 0, about: 'It gets everywhere' },
+        { id: 'boom', name: 'The Boom Part', hurts: 2.5, ring: .74, rest: 3, about: 'As advertised' },
+        { id: 'swig', name: 'Have a Swig', hurts: .3, ring: .95, rest: 3, heal: .22, about: 'Heals you. We are not doctors' },
+      ],
+    },
+    war_gauntlet: {
+      name: 'War Gauntlet', power: 7.5, model: 'war_gauntlet', icon: 'gauntlet', swing: 'punch', tier: 'gold',
+      about: 'One glove. The other one is out there, winning without you.',
+      hold: [[-.14, -.55, .06], [3.14, 0, .3], 1],
+      moves: [
+        { id: 'knock', name: 'Knock Knock', hurts: 1.1, ring: .95, rest: 0, about: 'Who’s there? You. You’re there' },
+        { id: 'gate', name: 'Gatecrash', hurts: 1.6, ring: .88, rest: 2, guard: .5, about: 'Hits hard and holds the next one off' },
+        { id: 'wrecking', name: 'Planning Permission', hurts: 2.6, ring: .74, rest: 3, stun: .3, about: 'Denied' },
+      ],
+    },
+    shade_gnoll_baton: {
+      name: 'Shade Gnoll Telescoping Baton', power: 6, model: 'gnoll_baton', icon: 'poker', swing: 'overhead', tier: 'gold',
+      about: 'It goes shink. Honestly, that’s most of the appeal.',
+      moves: [
+        { id: 'shink', name: 'Shink', hurts: 1.1, ring: .95, rest: 0, stun: .12, about: 'Say it with me' },
+        { id: 'disperse', name: 'Please Disperse', hurts: .8, hits: 3, ring: .82, rest: 2, stun: .15, about: 'Three times, politely' },
+        { id: 'shock', name: 'Community Outreach', hurts: 1.5, ring: .85, rest: 3, stun: .95, about: 'It will lose a turn' },
+      ],
+    },
+    wet_floor_sword: {
+      name: 'Wet Floor Broadsword', power: 6, model: 'wet_floor_sign', icon: 'sign', swing: 'overhead',
+      about: 'A warning, technically. They can’t say you didn’t warn them.',
+      moves: [
+        { id: 'caution', name: 'Caution', hurts: 1.1, ring: 1.0, rest: 0, about: 'Flat side first' },
+        { id: 'slip', name: 'Slip Hazard', hurts: 1.1, ring: .92, rest: 2, stun: .7, about: 'Down it goes. Usually stuns' },
+        { id: 'mop', name: 'Mopping Up', hurts: 2.1, ring: .8, rest: 3, about: 'Clean-up on this aisle' },
+      ],
+    },
+    trolley_flail: {
+      name: 'Trolley Wheel Flail', power: 6.5, model: 'trolley_flail', icon: 'flail', swing: 'overhead',
+      about: 'The wobbly one, put to use at last. It still pulls to the left.',
+      moves: [
+        { id: 'wobble', name: 'Wobble', hurts: 1.05, ring: .92, rest: 0, crit: .15, about: 'Hard to aim, hard to dodge' },
+        { id: 'roundabout', name: 'Roundabout', hurts: .7, hits: 3, ring: .82, rest: 2, about: 'Third exit' },
+        { id: 'checkout', name: 'Express Checkout', hurts: 2.3, ring: .78, rest: 3, about: 'Ten items or fewer. This is one' },
+      ],
+    },
+    parking_meter_mace: {
+      name: 'Parking Meter Mace', power: 7, model: 'parking_mace', icon: 'maul', swing: 'overhead', tier: 'silver',
+      about: 'It still wants coins. It will take other things.',
+      moves: [
+        { id: 'ticket', name: 'Ticket', hurts: 1.1, ring: 1.02, rest: 0, about: 'Non-negotiable' },
+        { id: 'expired', name: 'Expired', hurts: 2.4, ring: .78, rest: 3, about: 'Their time is up' },
+        { id: 'refund', name: 'Coin Return', hurts: 1, ring: .92, rest: 3, heal: .15, about: 'Gives a little back' },
+      ],
+    },
+    selfie_stick_of_reach: {
+      name: 'Selfie Stick of Reach', power: 4.5, model: 'selfie_stick', icon: 'spear', swing: 'thrust',
+      about: 'Extends to two metres. Keeps danger at arm’s length and in frame.',
+      moves: [
+        { id: 'poke', name: 'Poke', hurts: 1.05, ring: .95, rest: 0, guard: .15, about: 'From over here' },
+        { id: 'flash', name: 'Flash On', hurts: .8, ring: .95, rest: 3, stun: .9, about: 'Red eyes all round. Nearly always stuns' },
+        { id: 'angle', name: 'My Good Side', hurts: 1.9, ring: .82, rest: 3, crit: .3, about: 'Sometimes hits twice as hard' },
+      ],
+    },
+    hob_lobber: {
+      name: 'Hob-Lobber', power: 7, model: 'hob_lobber', ammo: 'goo_ball', boom: true, icon: 'bomb', swing: 'throw', floor: 2, tier: 'silver',
+      about: 'A pipe that launches whatever is inside it. Somebody is inside it.',
+      hold: [[-.02, -.5, .12], [.9, 0, 0], .85],
+      moves: [
+        { id: 'thunk', name: 'Thunk', hurts: 1.05, ring: .95, rest: 0, about: 'He says he likes it' },
+        { id: 'cluster', name: 'Whole Family', hurts: .6, hits: 4, ring: .82, rest: 2, about: 'One after another. They’re very close' },
+        { id: 'goo', name: 'Sticky Situation', hurts: 1.3, ring: .88, rest: 3, stun: .85, about: 'Glued down for a turn' },
+      ],
+    },
+    xistera: {
+      name: 'Xistera', power: 6.5, model: 'xistera', ammo: 'pebble', icon: 'scoop', swing: 'throw', floor: 2, tier: 'gold',
+      about: 'A wicker scoop that throws things at frankly illegal speeds.',
+      hold: [[-.02, -.5, .08], [.7, 0, 0], .95],
+      moves: [
+        { id: 'serve', name: 'Serve', hurts: 1.05, ring: .82, rest: 0, crit: .3, about: 'Too fast to argue with' },
+        { id: 'rally', name: 'Rally', hurts: .7, hits: 3, ring: .75, rest: 2, crit: .2, about: 'It keeps coming back' },
+        { id: 'ace', name: 'Ace', hurts: 2.6, ring: .65, rest: 3, about: 'You’ll hear it afterwards' },
+      ],
+    },
   },
   armour: {
     cone_helm:   { name: 'Traffic Cone Helm', slot: 'head', armour: 3, model: 'cone_helm', main: '#ff7a2a', icon: 'helm', about: 'Visible from space, where most of your viewers are.' },
     stop_plate:  { name: 'Stop Sign Breastplate', slot: 'body', armour: 5, model: 'stop_plate', main: '#d8323c', icon: 'plate', about: 'A clear message. Monsters mostly cannot read.' },
     duvet_cape:  { name: 'Duvet Cape', slot: 'back', armour: 3, model: 'duvet_cape', main: '#7a8fe0', icon: 'cape', about: 'Four and a half tog of raw power.' },
     oven_mitts:  { name: 'Battle Oven Mitts', slot: 'hands', armour: 2, model: 'oven_mitt', main: '#e0566a', icon: 'mitts', about: 'Rated to 220 degrees and one Lampjaw.' },
+    colander_helm: { name: 'Colander Helm', slot: 'head', armour: 3, model: 'colander_helm', main: '#c9d6e8', icon: 'helm', about: 'Full of holes, like most plans. Comes with spaghetti.' },
+    pigeon_hat:  { name: 'Occupied Hat', slot: 'head', armour: 3.5, model: 'pigeon_hat', main: '#8c93b8', icon: 'bird', about: 'The pigeon came with it. The pigeon outranks you.' },
+    knight_helm: { name: 'Tuskling Knight’s Helm', slot: 'head', armour: 4.5, model: 'knight_helm', main: '#aab4cc', icon: 'helm', tier: 'silver', about: 'Made for a pig. Roomy round the nose.' },
+    lampshade_crown: { name: 'Lampshade Crown', slot: 'head', armour: 4, model: 'lampshade_crown', main: '#ff6a3a', icon: 'crown', tier: 'gold', about: 'Goblin royalty. Uses a screw-in bulb.' },
+    trollskin_shirt: { name: 'Trollskin Shirt of Pummeling', slot: 'body', armour: 7, model: 'trollskin_shirt', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
+    duct_tape_vest: { name: 'Duct Tape Vest', slot: 'body', armour: 4.5, model: 'duct_tape_vest', main: '#aab4c8', icon: 'tape', about: 'Holds you together. Holds everything together.' },
+    llama_gilet: { name: 'Bad Llama Gilet', slot: 'body', armour: 5.5, model: 'llama_gilet', main: '#fff2dc', icon: 'plate', tier: 'silver', about: 'Still warm. Still judging you.' },
+    nightgaunt_cloak: { name: 'Nightgaunt Cloak of Stoutness', slot: 'back', armour: 5, model: 'nightgaunt_cloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
+    bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', armour: 2.5, model: 'bin_bag_cape', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
+    dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', armour: 4, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
+    fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', armour: 2.5, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
+    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', armour: 2, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', about: 'Elbow length, for elbow jobs.' },
+    gnoll_shield: { name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.22, -.38, .02], [0, 1.1, 0], .9], about: 'For keeping crowds back. You’re the one with the shield now.' },
   },
   snacks: {
-    flat_cola:   { name: 'Flat Cola', heals: .4, icon: 'can', colour: '#d8433c', about: 'Gives back 40% of your health and none of the fizz.' },
-    flapjack:    { name: 'Emergency Flapjack', heals: 1, icon: 'bar', colour: '#e0a040', about: 'Full health. Found behind a radiator.' },
+    flat_cola:   { name: 'Flat Cola', heals: .4, icon: 'can', colour: '#d8433c', chance: { bronze: 6, silver: 5, gold: 3 }, about: 'Gives back 40% of your health and none of the fizz.' },
+    crawler_biscuit: { name: 'Crawler Biscuit', heals: .25, icon: 'biscuit', colour: '#d8a860', chance: { bronze: 5, silver: 3, gold: 1 }, about: 'A quarter of your health. Tastes of cupboard.' },
+    healing_potion: { name: 'Standard Healing Potion', heals: .7, icon: 'potion', colour: '#ff2b7c', chance: { bronze: 1.5, silver: 3, gold: 4 }, about: 'Gives back 70%. The “Standard” is doing a lot of work.' },
+    flapjack:    { name: 'Emergency Flapjack', heals: 1, icon: 'bar', colour: '#e0a040', chance: { bronze: 1.5, silver: 2, gold: 4 }, about: 'Full health. Found behind a radiator.' },
   },
   slots: { head: 'Head', body: 'Body', back: 'Back', hands: 'Hands' },
 };

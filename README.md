@@ -11,8 +11,9 @@ to Stairwell. Floor 2 shows only its new look.
 - Want to change something? Start at [docs/README.md](docs/README.md). Nearly everything
   is a plain list in `content/`: change it, save, reload.
 - There is no build step. The files in this folder are the game.
-- A personal project, made for fun, not for sale. All characters, names of monsters and
-  gear, lines, models, sounds and pictures were made for it.
+- A personal project, made for fun, not for sale. All characters, lines, models, sounds and
+  pictures were made for it. Many kinds of monster, gear and achievement are named after those in
+  Matt Dinniman's Dungeon Crawler Carl books: [which ones](docs/CREATURES.md).
 
 Map data © OpenStreetMap contributors, © OpenMapTiles, served by OpenFreeMap. 3D by
 three.js (MIT). Letters: Rubik Dirt, Protest Strike, Barlow (SIL Open Font License, see

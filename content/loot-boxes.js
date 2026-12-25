@@ -32,9 +32,9 @@ export default {
     boss: {
       name: 'Boss Box', about: 'Still warm.', luckyAfter: 5,
       tiers: {
-        bronze: { items: 2, from: { weapon: 5, armour: 5, snack: 2 }, better: .15 },
-        silver: { items: 3, from: { weapon: 5, armour: 5, snack: 2 }, better: .15 },
-        gold:   { items: 3, from: { weapon: 5, armour: 5, snack: 1 }, better: .2 },
+        bronze: { items: 3, from: { weapon: 5, armour: 5, snack: 2 }, better: .4 },
+        silver: { items: 3, from: { weapon: 5, armour: 5, snack: 2 }, better: .35 },
+        gold:   { items: 3, from: { weapon: 5, armour: 5, snack: 1 }, better: .25 },
       },
     },
     patron: {

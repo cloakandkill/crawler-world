@@ -12,12 +12,27 @@
 
 `swing` is how it's used: `punch`, `overhead`, `thrust` or `throw`.
 
-**Armour:** copy one in `armour`; `slot` is `head`, `body`, `back` or `hands`.
-**Snack:** copy one in `snacks`; `heals: .4` gives back 40%.
+A weapon with `ammo: 'pebble'` throws that model instead of itself; `boom: true` makes it land with a bang.
+
+**Armour:** copy one in `armour`; `slot` is `head`, `body`, `back` or `hands`. `arm: 'L'` puts it on one arm (a shield).
+**Snack:** copy one in `snacks`; `heals: .4` gives back 40%, `chance` is how often it's in a box of each tier.
+
+**Where it turns up.** With nothing else said, a new item is in every box at once. Two optional lines hold it back:
+`floor: 2` = not before Floor 2. `tier: 'gold'` = only ever as a Gold item or better (about one weapon in three
+from a Gold box is one of these, so they feel special).
+
+**If it sits badly on the hero:** `hold: [[x, y, z], [turn, turn, turn], size]` for a weapon, `wear:` with the same
+three for armour. See it without starting the game: `node tools/preview.mjs --wear goblin_club+cone_helm`
+writes `preview.png`.
 
 `model` is a file in `models/props`. No model yet? Use an existing one with another `main` colour.
-New ones are recipes in `tools/models/make_models.py`; metal parts take the colour of the tier.
-A new item is in every box at once.
+New ones are recipes in `tools/models/gear.py`: one short function of boxes, balls, rods and rings per item,
+explained at the top of the file. Metal parts take the colour of the tier. Build and look:
+```
+python3 tools/models/make_models.py goblin_club
+node tools/preview.mjs goblin_club --tier gold
+```
+**Never rename or delete an item's id.** Somebody may have one in their bag.
 
 Boxes can be carried anywhere but open only in a Safe Room, on the bench.
 

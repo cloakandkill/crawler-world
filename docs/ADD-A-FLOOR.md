@@ -15,7 +15,7 @@
 | `monsters` | who lives here; a bigger number = more often |
 | `spawns` | how many at once, how far away, how often a far too strong one (`dareChance`) |
 | `fights` | optional: `speed`, `window`, `fakes` make every fight on this floor harder or easier to dodge (1 = normal) |
-| `boss` | stands at every Stairwell |
+| `boss` | stands at every Stairwell. For bosses on street corners, see `bosses` under rules |
 | `stairwells`, `safeRooms` | about how many metres apart. `openBesideAfterMetres`: if there's none nearby, one opens next to you after this much walking |
 | `goals` | the to-do line at the top. `done` is an event from [EVENTS.md](EVENTS.md) |
 | `comingSoon` | the floor is only a look for now; this text shows, with a way back up |
@@ -31,7 +31,10 @@ What makes a floor *play* differently is a rule block in `js/rules/`. A floor li
 uses, each with its own numbers:
 
 ```js
-rules: [{ use: 'maze', corridorExtraMetres: 4, wallHurts: 3, wallEverySeconds: 25 }]
+rules: [
+  { use: 'maze', corridorExtraMetres: 4, wallHurts: 3, wallEverySeconds: 25 },
+  { use: 'bosses', everyMetres: 420, list: ['fly_tipper', 'gaffer_sprocket'], backAfterHours: 20 },
+]
 ```
 
 A new one is one small file with any of five hooks, added to the list in `js/rules/index.js`:

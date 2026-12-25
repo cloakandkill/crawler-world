@@ -7,7 +7,7 @@
    neither.
    ===================================================================== */
 import SET from '../content/settings.js'; import ITEMS from '../content/items.js'; import MONSTERS from '../content/monsters.js';
-import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { weighted, rand } from './util.js';
+import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { weighted, rand } from './util.js'; import { emit } from './core/events.js';
 const F = SET.fights; export const grade = (off) => (off <= F.perfect ? 'perfect' : off <= F.good ? 'good' : 'miss');
 export const gradeDodge = (off, w) => (off == null ? 'miss' : Math.abs(off) <= w.perfect ? 'perfect' : off < 0 ? (-off <= w.good ? 'good' : 'miss') : off <= Math.min(w.good, w.late) ? 'good' : 'miss');
 /* how far a ring has closed after t seconds (1 = the moment). A fake makes it stop and back off for a while */
@@ -29,7 +29,7 @@ export async function fight({ foe, level, easy = false, stage = quiet, ui = quie
   while (!f.over) {
     const pick = await ui.choose(f); if (pick.run) { await ui.say?.('You leg it'); return end('fled'); }
     f.turns++; f.guard = 0;
-    if (pick.snack) { const k = ITEMS.snacks[pick.snack]; S.snacks[pick.snack]--; const h = Math.min(f.myMax - f.mine, Math.round(f.myMax * k.heals)); f.mine += h; stage.heal(); ui.float?.('hero', '+' + h, 'heal'); ui.bars?.(f); await ui.pause?.(.7); }
+    if (pick.snack) { const k = ITEMS.snacks[pick.snack]; S.snacks[pick.snack]--; emit('snack.eaten', { snack: pick.snack }); const h = Math.min(f.myMax - f.mine, Math.round(f.myMax * k.heals)); f.mine += h; stage.heal(); ui.float?.('hero', '+' + h, 'heal'); ui.bars?.(f); await ui.pause?.(.7); }
     else {
       const mv = pick.move, off = await ui.ring({ kind: 'strike', seconds: mv.ring, label: mv.name }), g = grade(off), t = F.hit[g]; if (g === 'perfect') { f.perfects++; S.stats.perfect++; } f.rest[mv.id] = mv.rest + 1; if (mv.cost) f.mine = Math.max(1, f.mine - Math.round(f.myMax * mv.cost)); const total = mv.hits || 1; ui.grade?.(g);
       await stage.heroStrike(WD.swing, total, (i) => { const crit = mv.crit && rnd() < mv.crit, d = damage(ST.power(), mv.hurts, m.armour, t * (crit ? 2 : 1), rnd); f.hp = Math.max(0, f.hp - d); stage.foeHurt(g === 'perfect' || crit, i % 2 ? -1 : 1); ui.float?.('foe', d, crit ? 'crit' : g); ui.hit?.(g, crit); ui.bars?.(f); });

@@ -10,5 +10,5 @@
      end(g, o)            the floor is left
    A new block: write it in js/rules, add it to this list, use its name.
    ===================================================================== */
-import maze from './maze.js'; import scene from './scene.js';
-export const RULES = { maze, scene };
+import maze from './maze.js'; import scene from './scene.js'; import bosses from './bosses.js';
+export const RULES = { maze, scene, bosses };

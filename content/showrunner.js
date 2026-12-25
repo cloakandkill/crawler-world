@@ -14,6 +14,8 @@ export default {
     { say: 'And we’re live. Try to face the front.' }, { say: 'Ooh. It’s a {monster}. Somebody move the good furniture.' }, { say: 'Place your bets. I have.' }, { say: 'Remember to look like you planned this.' }, { say: 'The {monster} is ready. Are we calling this ready?' },
     { say: 'That one is quite a lot bigger than you. I love it. Don’t stop.', if: { levelGap: '>=3' } },
     { say: 'Ladies, gentlemen, assorted vapours: The Rent Collector!', if: { monster: 'rent_collector' } },
+    { say: 'He’s brought his skip. He’s brought everyone’s skip.', if: { monster: 'fly_tipper' } }, { say: 'Hard hats on, everyone. Not for safety. It’s his dress code.', if: { monster: 'gaffer_sprocket' } }, { say: 'He’ll shout encouragement. It’s sincere. That’s the frightening part.', if: { monster: 'personal_trainer' } }, { say: 'Black tie, forty guests, no brakes. It’s The Boar Ball!', if: { monster: 'boar_ball' } },
+    { say: 'Goblin! Watch the fruit.', if: { monster: 'goblin' } }, { say: 'It’s a llama. It’s known to us. It’s known to everyone.', if: { monster: 'bad_llama' } }, { say: 'He’s going to play something. Everybody lie down.', if: { monster: 'goblin_bomb_bard' } }, { say: 'Check your bins. Check them quietly.', if: { monster: 'scat_thug' } }, { say: 'Don’t put anything in it that you’d like back.', if: { monster: 'green_slime' } }, { say: 'She’s cross because you moved. She told you not to move.', if: { monster: 'goblin_shamanka' } }, { say: 'Somebody let the frog finish warming up.', if: { monster: 'troglodyte_virtuoso' } }, { say: 'He’ll salute first. You’ve got about a second. Don’t salute back.', if: { monster: 'tuskling_knight' } },
   ] },
   'fight.won': { chance: .5, lines: [
     { say: 'Clean. Horrible, but clean.' }, { say: 'And that is why we don’t let the {monster} do interviews.' }, { say: 'Somewhere, a {monster} family is changing the channel.' }, { say: 'That’s the clip. That’s the one we’re using.' }, { say: 'You did that with your actual arms.' }, { say: 'Applause sign is on. It didn’t need to be.' }, { say: 'Tidy up after yourself. No? Fine.' },
@@ -23,7 +25,14 @@ export default {
     { say: 'Aaand cut. Pick them up, dust them off, put them back.' }, { say: 'We’ll fix that in the edit. We will not. It was too good.' }, { say: 'You lost to a {monster}. That’s going on a mug.' }, { say: 'Good news: you’re not dead for long.' },
   ] },
   'fight.fled': { chance: .9, lines: [{ say: 'And they’re running. In a circle, but with feeling.' }, { say: 'Tactical! I’m being told it isn’t tactical.' }, { say: 'The {monster} waved. That’s nice. That’s embarrassing.' }] },
-  'boss.beaten': { chance: 1, lines: [{ say: 'That is the end of the tenancy! The stairs are open. Nobody is charging. This is chaos.' }] },
+  'boss.near': { chance: 1, lines: [
+    { say: 'Careful. That corner belongs to somebody. He’s sitting on it.' }, { say: 'Boss on this street. Big one. I’m not supposed to point, so I’m pointing with my eyebrows.' },
+    { say: 'Do you smell burning? That’s motivation.', if: { monster: 'personal_trainer' } }, { say: 'If you hear beeping, it’s reversing. If you hear giggling, it isn’t.', if: { monster: 'gaffer_sprocket' } }, { say: 'Somebody’s dumped a whole living room up ahead. It’s being worn.', if: { monster: 'fly_tipper' } }, { say: 'I can hear violins. I can hear them getting closer.', if: { monster: 'boar_ball' } },
+  ] },
+  'boss.beaten': { chance: 1, lines: [
+    { say: 'That is the end of the tenancy! The stairs are open. Nobody is charging. This is chaos.', if: { monster: 'rent_collector' } }, { say: 'The skip is yours now. Congratulations on the skip.', if: { monster: 'fly_tipper' } }, { say: 'Site closed! Everybody take your hats off. Everybody put them back on, it’s still falling.', if: { monster: 'gaffer_sprocket' } }, { say: 'And rest! For ever, in his case.', if: { monster: 'personal_trainer' } }, { say: 'The ball is over! Carriages! There are no carriages! It ate the carriages!', if: { monster: 'boar_ball' } },
+    { say: 'A boss! An actual boss! Somebody wake the network!' },
+  ] },
   'loot.earned': { chance: .25, lines: [{ say: 'A box! It’s ticking. No, that’s me.' }, { say: 'There’s a parcel for you. Don’t shake it. It shakes back.' }] },
   'loot.opened': { chance: .3, lines: [{ say: 'Is that everything you dreamed of? Lower your dreams.' }, { say: 'Our stylist wept. In which direction, I couldn’t say.' }, { say: 'Somebody packed that. Somebody was paid.' }] },
   'gear.equipped': { chance: .3, lines: [{ say: 'Now that is an outfit. It is definitely an outfit.' }, { say: 'The {item}. Bold. Structurally bold.' }, { say: 'Turn around. Yes. No. Yes.' }] },

@@ -15,6 +15,7 @@ export default {
     'fight.lost':    { base: 120 },     // they do love a fall
     'fight.fled':    { base: -80 },
     'boss.beaten':   { base: 900 },
+    'boss.near':     { base: 40 },
     'achievement.earned': { base: 150 },
     'loot.opened':   { base: 25 },
     'gear.tossed':   { base: 35 },

@@ -1,15 +1,19 @@
 /* Loot Boxes: earning, opening, what's inside, wearing and tossing. Data: content/loot-boxes.js, content/items.js */
-import LOOT from '../../content/loot-boxes.js'; import ITEMS from '../../content/items.js'; import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import { worthOf, defOf, byId } from '../core/stats.js'; import { weighted, pick } from '../util.js';
+import LOOT from '../../content/loot-boxes.js'; import ITEMS from '../../content/items.js'; import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import { worthOf, defOf, byId } from '../core/stats.js'; import { weighted } from '../util.js';
 const TIERS = Object.keys(LOOT.tiers); let n = 0; const uid = () => Date.now().toString(36) + (n++).toString(36) + Math.random().toString(36).slice(2, 5);
 export const weaponIds = Object.keys(ITEMS.weapons).filter((w) => !ITEMS.weapons[w].always), armourIds = Object.keys(ITEMS.armour);
+/* what a box may hold on this floor at this tier (`floor` and `tier` in content/items.js), and one of them */
+export const mayHold = (id, tier, floor) => { const d = ITEMS.weapons[id] || ITEMS.armour[id]; return (d.floor || 0) <= floor && (!d.tier || TIERS.indexOf(d.tier) <= TIERS.indexOf(tier)); };
+const one = (ids, tier, floor, rnd) => { const l = ids.filter((id) => mayHold(id, tier, floor)), own = l.filter((id) => (ITEMS.weapons[id] || ITEMS.armour[id]).tier); return own.length && rnd() < .35 ? own[Math.floor(rnd() * own.length)] : l[Math.floor(rnd() * l.length)]; };   // a third of the time, one of the rarer ones
+const snack = (tier, rnd) => weighted(Object.fromEntries(Object.entries(ITEMS.snacks).map(([k, d]) => [k, d.chance?.[tier] ?? d.chance?.gold ?? 1])), rnd);
 export function giveBox([box, tier], why) { if (!LOOT.boxes[box]) return null; const b = { id: uid(), box, tier, why: why || '' }; S.boxes.push(b); save(); emit('loot.earned', { box, tier, why }); return b; }
 /* what comes out. Pure: the checker calls this 10,000 times */
-export function roll(box, tier, level, { rnd = Math.random, lucky = false, first = false } = {}) {
+export function roll(box, tier, level, { rnd = Math.random, lucky = false, first = false, floor = S.floor.number } = {}) {
   const B = LOOT.boxes[box].tiers[tier], out = []; let better = false; for (let i = 0; i < B.items; i++) {
-    let kind = weighted(B.from, rnd); if (first && i === 0) kind = 'weapon'; if (first && i === 1) kind = 'armour'; if (kind === 'snack') { out.push({ kind, item: rnd() < (tier === 'gold' ? .4 : .15) ? 'flapjack' : 'flat_cola' }); continue; }
-    let t = TIERS.indexOf(tier); if (rnd() < B.better || (lucky && !better && i === B.items - 1)) { t = Math.min(TIERS.length - 1, t + 1); better = true; } out.push({ kind, item: pick(kind === 'weapon' ? weaponIds : armourIds, rnd), tier: TIERS[t], level: Math.max(1, level + (rnd() < .3 ? 1 : 0)) });
+    let kind = weighted(B.from, rnd); if (first && i === 0) kind = 'weapon'; if (first && i === 1) kind = 'armour'; if (kind === 'snack') { out.push({ kind, item: snack(tier, rnd) }); continue; }
+    let t = TIERS.indexOf(tier); if (rnd() < B.better || (lucky && !better && i === B.items - 1)) { t = Math.min(TIERS.length - 1, t + 1); better = true; } out.push({ kind, item: one(kind === 'weapon' ? weaponIds : armourIds, TIERS[t], floor, rnd), tier: TIERS[t], level: Math.max(1, level + (rnd() < .3 ? 1 : 0)) });
   }
-  if (lucky && !better) { const g = out.find((o) => o.tier); if (g) g.tier = TIERS[Math.min(TIERS.length - 1, TIERS.indexOf(tier) + 1)]; else out.push({ kind: 'weapon', item: pick(weaponIds, rnd), tier: TIERS[Math.min(TIERS.length - 1, TIERS.indexOf(tier) + 1)], level }); better = true; } return { items: out, better };
+  if (lucky && !better) { const g = out.find((o) => o.tier); if (g) g.tier = TIERS[Math.min(TIERS.length - 1, TIERS.indexOf(tier) + 1)]; else { const up = TIERS[Math.min(TIERS.length - 1, TIERS.indexOf(tier) + 1)]; out.push({ kind: 'weapon', item: one(weaponIds, up, floor, rnd), tier: up, level }); } better = true; } return { items: out, better };
 }
 export function openBox(id) {
   const b = S.boxes.find((x) => x.id === id); if (!b) return null; const luck = (S.luck[b.box] = (S.luck[b.box] || 0) + 1), r = roll(b.box, b.tier, S.hero.level, { lucky: luck >= LOOT.boxes[b.box].luckyAfter, first: S.opened === 0 }); if (r.better) S.luck[b.box] = 0;

@@ -184,6 +184,8 @@ def x_hob(u):
     m.mesh(sheet(G, .035), wh, 'chest'); q = A(G[4][3]) + A(0, 0, .02); m.mesh(pillow([(-.12, -.07), (.12, -.07), (.13, .06), (-.13, .06)], .025, .05), ac, 'chest', q)
     h, dd, bn, hr = u.handR; up = norm(A(-.18, 1, .2)); rod(u, h - up * .12, h + up * .42, .024, c('#7a5234', 0, 'wood'), bn); m.mesh(pillow([(-.1, 0), (.1, 0), (.12, .24), (-.12, .24)], .02, .05), c('#c9d6e8', 0, 'metal'), bn, h + up * .4, frame(up, FWD) @ rx(0) if False else None)
 EXTRA = {k[2:]: v for k, v in list(globals().items()) if k.startswith('x_')}
+import floor1   # more creatures, one file a floor
+for f_ in (floor1,): MONSTERS.update(f_.MONSTERS); EXTRA.update(f_.EXTRA)
 
 # ================================================================ building a monster (the order matters: body, markings, face, parts)
 CLAY_FIRST = ('tail', 'tails', 'ruff')
@@ -419,7 +421,12 @@ def f_suitcases():
     p = P(); c = p.c; go = c('#ffc81f', 0, 'metal')
     for x, y, z, w, h, d, k, a in ((0, .36, 0, .62, .36, .24, 'main', .15), (.05, .92, .0, .48, .2, .3, 'accent', -.2), (.85, .3, .1, .3, .3, .2, 'accent2', .5)): R = ry(a); p.box((x, y, z), (w, h, d), c(k, 0, 'cloth', '#8a5a34'), R=R, soft=8., n=5); [p.box(A(x, y, z) + R @ A(s * w * .6, 0, 0), (.05, h * 1.03, d * 1.05), c('#3a2430', 0, 'cloth'), R=R, soft=9.) for s in (1, -1)]; p.m.mesh(tube([A(x, y, z) + R @ A(-.14, h, 0), A(x, y, z) + R @ A(0, h + .13, 0), A(x, y, z) + R @ A(.14, h, 0)], .03, 6, 10), go, 'root')
     return p
-PROPS = {k[2:]: v for k, v in list(globals().items()) if k[:2] in ('w_', 'a_', 'd_', 'f_') and callable(v)}
+PROPS = {k[2:]: v for k, v in list(globals().items()) if k[:2] in ('w_', 'a_', 'd_', 'f_') and callable(v) and v.__module__ == __name__}
+import gear                       # more weapons and armour: tools/models/gear.py
+def from_file(f):
+    def make(): p = P(); f(p); return p
+    return make
+PROPS.update({k: from_file(f) for k, f in gear.GEAR.items()})
 
 def open_clip(b, r):
     return lambda f, n: {b: dict(r=[r[i] * smooth01(f / n) for i in range(3)])}

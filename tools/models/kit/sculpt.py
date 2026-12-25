@@ -37,7 +37,7 @@ def mirror(p): p = np.array(p, float); p[..., 0] *= -1; return p
 
 # ---------------------------------------------------------------- materials
 # surface feel per colour slot; the game's shader (js/models.js, uniMat) draws them
-MATS = dict(skin=0, fur=1, scales=2, feather=3, stone=4, wood=5, metal=6, gloss=7, pixel=8, cloth=9, leaf=10, bone=11)
+MATS = dict(skin=0, fur=1, scales=2, feather=3, stone=4, wood=5, metal=6, gloss=7, pixel=8, cloth=9, leaf=10, bone=11, leather=16)
 
 class Palette:
     """colour slots: [source, shade, fallback, material]. source = a colour of the Uni's look
