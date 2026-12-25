@@ -25,7 +25,7 @@ export default {
     }
   },
   draw(g, o, dt) {
-    if (g.busy()) return; for (const m of FL.monsters) {
+    if (g.busy() || ME.tooFast) return; for (const m of FL.monsters) {
       if (!m.roam || !o.list.includes(m.type)) continue; m.moving = false; let left = (m.mood !== 'come' ? o.speed ?? 6 : ME.mode === 'gps' ? STREET.speed : (o.speed ?? 6) * 1.5) * dt;   /* coming up to somebody who's really walking: at a stroll */ if (m.mood === 'come' && dist(m.x, m.z, ME.x, ME.z) < STOP) left = 0;
       while (left > 0 && m.route?.length) { const [x, z] = m.route[0], d = dist(m.x, m.z, x, z); if (d > .01) m.face = Math.atan2(x - m.x, z - m.z); if (d <= left) { m.x = x; m.z = z; m.route.shift(); left -= d; } else { m.x += (x - m.x) / d * left; m.z += (z - m.z) / d * left; left = 0; } m.moving = true; }
       if (!m.moving) m.face = Math.atan2(ME.x - m.x, ME.z - m.z);

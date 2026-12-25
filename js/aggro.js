@@ -28,7 +28,7 @@ export const deadly = (m) => m.level - S.hero.level >= D.levels.deadlyAbove;
 /* peace for a while: nothing starts a chase */
 export const peace = (seconds) => { AG.peaceUntil = Math.max(AG.peaceUntil, (G?.time || 0) + seconds); };
 /* inside a settlement nothing hunts */
-const settled = () => !calm(ME.x, ME.z) && S.stats.won >= C.from.wins && !LESSON.hold && !LESSON.on && G.time > AG.peaceUntil;
+const settled = () => !calm(ME.x, ME.z) && !(onFoot() && ME.still >= hide()) && S.stats.won >= C.from.wins && !LESSON.hold && !LESSON.on && G.time > AG.peaceUntil;
 const coming = () => FL.monsters.filter((m) => m.ag && (AFTER.has(m.ag.s) || m.ag.s === 'search' || (m.ag.s === 'alert' && m.ag.next === 'chase'))).length;
 const room = (pack) => coming() < (onFoot() ? Math.min(D.street.most, STREET.most) : pack ? C.pack : C.most);
 
@@ -80,9 +80,11 @@ function chaseOver(how, m) { peace(onFoot() ? D.street.betweenSeconds : C.betwee
 export function forget() { for (const m of FL.monsters) if (m.ag && m.ag.s !== 'idle') { set(m, dist(m.x, m.z, m.hx ?? m.x, m.hz ?? m.z) > 3 ? 'back' : 'idle', { seen: 0, calmUntil: G.time + C.leaveAlone }); } AG.chase = null; AG.eye = { level: 0, state: 'hidden' }; ME.pace = 1; }
 
 /* ---------- every frame ---------- */
-let last = null, nap = 0;
+let last = null, nap = 0, wasFoot = false;
 export function tick(dt) {
   if (!G.playing()) { nap = .8; for (const m of FL.monsters) if (m.held) m.moving = false; return; } nap -= dt; const foot = onFoot(), now = G.time;
+  /* from real walking to tapping in the middle of a chase: it goes on as if it had just begun, at the tapping pace */
+  if (wasFoot && !foot && AG.chase) { AG.chase.at = now; AG.runLeft = D.run.seconds; for (const m of after()) m.ag.t = 0; } wasFoot = foot;
   /* a jump (back to your real position, a restart): nobody can follow that */
   const moved = last ? dist(last[0], last[1], ME.x, ME.z) : 0; last = [ME.x, ME.z]; if (moved > 60) { TRAIL.list = []; TRAIL.n = 0; forget(); } drop(ME.x, ME.z);
   if (!foot) { const run = after().length > 0 && AG.runLeft > 0 && !ST.tired(); ME.pace = AG.sneaking ? D.sneak.pace : run ? D.run.faster + heroSpeed() - 1 : 1; if (run && moved) AG.runLeft -= dt; if (moved && moved < 60) { if (AG.sneaking) ST.tire(moved / 100 * D.sneak.stamina, 'sneaking'); else if (run) ST.tire(moved / 100 * D.run.stamina, 'running'); } } else ME.pace = 1;
