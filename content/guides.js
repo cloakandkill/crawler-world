@@ -38,7 +38,7 @@ export default {
       { id: 'safe_rooms', name: 'Safe Rooms', about: 'Nothing bites in here. Rest, eat, open boxes, ask me things.', steps: [
         { say: 'This is a Safe Room. Nothing bites in here, that’s the law. Have a sit down and you’ll be good as new.', goal: 'Rest for a moment', point: 'rest', until: 'room.rested' },
         { say: 'That yellow bar’s your stamina. Fighting and tapping about use it up. Run dry and you can’t dodge, so come and sit. Patching you up’s only every half hour.' },
-        { say: 'The hairy one runs the place. They’re hobs. Say hello, and there’s a drink in it once a day.', goal: 'Say hello to the hob', point: 'keeper', until: 'keeper.met' },
+        { say: 'The hairy one runs the place. They’re hobs. Say hello: there’s a free drink once a day, and hot food for gold.', goal: 'Say hello to the hob', point: 'keeper', until: 'keeper.met' },
       ] },
       { id: 'others', name: 'Other players', about: 'Real people, same map. You decide if they see you.', needs: 'players', must: true, steps: [
         { say: 'Now, what this is. The map is the real world. Walk for real and you move down here. And you’re not the only one: other players share these streets.', already: 'visible' },

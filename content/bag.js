@@ -19,7 +19,7 @@
    quick   how many quick slots there are in a fight
    page    how many things are drawn at once, before "Show more"
    sell    gold for gear, in a Safe Room: its power or armor × share × the
-           number of its tier (only with online play on: that is where gold is spent)
+           number of its tier
    ===================================================================== */
 export default {
   tabs: [

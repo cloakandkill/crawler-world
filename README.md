@@ -5,7 +5,7 @@ world goes flat, the streets turn into corridors, and somebody starts filming.
 
 Play: https://cloakandkill.github.io/crawler-world/ (Android Chrome or iPhone Safari)
 
-**This version:** the collapse opening, walk-in Safe Rooms with Maude the game guide, and Floor 1 from start
+**This version:** the collapse opening, walk-in Safe Rooms with a game guide and a keeper who sells food, and Floor 1 from start
 to Stairwell. Floor 2 has its own guide, boss and Stairwell. On Floor 3 you choose a species and a class; its way down comes with Floor 4. Five stats, stamina, spells and a bag with no bottom.
 
 - Want to change something? Start at [docs/README.md](docs/README.md). Nearly everything
