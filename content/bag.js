@@ -16,7 +16,7 @@
            an order that fits nothing in the open tab isn't offered
    filters switches in the filter menu, above the tiers. `test`: better (than what
            you wear) · level (at most `within` levels below yours, or above) · stats
-   quick   how many quick slots there are in a fight
+   quick   how many quick slots there are. They come first in a fight's Magic and Bag lists
    page    how many things are drawn at once, before "Show more"
    sell    gold for gear, in a Safe Room: its power or armor × share × the
            number of its tier

@@ -42,6 +42,33 @@ with a minus somewhere on the ones that add more. (In the books a race moves abo
 `content/classes.js` and `species.js` as the guide, best first. The checker knows the word `stats` in both files.
 The Bag has no limit, so "carries more" is not a power.
 
+## Armor
+Your armor stops a **share** of every hit, never a fixed amount:
+
+`share stopped = armor / (armor + the monster's power)`, and never more than 75%.
+
+| Your armor, next to the monster's power | It stops |
+|---|---|
+| a quarter of it | 20% |
+| half of it | 33% |
+| the same | 50% |
+| twice as much | 67% |
+| three times or more | 75% |
+
+So better gear always helps, a big hit stays bigger than a small one, and four quick stings add up to one big one. A half dodge takes
+40% off, whatever you wear. Monsters gain power as they level, so old armor slowly fades.
+
+- **Monsters hurt too much, or too little:** `fights.armour.worth` in `content/settings.js`. Lower means they hurt more.
+- **Nobody should shrug off more than this:** `most`, next to it.
+- **One monster:** its `power` in `content/monsters.js`.
+- **A magic item, class or food that gives armor:** let it add to `ST.armour()` (or `armour` in a gift) and all of this follows. For
+  "takes less damage", multiply in `hurtTimes()` in `js/systems/gifts.js`; never subtract a fixed number from a hit. That is what
+  made heavy armor turn most hits into 1 before December 25.
+- **Check it:** `node tools/check.mjs` prints what one hit does at each floor's levels, from no gear to platinum, and warns when hits come to
+  almost nothing.
+
+Your hits on monsters work the old way: each point of *their* armor takes `monsterArmour` (.4) off. Theirs is small, so it never matters much.
+
 ## Stamina
 A full bar is 100, plus Constitution. An ordinary fight takes about 10, a boss 25 to 45.
 
@@ -63,7 +90,7 @@ full heal is `healEveryMinutes` (30) later. The clock keeps going while the game
 around (`restPerMinute` in `content/settings.js`, about 16 minutes from nothing), so waiting out the 30 minutes never leaves you stuck.
 
 ## Mana and spells
-Mana fills by itself in 2 minutes of walking around, plus 1 each turn of a fight. Spells are cast from the quick slots, ignore
+Mana fills by itself in 2 minutes of walking around, plus 1 each turn of a fight. Spells are cast from the Magic button, ignore
 armor, and use the same closing ring as weapons. To add one, copy a line in `content/spells.js`; the words are explained at the top.
 
 ## Food, drink and boosts
@@ -90,6 +117,8 @@ What Safe Room keepers sell is written the same way, in `content/food.js`: [ADD-
 | `ST.rest()`, `ST.healWait()` | a Safe Room rest · milliseconds until it heals again |
 | `ST.buyPrice(gold)`, `ST.sellPrice(item)` | prices with this player's Charisma |
 | `ST.spend({ strength: 2 })`, `ST.pointsLeft()`, `ST.takeBack()` | points |
+| `ST.worthIt(level)` | what a monster of that level is worth to you, 1 down to `fights.outgrown.least` |
+| `ST.XP_TIMES.push(() => 1.2)`, `ST.FOE_TIMES.push(() => ({ power: 1.2, health: 1.1 }))` | multiply all XP · make ordinary monsters tougher ([the days](DAYS.md) do both) |
 
 After changing any of these, call `save()`. Events: `stats.spent`, `stats.reset`, `stamina.low`, `stamina.empty`, `boost.started`,
 `spell.cast`, `fight.charmed`, `gear.sold` ([EVENTS.md](EVENTS.md)).

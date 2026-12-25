@@ -21,7 +21,7 @@ Tabs, sorting, quick slots and selling prices are in **`content/bag.js`**; the w
 - **Favorite:** can't be sold, tossed, marked as garbage, traded or put in the guild chest until you take the heart off.
 - **Garbage:** leaves the other tabs. One button marks everything that's no better than what you wear. Sell or toss it all at once.
 - **Selling:** in a Safe Room, for gold, better with Charisma. Only with online play on, because gold is spent on guilds and trades.
-- **Quick slots:** five, for spells, food and potions, used in a fight. (The books have ten; five fit a thumb.) They fill themselves until you
+- **Quick slots:** five, for spells, food and potions. In a fight they come first when you open Magic or Bag ([Fight screen](FIGHT-SCREEN.md)). (The books have ten; five fit a thumb.) They fill themselves until you
   change one; **Fill for me** goes back to that.
 
 ## Add something

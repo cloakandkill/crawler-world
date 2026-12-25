@@ -1,17 +1,17 @@
 /* The show: Viewer Count, achievements and the Showrunner's remarks. All three only listen to events.
    Data: content/viewers.js, content/achievements.js, content/showrunner.js */
 import VIEW from '../../content/viewers.js'; import ACH from '../../content/achievements.js'; import LINES from '../../content/showrunner.js'; import MONSTERS from '../../content/monsters.js'; import SET from '../../content/settings.js';
-import { S, save } from '../core/save.js'; import * as ST from '../core/stats.js'; import { on, emit } from '../core/events.js'; import { giveBox } from './loot.js'; import { fx } from './gifts.js'; import { allFit, pick, fmt } from '../util.js';
+import { S, save } from '../core/save.js'; import * as ST from '../core/stats.js'; import { on, emit } from '../core/events.js'; import { giveBox } from './loot.js'; import { fx } from './gifts.js'; import { today, patronGot } from './days.js'; import { allFit, pick, fmt } from '../util.js';
 export const steady = () => VIEW.start + VIEW.perLevel * (S.hero.level - 1) + VIEW.perAchievement * Object.keys(S.achievements).length + (S.viewers.fans || 0);   // fans: friends' favourites and the guild's studio, set by js/social
 export const viewers = () => Math.max(3, Math.round(steady() + S.viewers.hype));
 /* excitement for one event */
-export function thrill(name, f) { const E = VIEW.excitement[name]; if (!E) return 0; let v = E.base || 0; if (name === 'fight.won') { if (f.myHealth <= 15) v += E.closeFight; if (f.levelGap >= 3) v += E.wayAboveLevel; if (f.weapon === 'bare_hands' && f.ownsWeapon) v += E.bareHanded; if (f.hitsTaken === 0 && f.turns >= 3) v += E.untouched; if (f.easy) v = 25; } return v; }
+export function thrill(name, f) { const E = VIEW.excitement[name]; if (!E) return 0; let v = E.base || 0; if (name === 'fight.won') { if (f.myHealth <= 15) v += E.closeFight; if (f.levelGap >= 3) v += E.wayAboveLevel; if (f.weapon === 'bare_hands' && f.ownsWeapon) v += E.bareHanded; if (f.hitsTaken === 0 && f.turns >= 3) v += E.untouched; if (f.easy) v = 25; else v *= ST.worthIt(f.level + f.levelGap); } return v; }
 export function startShow({ say, banner }) {
   on('*', (f, name) => {
-    let v = thrill(name, f); if (v > 0) v *= (1 + ST.effect('viewers')) * fx().viewers; if (v) { const r = S.viewers.recent[name + (f.monster || '')], now = Date.now(), k = r && now - r.at < 6e5 ? r.k * VIEW.repeatFactor : 1; S.viewers.recent[name + (f.monster || '')] = { at: now, k }; v *= Math.max(.15, v < 0 ? 1 : k); S.viewers.hype = Math.max(-steady() * .5, S.viewers.hype + v); emit('viewers.changed', { by: Math.round(v), viewers: viewers() }); }
+    let v = thrill(name, f); if (v > 0) v *= (1 + ST.effect('viewers')) * fx().viewers * (f.fell ? 1 : today().viewers); if (v) { const r = S.viewers.recent[name + (f.monster || '')], now = Date.now(), k = r && now - r.at < 6e5 ? r.k * VIEW.repeatFactor : 1; S.viewers.recent[name + (f.monster || '')] = { at: now, k }; v *= Math.max(.15, v < 0 ? 1 : k); S.viewers.hype = Math.max(-steady() * .5, S.viewers.hype + v); emit('viewers.changed', { by: Math.round(v), viewers: viewers() }); }
     S.counts[name] = (S.counts[name] || 0) + 1;
     for (const a of ACH) { if (S.achievements[a.id] || a.when !== name || !allFit(f, a.if)) continue; const key = 'a:' + a.id, n = (S.counts[key] = (S.counts[key] || 0) + 1); if (n < (a.count || 1)) continue; S.achievements[a.id] = Date.now(); save(); banner(a); emit('achievement.earned', { id: a.id, name: a.name }); if (a.box) giveBox(a.box, a.name); }
-    const now = viewers(); if (now > S.viewers.best) S.viewers.best = now; while (S.floor.number > 0 && VIEW.patronBoxAt[S.floor.patron] && now >= VIEW.patronBoxAt[S.floor.patron][0]) { const [mark, tier] = VIEW.patronBoxAt[S.floor.patron++]; emit('viewers.mark', { viewers: fmt(mark), mark }); giveBox(['patron', tier], `${fmt(mark)} viewers`); }
+    const now = viewers(); if (now > S.viewers.best) S.viewers.best = now; while (S.floor.number > 0 && VIEW.patronBoxAt[S.floor.patron] && now >= VIEW.patronBoxAt[S.floor.patron][0]) { const [mark, tier] = VIEW.patronBoxAt[S.floor.patron++]; patronGot(S.floor.patron); emit('viewers.mark', { viewers: fmt(mark), mark }); giveBox(['patron', tier], `${fmt(mark)} viewers`); }
     remark(name, f, say);
   });
 }

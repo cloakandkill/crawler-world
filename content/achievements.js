@@ -28,6 +28,13 @@ export default [
     say: 'There is a path. It’s the flat bit. You keep choosing the other bit.' },
   { id: 'paid_in_full', name: 'Paid in Full', about: 'Beat The Rent Collector.', when: 'boss.beaten', if: { monster: 'rent_collector' }, box: ['adventurer', 'gold'], icon: 'key',
     say: 'The Rent Collector is late. As in, the late Rent Collector. Thank you, I’ve been holding that one.' },
+  /* ---------- for staying (docs/DAYS.md) ---------- */
+  { id: 'last_one_out', name: 'Last One Out', about: 'Go down a Stairwell on the floor’s last day.', when: 'floor.cleared', if: { last: true, fell: false }, box: ['survivor', 'gold'], icon: 'stairs',
+    say: 'You turned the lights off and everything. There were no lights. You turned off a rat.' },
+  { id: 'crowd_pleaser', name: 'Crowd Pleaser', about: 'Finish seven Crowd Requests.', when: 'request.done', count: 7, box: ['survivor', 'gold'], icon: 'eye',
+    say: 'Seven times they asked, seven times you did it. You’d make a wonderful vending machine.' },
+  { id: 'after_hours', name: 'After Hours', about: 'Beat a boss that only comes out in a floor’s last days.', when: 'boss.beaten', if: { monster: ['last_orders', 'removal_bear'] }, box: ['survivor', 'silver'], icon: 'crown',
+    say: 'Everybody else went home. You stayed, and hit the staff.' },
   /* ---------- names and triggers after the books, lines ours (docs/CREATURES.md) ---------- */
   { id: 'early_adopter', name: 'Early Adopter', about: 'Go into the dungeon.', when: 'floor.entered', if: { number: 1 }, box: ['adventurer', 'bronze'], icon: 'stairs',
     say: 'You read no reviews and went straight in. The marketing team is weeping with joy.' },
