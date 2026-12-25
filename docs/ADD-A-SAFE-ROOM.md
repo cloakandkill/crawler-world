@@ -11,6 +11,7 @@ Every colour, line, sign and piece of furniture is in the room's entry. Useful o
 |---|---|
 | `floors`, `weight` | which floors it can appear on, and how often |
 | `first: true` | the first door on a floor leads here (that's where the guide is met). `first: 2` = only on Floor 2 |
+| `settlement: true` | only behind a settlement's gate (Floor 3) |
 | `size: [10, 13]` | width and depth, in steps |
 | `floor`, `walls`, `sign`, `light`, `glow` | the look |
 | `special` | what the third television shows |
@@ -33,7 +34,7 @@ A `job` makes a thing do something: `exit`, `boxes` (the only place Loot Boxes o
 Every room needs `exit`, `boxes`, `rest` and `board`.
 
 ## A new room
-Copy an entry, give it a new key, change it, look at it in `rooms.html?room=your_key`, and run
+Copy an entry, give it a new key, change it, look at it in `rooms.html?room=your_key` (or `node tools/preview.mjs --room your_key`), and run
 `node tools/check.mjs`. Think of an ordinary place people wait in, and ask who kept it open.
 
 ## New furniture

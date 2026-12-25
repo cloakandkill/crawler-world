@@ -72,7 +72,7 @@ export default {
   },
 
   /* ---------- REAL STREETS: walking with GPS ----------
-     The limits themselves are in js/aggro.js (STREET) and can't be raised from here, only lowered:
+     The limits themselves are in js/streets.js and can't be raised from here, only lowered:
      nothing ever moves faster than a stroll or faster than you, a chase stops when you do, and
      how fast or how far you walk never helps. */
   street: {

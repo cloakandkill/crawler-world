@@ -16,18 +16,7 @@
    nobody's chase ever pulls anything onto another player.
    ===================================================================== */
 import SET from '../content/settings.js'; import D from '../content/stealth.js';
-import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { ME } from './walk.js'; import { FL } from './floor.js'; import { L as LESSON } from './lessons.js'; import { temperOf, heroSpeed } from './flee.js'; import { clamp, dist, rand } from './util.js';
-
-/* ---------- REAL STREETS COME FIRST ----------
-   With GPS on, somebody is really walking there. These limits are here and not in content/ on purpose:
-   content/stealth.js (`street`) can only make them gentler.
-     speed, ofYours  whatever is after you is always slower than a stroll, and always slower than you, at any pace:
-                     nobody is ever caught from behind, so there is nothing to run from
-     hideSeconds     stand still this long and it has lost you. It stops as soon as you stop
-     most            how many can be after you at once
-   Also: how fast or far you walk is never looked at, monsters that run away stay where they are instead (nothing to run
-   after), nobody pounces or follows you out of a fight, and above the vehicle speed everything stops. */
-export const STREET = Object.freeze({ speed: 1, ofYours: .7, hideSeconds: 6, most: 2 });
+import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { ME } from './walk.js'; import { FL } from './floor.js'; import { L as LESSON } from './lessons.js'; import { temperOf, heroSpeed } from './flee.js'; import { STREET } from './streets.js'; import { calm } from './rules/roamers.js'; import { clamp, dist, rand } from './util.js';
 
 export const AG = { sneaking: false, eye: { level: 0, state: 'hidden' }, peaceUntil: 0, runLeft: 0, chase: null };
 let G = null; export const useGame = (g) => { G = g; };
@@ -38,7 +27,8 @@ export const hunted = () => FL.monsters.some((m) => m.ag && (AFTER.has(m.ag.s) |
 export const deadly = (m) => m.level - S.hero.level >= D.levels.deadlyAbove;
 /* peace for a while: nothing starts a chase */
 export const peace = (seconds) => { AG.peaceUntil = Math.max(AG.peaceUntil, (G?.time || 0) + seconds); };
-const settled = () => S.stats.won >= C.from.wins && !LESSON.hold && !LESSON.on && G.time > AG.peaceUntil;
+/* inside a settlement nothing hunts */
+const settled = () => !calm(ME.x, ME.z) && S.stats.won >= C.from.wins && !LESSON.hold && !LESSON.on && G.time > AG.peaceUntil;
 const coming = () => FL.monsters.filter((m) => m.ag && (AFTER.has(m.ag.s) || m.ag.s === 'search' || (m.ag.s === 'alert' && m.ag.next === 'chase'))).length;
 const room = (pack) => coming() < (onFoot() ? Math.min(D.street.most, STREET.most) : pack ? C.pack : C.most);
 
@@ -98,7 +88,8 @@ export function tick(dt) {
   if (!foot) { const run = after().length > 0 && AG.runLeft > 0 && !ST.tired(); ME.pace = AG.sneaking ? D.sneak.pace : run ? D.run.faster + heroSpeed() - 1 : 1; if (run && moved) AG.runLeft -= dt; if (moved && moved < 60) { if (AG.sneaking) ST.tire(moved / 100 * D.sneak.stamina, 'sneaking'); else if (run) ST.tire(moved / 100 * D.run.stamina, 'running'); } } else ME.pace = 1;
   const me = noticeable(); let eye = 0, state = 'hidden'; const say = (l, s) => { if (l > eye) { eye = l; state = s; } };
   for (const m of [...FL.monsters]) {
-    if (m.practice || m.easy) continue; const T = temper(m), a = st(m), d = dist(m.x, m.z, ME.x, ME.z); m.hx ??= m.x; m.hz ??= m.z; m.face ??= rand(0, 6.28); a.t += dt;
+    if (m.practice || m.easy || m.roam) continue;   /* roaming bosses have legs of their own: js/rules/roamers.js */
+    const T = temper(m), a = st(m), d = dist(m.x, m.z, ME.x, ME.z); m.hx ??= m.x; m.hz ??= m.z; m.face ??= rand(0, 6.28); a.t += dt;
     if (d > 150 && !BUSY.has(a.s)) { a.seen = 0; if (a.s !== 'idle') set(m, 'idle'); continue; }
     /* five times a second: eyes and ears */
     a.look -= dt; if (a.look <= 0) { a.look += .2; if (a.look < 0) a.look = .2; const p = a.calmUntil > now && !AFTER.has(a.s) && a.s !== 'search' ? 0 : perceive(m, T, d, me), slow = (foot ? D.street.notice : 1) * (AG.sneaking ? D.sneak.slower : 1); a.sees = p > .45; a.seen = clamp(a.seen + (p ? .2 * (.6 + 1.6 * p) / (T.notice * slow) : -.2 / 2.2), 0, 1); }
@@ -125,7 +116,7 @@ function chase(m, T, a, d, dt, foot) {
     if (ME.still >= hide()) return giveUp(m, 'still'); if (seconds > D.street.keeps) return giveUp(m, 'time');
     if (!ME.moving) { lookAt(m); m.moving = false; return; } go(m, ME.x, ME.z, v, dt); if (d < C.catchMetres && nap <= 0) caught(m, T); return;
   }
-  if (d > C.losesAt) return giveUp(m, 'far'); if (a.t > T.keeps) return giveUp(m, 'tired'); if (T.leash && dist(m.x, m.z, m.hx, m.hz) > T.leash) return giveUp(m, 'home');
+  if (calm(ME.x, ME.z)) return giveUp(m, 'room'); if (d > C.losesAt) return giveUp(m, 'far'); if (a.t > T.keeps) return giveUp(m, 'tired'); if (T.leash && dist(m.x, m.z, m.hx, m.hz) > T.leash) return giveUp(m, 'home');
   if (a.sees) { a.blind = 0; a.lx = ME.x; a.lz = ME.z; a.step = TRAIL.n - 1; go(m, ME.x, ME.z, v, dt); }
   else { a.blind += dt; const p = a.blind < T.follows && step(a.step); if (!p) { set(m, 'search', { how: 'sight', walk: 0, seen: .5 }); return; } if (go(m, p[0], p[1], v, dt) < 1.5 && a.step < TRAIL.n - 1) a.step++; a.lx = p[0]; a.lz = p[1]; }
   for (const o of FL.monsters) if (o !== m && o.ag?.s === 'chase') { const q = dist(o.x, o.z, m.x, m.z); if (q < 5 && q > .01) { m.x += (m.x - o.x) / q * dt * 6; m.z += (m.z - o.z) / q * dt * 6; } }   // shoulder to shoulder, not inside each other

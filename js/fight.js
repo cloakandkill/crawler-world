@@ -8,7 +8,7 @@
    neither.
    ===================================================================== */
 import SET from '../content/settings.js'; import ITEMS from '../content/items.js'; import MONSTERS from '../content/monsters.js'; import SPELLS from '../content/spells.js'; import STATS from '../content/stats.js';
-import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { weighted, rand } from './util.js'; import { emit } from './core/events.js'; import { leaveChance, ambushOf } from './flee.js'; import STEALTH from '../content/stealth.js';
+import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { weighted, rand } from './util.js'; import { emit } from './core/events.js'; import { leaveChance, ambushOf } from './flee.js'; import STEALTH from '../content/stealth.js'; import { fx, handsWorth, hitTimes, hurtTimes } from './systems/gifts.js';
 const F = SET.fights; export const grade = (off) => (off <= F.perfect ? 'perfect' : off <= F.good ? 'good' : 'miss');
 export const gradeDodge = (off, w) => (off == null ? 'miss' : Math.abs(off) <= w.perfect ? 'perfect' : off < 0 ? (-off <= w.good ? 'good' : 'miss') : off <= Math.min(w.good, w.late) ? 'good' : 'miss');
 /* how far a ring has closed after t seconds (1 = the moment). A fake makes it stop and back off for a while */
@@ -26,40 +26,52 @@ const quiet = new Proxy({}, { get: () => () => Promise.resolve() });
    out of the last fight. Running: the chance is js/flee.js, f.leave shows it */
 export async function fight({ foe, level, easy = false, opening = null, hurt = 1, stage = quiet, ui = quiet, floor, rnd = Math.random }) {
   const M = MONSTERS[foe], m = ST.monsterAt(foe, level), W = ST.weapon(), WD = ITEMS.weapons[W?.item || 'bare_hands'], moves = WD.moves; if (easy) { m.power *= .45; m.maxHealth = Math.round(m.maxHealth * .8); }
-  const f = { foe, level, name: M.name, hp: m.maxHealth, max: m.maxHealth, mine: ST.health(), myMax: ST.maxHealth(), mana: ST.mana(), manaMax: ST.maxMana(), spells: ST.knownSpells(), rest: {}, turns: 0, hitsTaken: 0, perfects: 0, guard: 0, stunned: false, angry: false, over: null, moves, easy, charmed: false, tired: false, opening, tries: 0, leave: 1 }; f.hp = Math.max(1, Math.round(f.max * hurt));
-  const surprise = opening === 'ambush' ? ambushOf(foe) : null, WORDS = STEALTH.words, first = () => (surprise && f.turns === 1 ? surprise.hurts : 1); let pounce = opening === 'pounce', slip = 1;
+  const f = { foe, level, name: M.name, hp: m.maxHealth, max: m.maxHealth, mine: ST.health(), myMax: ST.maxHealth(), mana: ST.mana(), manaMax: ST.maxMana(), spells: ST.knownSpells(), rest: {}, turns: 0, hitsTaken: 0, perfects: 0, guard: 0, stunned: false, angry: false, over: null, moves, easy, charmed: false, tired: false };
   /* practice is free: the first lessons never tire anybody */
   const Z = STATS.stamina, tire = (n) => { if (easy) return; ST.tire(n, 'fight'); if (!f.tired && ST.tired()) { f.tired = true; ui.tired?.(f); } ui.bars?.(f); }, soft = () => (f.tired ? Z.tiredHits : 1), keep = () => { ST.setHealth(Math.max(0, f.mine)); ST.setMana(f.mana); };
-  f.tired = !easy && ST.tired();
+  f.tired = !easy && ST.tired(); Object.assign(f, { opening, tries: 0, leave: 1, hp: Math.max(1, Math.round(f.max * hurt)) });
+  const surprise = opening === 'ambush' ? ambushOf(foe) : null, WORDS = STEALTH.words, opener = () => (surprise && f.turns === 1 ? surprise.hurts : 1); let pounce = opening === 'pounce', slip = 1;
+  /* what your species and class do (js/systems/gifts.js). Practice fights leave it out */
+  const X = fx(), hands = W ? 0 : handsWorth(), extraArmour = X.armour + X.armourPerLevel * (S.hero.level - 1); f.moves = easy ? moves : [...moves, ...X.moves];
   const end = (r) => { f.over = r; keep(); return { result: r, turns: f.turns, hitsTaken: f.hitsTaken, perfects: f.perfects, xp: r === 'won' ? m.xp : 0, spells: f.spellsCast || 0, tired: f.tired, weapon: W?.item || 'bare_hands', level, foe, left: f.hp / f.max }; };
   await ui.start?.(f); if (surprise) await ui.say?.(surprise.freeTurn ? WORDS.ambushFree : WORDS.ambush, 'ambush'); if (pounce) await ui.say?.(WORDS.pounce.replace('{name}', M.name), 'pounce');
   if (!opening && !easy && !M.boss && rnd() < ST.effect('charm')) { f.stunned = f.charmed = true; await ui.say?.('It likes you. It misses its first turn'); emit('fight.charmed', { monster: foe }); }
+  if (X.encore && S.lastBeat && !easy) { await ui.say?.(`${MONSTERS[S.lastBeat]?.name || 'Somebody'} owes you one`); const d = Math.min(f.hp - 1, damage(ST.power() + hands, X.encore, m.armour, 1, rnd)); f.hp -= d; stage.foeHurt(true, 1); ui.float?.('foe', d, 'crit'); ui.bars?.(f); await ui.pause?.(.4); }
   while (!f.over) {
-    f.leave = leaveChance({ foe, level, tries: f.tries, easy }); const pick = pounce ? {} : await ui.choose(f); if (!pounce) f.turns++; pounce = false; slip = 1; f.guard = 0;
-    if (pick.run) { if (rnd() < f.leave) { f.turns--; await ui.say?.(WORDS.ran); return end('fled'); } f.tries++; slip = STEALTH.leave.failHurts; emit('run.failed', { monster: foe }); await ui.say?.(WORDS.runFailed); }
+    f.leave = leaveChance({ foe, level, tries: f.tries, easy }); const pick = pounce ? {} : await ui.choose(f); if (pick.run && rnd() < f.leave) { await ui.say?.(WORDS.ran); return end('fled'); }
+    if (!pounce) f.turns++; pounce = false; slip = 1; if (!(f.guardFor-- > 0)) f.guard = 0; const before = f.mine;
+    if (pick.run) { f.tries++; slip = STEALTH.leave.failHurts; emit('run.failed', { monster: foe }); await ui.say?.(WORDS.runFailed); }
     else if (pick.snack) { keep(); const got = ST.eat(pick.snack); if (got) { f.myMax = ST.maxHealth(); f.mine = ST.health(); f.manaMax = ST.maxMana(); f.mana = ST.mana(); f.spells = ST.knownSpells(); f.tired = !easy && ST.tired(); stage.heal(); if (got.health) ui.float?.('hero', '+' + got.health, 'heal'); if (got.mana) ui.float?.('hero', '+' + got.mana, 'mana'); if (got.stamina) ui.float?.('hero', '+' + got.stamina, 'stamina'); } ui.bars?.(f); await ui.pause?.(.7); }
     else if (pick.spell) {
       const sp = SPELLS[pick.spell]; f.mana = Math.max(0, f.mana - sp.cost); if (sp.rest) f.rest[pick.spell] = sp.rest + 1; ui.bars?.(f); let g = 'good';
-      if (sp.hurts) { g = grade(await ui.ring({ kind: 'strike', seconds: sp.ring, label: sp.name })); if (g === 'perfect') { f.perfects++; S.stats.perfect++; } ui.grade?.(g); const t = F.hit[g] * soft() * first(); await stage.cast(sp, (i) => { const crit = rnd() < ST.effect('crit'), d = damage(ST.spellPower(), sp.hurts, 0, t * (crit ? 2 : 1), rnd); f.hp = Math.max(0, f.hp - d); stage.foeHurt(g === 'perfect' || crit, i % 2 ? -1 : 1); ui.float?.('foe', d, crit ? 'crit' : g); ui.hit?.(g, crit); ui.bars?.(f); }); }
+      if (sp.hurts) { g = grade(await ui.ring({ kind: 'strike', seconds: sp.ring, label: sp.name })); if (g === 'perfect') { f.perfects++; S.stats.perfect++; } ui.grade?.(g); const t = F.hit[g] * soft() * opener(); await stage.cast(sp, (i) => { const crit = rnd() < ST.effect('crit'), d = damage(ST.spellPower(), sp.hurts * hitTimes(f, { foe, first: !f.landed }), 0, t * (crit ? 2 : 1), rnd); f.landed = true; f.hp = Math.max(0, f.hp - d); stage.foeHurt(g === 'perfect' || crit, i % 2 ? -1 : 1); ui.float?.('foe', d, crit ? 'crit' : g); ui.hit?.(g, crit); ui.bars?.(f); }); }
       if (sp.heal) { const h = Math.min(f.myMax - f.mine, Math.round(f.myMax * sp.heal)); f.mine += h; stage.heal(); ui.float?.('hero', '+' + h, 'heal'); ui.bars?.(f); if (!sp.hurts) await ui.pause?.(.7); } if (sp.stun && f.hp > 0 && rnd() < sp.stun * (g === 'miss' ? .5 : 1)) f.stunned = true; f.spellsCast = (f.spellsCast || 0) + 1; emit('spell.cast', { spell: pick.spell }); tire(Z.strike);
     }
     else if (pick.move) {
-      const mv = pick.move, off = await ui.ring({ kind: 'strike', seconds: mv.ring, label: mv.name }), g = grade(off), t = F.hit[g] * soft() * first(); if (g === 'perfect') { f.perfects++; S.stats.perfect++; } f.rest[mv.id] = mv.rest + 1; if (mv.cost) f.mine = Math.max(1, f.mine - Math.round(f.myMax * mv.cost)); const total = mv.hits || 1; ui.grade?.(g);
-      await stage.heroStrike(WD.swing, total, (i) => { const crit = rnd() < (mv.crit || 0) + ST.effect('crit'), d = damage(ST.power(), mv.hurts, m.armour, t * (crit ? 2 : 1), rnd); f.hp = Math.max(0, f.hp - d); stage.foeHurt(g === 'perfect' || crit, i % 2 ? -1 : 1); ui.float?.('foe', d, crit ? 'crit' : g); ui.hit?.(g, crit); ui.bars?.(f); });
-      if (mv.guard) { f.guard = mv.guard; stage.heroGuard(); } if (mv.heal) { const h = Math.min(f.myMax - f.mine, Math.round(f.myMax * mv.heal)); f.mine += h; if (h) { stage.heal(); ui.float?.('hero', '+' + h, 'heal'); } } if (mv.stun && f.hp > 0 && rnd() < mv.stun * (g === 'miss' ? .5 : 1)) f.stunned = true; tire(Z.strike); ui.bars?.(f);
+      const mv = pick.move, off = await ui.ring({ kind: 'strike', seconds: mv.ring, label: mv.name }), g = grade(off), t = F.hit[g] * soft() * opener(); if (g === 'perfect') { f.perfects++; S.stats.perfect++; } f.rest[mv.id] = mv.rest + 1; if (mv.cost) f.mine = Math.max(1, f.mine - Math.round(f.myMax * mv.cost)); const own = mv.hits || 1, total = own + (rnd() < X.echo ? 1 : 0); ui.grade?.(g);
+      if (g === 'perfect' && X.keepReady && mv.rest < 90) delete f.rest[mv.id]; const swing = mv.swing || WD.swing, times = (i) => hitTimes(f, { swing, item: W?.item, foe, first: !f.landed }) * (i >= own ? .5 : 1);
+      await stage.heroStrike(swing, total, (i) => { const crit = rnd() < (mv.crit || 0) + ST.effect('crit'), d = damage(ST.power() + hands, mv.hurts * times(i), mv.pierce ? 0 : m.armour, t * (crit ? 2 : 1), rnd); f.landed = true; f.hp = Math.max(0, f.hp - d); stage.foeHurt(g === 'perfect' || crit, i % 2 ? -1 : 1); ui.float?.('foe', d, crit ? 'crit' : g); ui.hit?.(g, crit); ui.bars?.(f); });
+      f.dodged = false; if (mv.guard) { f.guard = mv.guard; f.guardFor = X.guardTurns; stage.heroGuard(); } if (mv.heal) { const h = Math.min(f.myMax - f.mine, Math.round(f.myMax * mv.heal)); f.mine += h; if (h) { stage.heal(); ui.float?.('hero', '+' + h, 'heal'); } } if (mv.stun && f.hp > 0 && rnd() < mv.stun * (g === 'miss' ? .5 : 1)) f.stunned = true; tire(Z.strike); ui.bars?.(f);
     }
+    if (X.healing > 1 && f.mine > before) { const h = Math.min(f.myMax - f.mine, Math.round((f.mine - before) * (X.healing - 1))); f.mine += h; ui.bars?.(f); }
+    if (pick.snack && rnd() < X.snackKeep) { S.snacks[pick.snack]++; ui.float?.('hero', 'One more!', 'heal'); }
+    if (!pick.snack && f.hp > 0 && rnd() < X.freeze) { f.stunned = true; ui.float?.('foe', 'Frozen', 'stun'); }
     f.mana = Math.min(f.manaMax, f.mana + STATS.mana.perTurn); for (const k of Object.keys(f.rest)) if (--f.rest[k] <= 0) delete f.rest[k];
     if (f.hp <= 0) { await stage.foeDown(); return end('won'); }
     if (M.angry && !f.angry && f.hp / f.max < M.angry.below) { f.angry = true; m.power *= M.angry.power; await ui.say?.(M.angry.line, 'angry'); }
     if (surprise?.freeTurn && f.turns === 1 && (pick.move || pick.spell)) { f.stunned = false; ui.float?.('foe', 'Baffled', 'stun'); await ui.pause?.(.8); continue; }
     if (f.stunned) { f.stunned = false; ui.float?.('foe', f.charmed && f.turns === 1 ? 'Smitten' : 'Stunned', 'stun'); await ui.pause?.(.8); continue; }
+    if (!easy && f.turns > 0 && (f.turns <= X.headStart || (!M.boss && rnd() < X.daydream))) { ui.float?.('foe', f.turns <= X.headStart ? 'Hasn’t seen you' : 'Distracted', 'stun'); await ui.pause?.(.8); continue; }
     // their turn
     const mv = M.moves[+weighted(Object.fromEntries(M.moves.map((x, i) => [i, x.weight])), rnd)], set = strikes(M, mv, level, { easy, angry: f.angry, floor, wins: S.stats.won, first: f.turns <= 1, quick: ST.effect('dodge'), rnd }); let hitMe = false; ui.tell?.(f.tired ? 'Too tired to dodge!' : mv.tell, mv.name);
+    if (X.noFakes) for (const s of set) s.fake = null; const had = f.mine;
     for (const s of set) {
-      const w = stage.windUp(s.seconds + (s.fake?.hold || 0)), off = f.tired ? null : await ui.ring({ kind: 'dodge', label: mv.tell, ...s }); await w; const g = f.tired ? 'miss' : gradeDodge(off, s), t = F.dodge.takes[g]; ui.tell?.(null); if (off != null) tire(Z.dodge); if (g === 'perfect') { f.perfects++; stage.heroDodge(); }
-      await stage.foeStrike(1, () => { if (t <= 0) { ui.float?.('hero', 'Dodged', 'dodge'); return; } const d = Math.max(1, Math.round(damage(m.power, mv.hurts * slip, ST.armour(), t, rnd) * (1 - f.guard))); hitMe = true; f.mine = Math.max(0, f.mine - d); stage.heroHurt(d / f.myMax); ui.float?.('hero', '-' + d, 'hurt'); ui.hurt?.(d / f.myMax); ui.bars?.(f); }); if (f.mine <= 0) break;
+      const w = stage.windUp(s.seconds + (s.fake?.hold || 0)), off = f.tired ? null : await ui.ring({ kind: 'dodge', label: mv.tell, ...s }); await w; const g = f.tired ? 'miss' : gradeDodge(off, s), t = F.dodge.takes[g]; ui.tell?.(null); if (off != null) tire(Z.dodge); if (g === 'perfect') { f.perfects++; f.dodged = true; stage.heroDodge(); }
+      await stage.foeStrike(1, () => { if (t <= 0) { ui.float?.('hero', 'Dodged', 'dodge'); return; } const d = Math.max(1, Math.round(damage(m.power, mv.hurts * slip, ST.armour() + extraArmour, t, rnd) * (1 - f.guard) * hurtTimes(f, foe, M))); hitMe = true; f.mine = Math.max(0, f.mine - d); stage.heroHurt(d / f.myMax); ui.float?.('hero', '-' + d, 'hurt'); ui.hurt?.(d / f.myMax); ui.bars?.(f); }); if (f.mine <= 0) break;
     }
     if (hitMe) f.hitsTaken++;
+    if (X.thorns && f.mine < had && f.mine > 0) { const d = Math.max(1, Math.round((had - f.mine) * X.thorns)); f.hp = Math.max(0, f.hp - d); stage.foeHurt(false, 1); ui.float?.('foe', d, 'good'); ui.bars?.(f); if (f.hp <= 0) { await stage.foeDown(); return end('won'); } }
+    if (X.secondWind && !f.wind && f.mine > 0 && f.mine / f.myMax < .34) { f.wind = true; const h = Math.round(f.myMax * X.secondWind * X.healing); f.mine = Math.min(f.myMax, f.mine + h); stage.heal(); ui.float?.('hero', '+' + h, 'heal'); ui.bars?.(f); await ui.say?.('Second wind!'); }
     if (f.mine <= 0) { if (easy) { f.mine = 1; continue; } await stage.heroDown(); return end('lost'); }
     await ui.pause?.(.15);
   }

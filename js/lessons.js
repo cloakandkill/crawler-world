@@ -7,7 +7,7 @@ import GUIDES from '../content/guides.js'; import { S, save } from './core/save.
 export const guideOf = (floor) => Object.keys(GUIDES).find((k) => GUIDES[k].floor === floor) || null;
 export const L = { hold: false, on: null, step: null, id: null, token: 0, again: 0 };
 let G = null; export const useGame = (g) => { G = g; };
-const already = { gear: () => Object.values(S.worn).some(Boolean), box: () => S.opened > 0, visible: () => S.settings.visible != null, points: () => Object.values(S.hero.points || {}).some(Boolean) };
+const already = { gear: () => Object.values(S.worn).some(Boolean), box: () => S.opened > 0, visible: () => S.settings.visible != null, points: () => Object.values(S.hero.points || {}).some(Boolean), species: () => !!S.hero.species, class: () => !!S.hero.class };
 /* a lesson with `needs` waits until the game has that (G.has.players = other players are live) */
 export const ready = (l) => !l.needs || (l.needs === 'points' ? ST.pointsAll() > 0 : !!G?.has?.[l.needs]); const open = (l) => ready(l) && !S.guide.done.includes(l.id) && !(l.steps.length === 1 && l.steps[0].already && already[l.steps[0].already]());
 export const allDone = (id) => !GUIDES[id].lessons.some(open); const next = (id) => GUIDES[id].lessons.find(open);
@@ -39,6 +39,8 @@ export async function play(id, lessonId, token) {
     L.step = s; if (!s.inFight && !s.outside) { await wait(.4); while (mine() && !hit && !free()) await wait(.25); } if (!mine()) return 'gone'; if (hit || (s.already && !again && already[s.already]())) continue; quietShow(8);
     if (s.do?.spawn) G.practice(s.do.spawn, s.do.level || 1, s.do.easy); if (s.do?.give) giveBox(s.do.give, GUIDES[id].short); if (again && s.point === 'boxes' && !S.boxes.length) giveBox(['adventurer', 'bronze'], 'From ' + GUIDES[id].short); UI.glow(s.glow || null);
     if (s.inFight) { let off; const lost = new Promise((ok) => { off = [on('fight.lost', () => ok('lost')), on('fight.fled', () => ok('lost'))]; }), r = await Promise.race([done, lost, gone(mine)]); off.forEach((f) => f()); if (r === 'gone') return 'gone'; if (r === 'lost') i -= 2; continue; }
+    /* a step with a screen: the guide says it, you press the button, the screen opens. Close it without choosing and the guide waits */
+    if (s.screen) { const q = await Promise.race([tell(id, s.say, { next: s.button || 'Show me' }, mine), gone(mine)]); if (!mine() || q === 'gone' || q === 'over') return 'gone'; const got = await G.screens[s.screen]?.({ guide: id, again }); if (!mine()) return 'gone'; if (got || hit) continue; if (again) { L.on = L.step = null; return 'done'; } i--; await wait(1.2); continue; }
     let live = true; const r = await Promise.race([tell(id, s.say, { next: s.until ? null : 'Next', skip: !s.choose, choices: s.choose?.options }, () => live && mine()), done || new Promise(() => {}), gone(mine)]); live = false; if (UI.guideUp()) UI.hush(); if (!mine() || r === 'gone' || r === 'over') return 'gone'; if (r === 'skip') { UI.glow(null); if (again) { L.on = L.step = null; ++L.token; G.dropPractice(); return 'done'; } return r; }
     if (s.choose) { S.settings[s.choose.set] = r; save(true); emit(s.choose.set + '.changed', { [s.choose.set]: r }); const a = s.choose.after?.[String(r)]; if (a) await tell(id, a, { next: 'Right' }, mine); }
   }

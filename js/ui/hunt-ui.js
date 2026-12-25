@@ -13,7 +13,7 @@ export function makeHunt({ playing, mood }) {
 }
 export const follows = (type) => toast(W.follows.replace('{name}', MONSTERS[type].name), 2.6);
 /* what goes on a monster's label: [mark, class] */
-export function markOf(m) { const s = m.ag?.s, k = m.ag?.seen || 0; if (m.practice || !s) return ['', '']; if (s === 'chase' || s === 'wait') return ['!', ' hunting']; if (s === 'alert') return ['!', m.ag.next === 'chase' ? ' alerted' : ' wary']; if (s === 'warn') return ['!', ' wary']; if (s === 'search') return ['?', ' wary']; if (s === 'run') return ['', ' far']; return k > .3 && s === 'look' ? ['?', ' curious'] : ['', '']; }
+export function markOf(m) { const s = m.ag?.s, k = m.ag?.seen || 0; if (m.roam) return m.mood === 'come' || m.mood === 'wait' ? ['!', ' wary'] : ['', '']; if (m.practice || !s) return ['', '']; if (s === 'chase' || s === 'wait') return ['!', ' hunting']; if (s === 'alert') return ['!', m.ag.next === 'chase' ? ' alerted' : ' wary']; if (s === 'warn') return ['!', ' wary']; if (s === 'search') return ['?', ' wary']; if (s === 'run') return ['', ' far']; return k > .3 && s === 'look' ? ['?', ' curious'] : ['', '']; }
 export const skull = (m) => deadly(m) && !m.practice;
 /* a few times a second */
 export function huntFrame(now, world, vw, vh) {

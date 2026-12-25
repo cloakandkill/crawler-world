@@ -37,6 +37,7 @@ At the top of `content/settings.js`, one line each:
 ## Look without playing
 - [`looks.html`](../looks.html): every floor's look on a made-up town, and a **Flatten** button
 - [`rooms.html`](../rooms.html): walk around every Safe Room
+- [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
 - Add to the game's address: `?town=demo` for a made-up town, `?at=48.8584,2.2945` to start
@@ -69,7 +70,7 @@ game's files, and new fields get their starting value.
 | `js/view/` | everything 3D |
 | `js/ui/`, `css/` | menus and popups |
 | `js/core/` | the save, the events, the numbers (`stats.js` has every formula) |
-| `tools/models/` | makes the 3D models: `floor1.py` to `floor3.py` creatures, `gear.py` weapons and armour, `make_models.py` the rest |
+| `tools/models/` | makes the 3D models: `floor1.py` to `floor3.py` creatures, `guides.py` guides and settlements, `gear.py` weapons and armour, `make_models.py` the rest |
 | `tools/preview.mjs` | draws any model, or a hero in gear, to a picture without a browser |
 
 House rules: no file name may start with an underscore (the site skips those), and every

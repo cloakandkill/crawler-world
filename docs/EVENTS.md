@@ -26,8 +26,11 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `ambush.made` | `monster`, `levelGap`, `boss`, `onFoot` |
 | `run.failed` | `monster` (tried to leave a fight and couldn't) |
 | `sneak.on`, `sneak.off` | `onFoot` |
-| `boss.near` | `monster`, `tier`, `levelGap` (a street-corner boss is within 120 m, once each) |
-| `boss.beaten` | `monster`, `turns`, `tier` (`neighbourhood`, `borough` ...), `lair` (which corner; empty at a Stairwell) |
+| `boss.near` | `monster`, `tier`, `levelGap`, `roams` (a street-corner or roaming boss is within 120 m, once each) |
+| `roamer.saw` | `monster` (a roaming boss has noticed you and is on its way) |
+| `boss.beaten` | `monster`, `turns`, `tier` (`neighbourhood`, `borough` ...), `lair` (which corner; empty at a Stairwell), `roams` |
+| `species.chosen`, `class.chosen` | `species` or `class`, `name`, `was`, `changed` (true when it wasn't the first time) |
+| `settlement.entered` | `name`, `fresh` (first time in this one) |
 | `level.up` | `level` |
 | `achievement.earned` | `id`, `name` |
 | `loot.earned` | `box`, `tier`, `why` |
@@ -65,7 +68,7 @@ mine.friends.push('abc'); save();
 | Field | What |
 |---|---|
 | `id` | a random name for this save |
-| `hero` | `look`, `name`, `level`, `xp`, `health`, `stamina`, `mana` (null = full), `points` (put into each stat), `healAt` (when a rest heals again), `boosts` |
+| `hero` | `look`, `name`, `level`, `xp`, `health`, `stamina`, `mana` (null = full), `points` (put into each stat), `healAt` (when a rest heals again), `boosts`, `species`, `class` (ids, missing until chosen) |
 | `bag` | items: `{ id, kind, item, tier, level, floor }`, and the marks `isNew`, `loved`, `junk` ([BAG.md](BAG.md)) |
 | `quick`, `bagView` | quick slots (null = they fill themselves) · the open tab and sorting |
 | `worn` | item ids: `weapon`, `head`, `body`, `back`, `hands` |

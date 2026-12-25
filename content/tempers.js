@@ -97,6 +97,7 @@ export default {
     rent_collector: 'guard', fly_tipper: 'guard', gaffer_sprocket: 'guard', personal_trainer: 'guard', boar_ball: 'guard',
     the_upline: 'guard', gerbil_wheel: 'guard', big_wheels_beryl: 'guard', village_guard: 'guard',   // the guard only minds you if you start it
     rage_elemental: { is: 'territorial', sight: 62, ground: 46, warns: 4.5, notice: 2, speed: .72, leash: 95, keeps: 12, follows: 3, brave: true, danger: .7 },
+    dead_end: 'guard',
     maestro_bindweed: { is: 'territorial', sight: 55, ground: 42, warns: 4, notice: 2, speed: .7, leash: 80, keeps: 10, brave: true, danger: .7 },
   },
 };

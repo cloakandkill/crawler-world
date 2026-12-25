@@ -45,7 +45,7 @@ The Rent Collector keeps his Gold box, because he had it before this table.
 
 Not made yet: Rat, Hobgoblin, Vine Creeper, Gnoll, Bugaboo, Blender Fiend, Thorn Cadaver (levels ?), Tuskling Dominatrix (8, skipped).
 
-## Floor 2: open for hunting, no Stairwell yet
+## Floor 2
 | Kind | Level in the books | Here |
 |---|---|---|
 | Brindle Grub, Cow-Tailed Brindle Grub, Brindled Vespa | 2, 3, 8 | 2 to 5, 3 to 7, 7 to 11 |
@@ -60,13 +60,14 @@ Most people arrive at level 6 or more, so the lowest kinds run a little higher t
 
 | Boss here | Level | Stands in for |
 |---|---|---|
+| The Dead End | 13 | ours: sits on the Stairwells |
 | The Upline | 10 | the many-armed seller of dubious drinks (one source: 9) |
-| Biscuit the Frenzied Gerbil | 11 | another very angry gerbil |
+| Biscuit the Frenzied Gerbil | 11 | another very angry gerbil. It walks the streets |
 | Rage Elemental | 93 | itself: it wanders, and the lesson is to walk away |
 
 Not made yet: a Kobold Rider, on a dingo.
 
-## Floor 3: ready, waiting for the floor
+## Floor 3
 | Kind | Level in the books | Here |
 |---|---|---|
 | Street Urchin, Former Circus Lemur | 8 | 8 to 11 |
@@ -79,9 +80,9 @@ Not made yet: a Kobold Rider, on a dingo.
 
 | Boss here | Level | Stands in for |
 |---|---|---|
-| Big Wheels Beryl | 19 | the skating boss with parasites, neighbourhood, 19 |
+| Big Wheels Beryl | 19 | the skating boss with parasites, neighbourhood, 19. She skates the streets |
 | Maestro Bindweed | 85 | the ringmaster and his vine, city, 85 |
-| Village Guard Swordsman | 75 | itself: leave alone |
+| Village Guard Swordsman | 75 | itself, at every settlement: leave alone |
 
 ## Later floors
 | Floor | Kinds and levels |

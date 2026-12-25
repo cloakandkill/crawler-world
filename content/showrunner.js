@@ -11,6 +11,7 @@
 export default {
   name: 'The Showrunner',
   'fight.started': { chance: .35, lines: [
+    { say: 'You versus a wall. An actual wall. I’ve waited my whole career.', if: { monster: 'dead_end' } },
     { say: 'And we’re live. Try to face the front.' }, { say: 'Ooh. It’s a {monster}. Somebody move the good furniture.' }, { say: 'Place your bets. I have.' }, { say: 'Remember to look like you planned this.' }, { say: 'The {monster} is ready. Are we calling this ready?' },
     { say: 'That one is quite a lot bigger than you. I love it. Don’t stop.', if: { levelGap: '>=3' } },
     { say: 'Ladies, gentlemen, assorted vapours: The Rent Collector!', if: { monster: 'rent_collector' } },
@@ -38,11 +39,13 @@ export default {
   'run.failed': { chance: .5, lines: [{ say: 'You ran. It was standing there. Those two facts met.' }, { say: 'Try the other direction. No, the other other one.' }] },
   'monster.warned': { chance: .35, lines: [{ say: 'That’s its patch. It’s drawn a line. You’re on the line.' }, { say: 'The {monster} is asking politely. There’s no second politely.' }] },
   'boss.near': { chance: 1, lines: [
+    { say: 'Something with wheels, coming this way. The crowd’s already doing the wave.', if: { monster: 'big_wheels_beryl' } }, { say: 'It’s on the move, and it knows your street.', if: { roams: true } }, { say: 'That’s the guard. Level seventy-five. He’s here for your safety. Mainly from him.', if: { monster: 'village_guard' } },
     { say: 'Careful. That corner belongs to somebody. He’s sitting on it.' }, { say: 'Boss on this street. Big one. I’m not supposed to point, so I’m pointing with my eyebrows.' },
     { say: 'See that number over its head? There’s a nine in it. The nine’s at the front.', if: { levelGap: '>=30' } }, { say: 'There’s a stall up ahead. Don’t make eye contact. She has eight ways to make eye contact.', if: { monster: 'the_upline' } }, { say: 'Can you hear squeaking? It’s getting faster.', if: { monster: 'gerbil_wheel' } },
     { say: 'Do you smell burning? That’s motivation.', if: { monster: 'personal_trainer' } }, { say: 'If you hear beeping, it’s reversing. If you hear giggling, it isn’t.', if: { monster: 'gaffer_sprocket' } }, { say: 'Somebody’s dumped a whole living room up ahead. It’s being worn.', if: { monster: 'fly_tipper' } }, { say: 'I can hear violins. I can hear them getting closer.', if: { monster: 'boar_ball' } },
   ] },
   'boss.beaten': { chance: 1, lines: [
+    { say: 'The wall is down! There’s a road! Where does it go? Down. It always goes down.', if: { monster: 'dead_end' } },
     { say: 'That is the end of the tenancy! The stairs are open. Nobody is charging. This is chaos.', if: { monster: 'rent_collector' } }, { say: 'The skip is yours now. Congratulations on the skip.', if: { monster: 'fly_tipper' } }, { say: 'Site closed! Everybody take your hats off. Everybody put them back on, it’s still falling.', if: { monster: 'gaffer_sprocket' } }, { say: 'And rest! For ever, in his case.', if: { monster: 'personal_trainer' } }, { say: 'The ball is over! Carriages! There are no carriages! It ate the carriages!', if: { monster: 'boar_ball' } },
     { say: 'All eight arms are down! Everybody check your pockets!', if: { monster: 'the_upline' } }, { say: 'And stop! He’s stopped! He’s never stopped before!', if: { monster: 'gerbil_wheel' } }, { say: 'She’s down! The birds are circling! They’re confused, it’s usually the other way round!', if: { monster: 'big_wheels_beryl' } },
     { say: 'A boss! An actual boss! Somebody wake the network!' },
@@ -51,6 +54,10 @@ export default {
   'loot.opened': { chance: .3, lines: [{ say: 'Is that everything you dreamed of? Lower your dreams.' }, { say: 'Our stylist wept. In which direction, I couldn’t say.' }, { say: 'Somebody packed that. Somebody was paid.' }] },
   'gear.equipped': { chance: .3, lines: [{ say: 'Now that is an outfit. It is definitely an outfit.' }, { say: 'The {item}. Bold. Structurally bold.' }, { say: 'Turn around. Yes. No. Yes.' }] },
   'gear.tossed': { chance: .5, lines: [{ say: 'You threw it away. The audience gasped. One of them wanted it.' }] },
+  'roamer.saw': { chance: 1, lines: [{ say: 'It’s seen you. It’s coming over. Look casual. Not like that.' }, { say: 'The squeaking has changed direction.', if: { monster: 'gerbil_wheel' } }] },
+  'species.chosen': { chance: 1, lines: [{ say: '{name}! It’s official. We’ve already printed the mugs.' }, { say: 'A new shape! The wardrobe department has resigned. Again.' }, { say: 'Oh, they’ve changed their mind. The mugs. Think of the mugs.', if: { changed: true } }] },
+  'class.chosen': { chance: 1, lines: [{ say: 'Our very own {name}. There’s no salary. There’s no pension. There’s a hat, but it’s conceptual.' }, { say: 'A job! At last! Your mother can stop telling people you’re “between floors”.' }, { say: 'A career change. Brave. Third this season. The other two are statues.', if: { changed: true } }] },
+  'settlement.entered': { chance: 1, lines: [{ say: 'Welcome to {name}. Twinned with a crater.', if: { fresh: true } }, { say: '{name}. Nothing bites in here. It’s awful for ratings.', if: { fresh: true } }] },
   'level.up': { chance: 1, lines: [{ say: 'Level {level}! Your numbers are going up. Please don’t ask what they were for before.' }, { say: 'Level {level}. You’re officially harder to insure.' }, { say: 'Level {level}. Growth! Medically, probably fine.' }] },
   'stamina.empty': { chance: 1, lines: [{ say: 'They’re out of puff! Find them a chair. Not that one, it bites.' }, { say: 'And there go the legs. Lovely legs. Decorative, now.' }] },
   'stats.spent': { chance: .6, lines: [{ say: 'Improvements! We’ve updated your trading card. There’s one. I’ve got it.' }, { say: 'Bigger numbers. The audience adores a number.' }] },

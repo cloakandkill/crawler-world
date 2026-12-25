@@ -45,7 +45,7 @@ Nobody chases anyone during lessons, menus, trades or in Safe Rooms, or before t
 fight and defeat (`chases` in `content/stealth.js`).
 
 ## Real streets come first
-With GPS on somebody is really walking. These are in the code (`STREET` in `js/aggro.js`), so a number in `content/`
+With GPS on somebody is really walking. These are in the code (`js/streets.js`), so a number in `content/`
 can only make them gentler:
 - Whatever is after you is slower than a stroll **and** slower than you, at any pace. Nobody is caught from behind.
 - It stops when you stop. Stand still for a few seconds and it has lost you.
