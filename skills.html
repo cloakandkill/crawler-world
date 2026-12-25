@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: skills</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/skills.css"><style>html, body { background: #4a4a63; } #bar { position: fixed; z-index: 99; left: 8px; right: 8px; top: 6px; display: flex; gap: 6px; } #bar select, #bar button { font-size: 15px; padding: 5px; flex: 1; min-width: 0; background: #fff; color: #000; border-radius: 3px; } #ui { position: fixed; inset: 46px 0 0; max-width: 460px; margin: auto; overflow: hidden; transform: translateZ(0); }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head><body>
+<!-- Every skill at any level, without playing. Nothing here is saved. Words and numbers: content/skills.js · guide: docs/SKILLS.md -->
+<div id="bar"></div><div id="ui"></div>
+<script type="module">
+/* a pretend save, so your own isn't touched */
+Storage.prototype.setItem = () => {};
+const { S } = await import('./js/core/save.js'); Object.assign(S, { sceneDone: true, ext: { skills: { xp: {}, met: true } } }); S.hero.class = null;
+const { applyTheme, applyPair } = await import('./js/ui/theme.js'); applyTheme(); applyPair('stone_labyrinth');
+const UI = await import('./js/ui/ui.js'), K = await import('./js/systems/skills.js'), V = await import('./js/ui/skills.js'), D = (await import('./content/skills.js')).default, CLASSES = (await import('./content/classes.js')).default, { el } = UI, Q = new URLSearchParams(location.search);
+UI.makeGrit(); const pick = (o) => el('select', { onchange: () => look() }, o.map(([v, t]) => el('option', { value: v }, t)));
+const level = pick([['mix', 'A bit of everything'], ...Array.from({ length: D.mostWithClass }, (_, i) => [i + 1, `Level ${i + 1}`])]), cls = pick([['', 'No class'], ...Object.entries(CLASSES).map(([k, c]) => [k, c.name])]), what = pick([['', 'The screen'], ...K.IDS.map((k) => [k, K.LIST[k].name]), ['gift', 'A new gift'], ['up', 'Small news']]);
+document.getElementById('bar').append(level, cls, what); if (Q.get('level')) level.value = Q.get('level'); if (Q.get('show')) what.value = Q.get('show');
+function look() {
+  document.querySelectorAll('.sheet, #banner, #toast').forEach((n) => n.remove()); S.hero.class = cls.value || null; const xp = S.ext.skills.xp = {}; K.IDS.forEach((k, i) => { const l = level.value === 'mix' ? [7, 0, 12, 1, 3, 0, 5, 9, 2, 0, 4, 15, 6, 0, 10, 2][i % 16] : Math.min(+level.value, K.mostOf(k)); if (l) xp[k] = K.LADDER[l - 1] + (l < K.mostOf(k) ? (K.LADDER[l] - K.LADDER[l - 1]) * ((i * 37 % 80) / 100) + .1 : 0); });
+  const v = what.value; if (v === 'gift') V.tell([{ id: 'pugilism', level: 5, gift: D.list.pugilism.gifts[5] }]); else if (v === 'up') V.tell([{ id: 'smush', level: 1, learned: true }, { id: 'dodge', level: 4 }]); else V.skillsScreen(v || null);
+}
+look();
+</script></body></html>

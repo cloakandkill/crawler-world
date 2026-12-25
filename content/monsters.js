@@ -543,7 +543,7 @@ export default {
     dodge: { gap: .5 },
     name: 'The Boar Ball', title: 'Borough boss', model: 'boar_ball', boss: true, tier: 'borough', scale: 1.05,
     colours: { body_c: '#e8958a', belly: '#f8c8b8', accent: '#c83a6a', extra: '#ffd24a', eye: '#2a1218' }, glow: '#ff9ab8',
-    health: 258, power: 20.5, armour: 6, growth: .115, xp: 540, level: 15,
+    health: 258, power: 18.5, armour: 6, growth: .115, xp: 540, level: 15,
     box: ['boss', 'silver'],
     about: 'A society ball that got out of hand, then rolled down a hill. Forty guests, one direction.',
     moves: [
@@ -558,7 +558,7 @@ export default {
     dodge: { fake: .3, window: 1.05 },
     name: 'The Dead End', title: 'The wall on the second Stairwell', model: 'dead_end', boss: true, tier: 'borough', scale: 1.04,
     colours: { body_c: '#a8553f', belly: '#c88a6a', accent: '#2a6ad8', extra: '#d8c8b0', eye: '#ffe04a' }, glow: '#ffe04a',
-    health: 224, power: 27, armour: 8, growth: .11, xp: 200, level: 13,
+    health: 224, power: 25, armour: 8, growth: .11, xp: 200, level: 13,
     box: ['boss', 'gold'],
     about: 'Every maze has one. This one gets up and walks over to you.',
     moves: [
@@ -573,7 +573,7 @@ export default {
     dodge: { fake: .35 },
     name: 'The Upline', title: 'Neighbourhood boss', model: 'the_upline', boss: true, tier: 'neighbourhood',
     colours: { body_c: '#e85a7a', belly: '#ffc0c8', accent: '#ffd24a', extra: '#23c8b8', eye: '#fff8e0' }, glow: '#23e5c8',
-    health: 193, power: 24, armour: 5, growth: .115, xp: 210, level: 10,
+    health: 193, power: 20.5, armour: 5, growth: .115, xp: 210, level: 10,
     box: ['boss', 'bronze'],
     about: 'Eight arms, eight products. She isn’t selling, she’s sharing an opportunity.',
     moves: [
@@ -587,7 +587,7 @@ export default {
     dodge: { speed: 1.12, fake: .3 },
     name: 'Biscuit the Frenzied Gerbil', title: 'Neighbourhood boss', model: 'gerbil_wheel', boss: true, tier: 'neighbourhood', scale: 1.08,
     colours: { body_c: '#e0b070', belly: '#fff2dc', accent: '#ff2b7c', extra: '#c8d2e0', eye: '#ff3a3a' }, glow: '#ff5a9a',
-    health: 187, power: 24, armour: 3, growth: .115, xp: 240, level: 11,
+    health: 187, power: 22.5, armour: 3, growth: .115, xp: 240, level: 11,
     box: ['boss', 'bronze'],
     about: 'A class pet nobody took home for the summer. Eleven summers ago.',
     moves: [
@@ -645,7 +645,7 @@ export default {
     dodge: { speed: 1.08, fake: .25 },
     name: 'Big Wheels Beryl', title: 'Neighbourhood boss', model: 'big_wheels_beryl', boss: true, tier: 'neighbourhood',
     colours: { body_c: '#a888b8', belly: '#f0c8d0', accent: '#23e5c8', extra: '#ff2b7c', eye: '#3a1a3a' }, glow: '#23e5c8',
-    health: 264, power: 29.5, armour: 8, growth: .1, xp: 330, level: 19,
+    health: 264, power: 27, armour: 8, growth: .1, xp: 330, level: 19,
     box: ['boss', 'bronze'],
     about: 'A hippo on roller skates. She has six birds, no brakes and one lap to go.',
     moves: [

@@ -36,7 +36,9 @@ export const stat = (id) => Math.max(0, parts(id).reduce((n, [, v]) => n + v, 0)
 /* what a stat is good for right now: effect('dodge') = .12 */
 const FROM = Object.fromEntries(STAT_IDS.flatMap((id) => Object.entries(STATS.stats[id].gives).map(([e, each]) => [e, [id, each]])));
 export const effectAt = (e, value) => { const [, each] = FROM[e], E = STATS.effects[e], v = (value - (E.whole ? 0 : STATS.start)) * each; return Math.min(E.most ?? Infinity, v); };
-export const effect = (e) => (FROM[e] ? effectAt(e, stat(FROM[e][0])) : 0);
+/* anything else that adds to an effect: MORE.push((e) => (e === 'dodge' ? .05 : 0)). Skills do (js/systems/skills.js) */
+export const MORE = [];
+export const effect = (e) => (FROM[e] ? Math.min(STATS.effects[e].most ?? Infinity, MORE.reduce((n, f) => n + (f(e) || 0), effectAt(e, stat(FROM[e][0])))) : 0);
 /* put points in: spend({ strength: 2, charisma: 1 }). Your health and stamina keep their share of the bar */
 export function spend(add) { const n = Object.values(add).reduce((a, b) => a + Math.max(0, b), 0); if (n < 1 || n > pointsLeft()) return false; const p = { ...put() }; for (const [k, v] of Object.entries(add)) if (STATS.stats[k] && v > 0) p[k] = (p[k] || 0) + v; keepShare(() => { S.hero.points = p; }); emit('stats.spent', { points: n, highest: Math.max(...STAT_IDS.map(stat)) }); return true; }
 export function takeBack() { const n = pointsAll() - pointsLeft(); if (!n) return 0; keepShare(() => { S.hero.points = {}; }); emit('stats.reset', { points: n }); return n; }
