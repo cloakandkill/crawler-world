@@ -22,6 +22,7 @@ parcel_courier: { from: 'ours', name: 'Parcel Courier', about: 'Sorry we missed 
 | `catch` | species only: what it costs you |
 | `leans` | the stats it's good at, best first: `strength`, `constitution`, `dexterity`, `intelligence`, `charisma` |
 | `stats` | leave out for now: the numbers come once the stats are settled |
+| `body` | species only, not used yet: how it looks (height, build, ears, tail, horns, skin). It belongs on the same entry, so please add to this file and don't start a second one |
 | `likes` | classes only: how its favourite weapons are used (`punch`, `overhead`, `thrust`, `throw`) |
 | `fits` | who gets offered it (below) |
 | `always: true` | a safe choice that fills up the offer when little else fits |

@@ -13,6 +13,9 @@
    armour: `slot` is head, body, back or hands; `armour` works like power.
      wear: the same three numbers as hold, for where it sits.
      arm: 'L' = one arm only (a shield).
+     (hold and wear were measured on the first hero body, always as three
+     lists. When the body changes, convert them in js/view/hero.js or
+     re-measure them all here, so there's only ever one way to write them.)
    snacks: used from the bag or in a fight. heals = share of your health.
      chance: how often each one comes up in a box of that tier.
    Where it turns up (weapons and armour, both optional):

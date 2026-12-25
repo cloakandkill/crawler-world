@@ -9,6 +9,9 @@
    leans   the stats it's good at, best first (strength, constitution,
            dexterity, intelligence, charisma). Numbers go in `stats` once
            the stats page in docs/ has settled them
+   body    (not there yet) how it looks: height, build, ears, tail, horns, skin.
+           It goes here, on the same entry, so each species is one entry in
+           one file. The hero files read it; nothing else does
    fits    who gets offered it. Points for each thing that's true:
              weapon: ['punch']        how your weapon is used
              achievement: ['smush']   ones you have
