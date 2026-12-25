@@ -36,12 +36,12 @@ def eyewear_goggles():
 @piece
 def eyewear_mask():
     """a paper mask from the chemist's"""
-    o = Thing('eyewear_mask', 'eyewear', 7, bone='head'); G = []
-    for i in range(13):
-        a = lerp(-62, 62, i / 12); row = []
-        for j in range(8): y = lerp(2.262, 2.085, j / 7) - abs(a) / 62 * lerp(-.012, -.05, j / 7) * 1.; d = A(math.sin(D(a)), 0, math.cos(D(a))); p, m = hit(_B.HEAD, A(0, y, .0) + d * .5, -d, 1.); p = p if p is not None else A(0, y, 0) + d * .13; row.append(p + d * (.012 + .024 * math.sin(pi * min(1, (j + .5) / 7)) * math.cos(D(a) * 1.3)) + A(0, 0, .004 * (j % 2)))
-        G.append(row)
-    raw(o, sheet(np.array(G), .007), 'main', 0, 'cloth', pat=True)
+    o = Thing('eyewear_mask', 'eyewear', 7, bone='head'); An = np.linspace(-62, 62, 25); N = 10; Y, Rr = np.zeros((25, N)), np.zeros((25, N)); d = lambda a: A(math.sin(D(a)), 0, math.cos(D(a)))
+    for i, a in enumerate(An):
+        for j in range(N): t = j / (N - 1); Y[i, j] = lerp(2.268 + .034 * math.exp(-(a / 15) ** 2), 2.085, t) - abs(a) / 62 * lerp(-.004, -.05, t); p, _ = hit(_B.HEAD, A(0, Y[i, j], 0) + d(a) * .5, -d(a), 1.); Rr[i, j] = .13 if p is None else float(np.hypot(p[0], p[2]))
+    R2 = np.max(Rr[None] - np.abs(An[:, None] - An[None])[:, :, None] * .0019, 1)                                    # a tent from the tip of the nose to the cheeks, so that no nose pokes out
+    G = np.array([[d(a) * (R2[i, j] + .011 + .012 * math.sin(pi * j / (N - 1)) * math.cos(D(a) * 1.3) + .0035 * (j % 2) * (0 < j < N - 1)) + A(0, Y[i, j], 0) for j in range(N)] for i, a in enumerate(An)])
+    raw(o, sheet(G, .007), 'main', 0, 'cloth', pat=True)
     for s in (1, -1): [rod(o, [A(s * .15, 2.25 - .1 * k, .075), A(s * .196, 2.29 - .03 * k, .0), A(s * .206, 2.32 - .06 * k, -.05)], .0032, 'main', 'cloth', 4, W='head', shade=-.1) for k in (0, 1)]
     return o
 

@@ -89,8 +89,9 @@ def hat_headwrap():
 @piece
 def hat_turban():
     o = H('hat_turban', (2.4, .12), room=.012); c = Clay(.012)
-    for k in range(7):
-        for i in range(26): a = tau * i / 26; y = 2.425 + k * .034 + .02 * math.cos(a + k * 1.1) + .015 * math.cos(a); r = 1.12 - .02 * k - .012 * k * k; c.ball(on(a, y, r), (.03, .026, .03))
+    for k in range(6):                                                                                            # folds of cloth wound round and crossing at the front
+        L = [on(a, 2.43 + k * .034 + .016 * math.cos(a * (1 if k % 2 else -1) + k * .5), 1.13 - .02 * k - .014 * k * k) for a in np.linspace(0, tau, 25)]
+        for i in range(24): c.cone(L[i], L[i + 1], .027, .027, .012 if i else .018)
     c.ball((0, 2.58, -.02), (.13, .085, .15)); lump(o, F(c, (-.33, 2.36, -.36), (.33, 2.75, .33)), tris=1700, res=.0105); turn(o, [(0, .016), (.018, .012), (.024, 0)], (0, 2.5, .265), 'trim', 12, rx(pi / 2 - .2), 'gloss'); return o
 @piece
 def hat_earmuffs():
@@ -128,8 +129,8 @@ def hat_duck():
 @piece
 def hat_nest():
     o = H('hat_nest', (2.7, 0), hair='keep'); R = np.random.RandomState(2)
-    for i in range(34): a = R.rand() * tau; r = .13 + .05 * R.rand(); b = a + .7 + .5 * R.rand(); y = 2.57 + .075 * R.rand(); m = (a + b) / 2; rod(o, [A(math.sin(a) * r, y, -.02 + math.cos(a) * r), A(math.sin(m) * (r + .015), y + .02 * (R.rand() - .5), -.02 + math.cos(m) * (r + .015)), A(math.sin(b) * (r + .03 * R.rand()), y + .04 * (R.rand() - .4), -.02 + math.cos(b) * r)], .006, 'main' if i % 3 else 'trim', 'wood', 4, 5)
-    turn(o, [(0, .0), (.12, .015), (.165, .06), (.15, .07), (.1, .035), (0, .025)], (0, 2.565, -.02), 'main', 18, None, 'straw', shade=-.15); [lump(o, Clay(.01).ball(p, (.034, .046, .034)), 'detail', 160, .0085, 'gloss') for p in ((.04, 2.635, .02), (-.045, 2.63, .01), (.0, 2.63, -.07))]; return o
+    for i in range(40): a = R.rand() * tau; r = .17 + .065 * R.rand(); b = a + .7 + .5 * R.rand(); y = 2.585 + .095 * R.rand(); m = (a + b) / 2; rod(o, [A(math.sin(a) * r, y, -.02 + math.cos(a) * r), A(math.sin(m) * (r + .015), y + .02 * (R.rand() - .5), -.02 + math.cos(m) * (r + .015)), A(math.sin(b) * (r + .03 * R.rand()), y + .04 * (R.rand() - .4), -.02 + math.cos(b) * r)], .0075, 'main' if i % 3 else 'trim', 'wood', 4, 5)
+    turn(o, [(0, .0), (.155, .015), (.215, .08), (.195, .095), (.13, .045), (0, .03)], (0, 2.58, -.02), 'main', 18, None, 'straw', shade=-.15); [lump(o, Clay(.01).ball(p, (.045, .06, .045)), 'detail', 160, .0085, 'gloss') for p in ((.055, 2.675, .03), (-.06, 2.67, .01), (.0, 2.67, -.085))]; return o
 @piece
 def hat_jester():
     o = H('hat_jester', (2.4, .1), room=.014); f = dome(.028, (2.4, .1)); c = Clay(.02); E_ = []
