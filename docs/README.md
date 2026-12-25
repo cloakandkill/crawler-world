@@ -35,6 +35,12 @@ At the top of `content/settings.js`, one line each:
 `node tools/check.mjs` finds misspelled monsters, missing looks and models, floors nobody can
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
 
+## New versions
+Run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
+**Reload** bar within a few minutes (never during a fight). Edited on GitHub without it? Fine:
+reloading the page brings the newest files anyway. Saves stay: they are kept apart from the
+game's files, and new fields get their starting value.
+
 ## Where the code is
 | Folder | What |
 |---|---|

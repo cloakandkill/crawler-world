@@ -13,7 +13,7 @@ export function roll(box, tier, level, { rnd = Math.random, lucky = false, first
 }
 export function openBox(id) {
   const b = S.boxes.find((x) => x.id === id); if (!b) return null; const luck = (S.luck[b.box] = (S.luck[b.box] || 0) + 1), r = roll(b.box, b.tier, S.hero.level, { lucky: luck >= LOOT.boxes[b.box].luckyAfter, first: S.opened === 0 }); if (r.better) S.luck[b.box] = 0;
-  S.boxes = S.boxes.filter((x) => x !== b); S.opened++; const got = r.items.map((i) => { if (i.kind === 'snack') { S.snacks[i.item] = (S.snacks[i.item] || 0) + 1; return i; } const it = { id: uid(), kind: i.kind, item: i.item, tier: i.tier, level: i.level, isNew: true }; S.bag.push(it); return it; }); save(true); emit('loot.opened', { box: b.box, tier: b.tier, items: got.length }); return { ...b, got };
+  S.boxes = S.boxes.filter((x) => x !== b); S.opened++; const got = r.items.map((i) => { if (i.kind === 'snack') { S.snacks[i.item] = (S.snacks[i.item] || 0) + 1; return i; } const it = { id: uid(), kind: i.kind, item: i.item, tier: i.tier, level: i.level, floor: S.floor.number, isNew: true }; S.bag.push(it); return it; }); save(true); emit('loot.opened', { box: b.box, tier: b.tier, items: got.length }); return { ...b, got };
 }
 export const slotOf = (it) => (it.kind === 'weapon' ? 'weapon' : ITEMS.armour[it.item].slot);
 export function equip(id) { const it = byId(id); if (!it) return; S.worn[slotOf(it)] = id; it.isNew = false; save(); emit('gear.equipped', { item: defOf(it).name, id: it.item, tier: it.tier, slot: slotOf(it) }); }

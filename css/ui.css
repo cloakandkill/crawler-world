@@ -63,3 +63,4 @@ html, body { margin: 0; height: 100%; background: var(--ink-black, #0c080d); col
 
 .bigpic { width: min(64vw, 270px); aspect-ratio: 1; justify-self: center; margin: -6px 0; } .cornerpic { position: absolute; right: 8px; top: -136px; width: 148px; aspect-ratio: 1; } .facepic { width: 44px; height: 44px; margin: -8px -9px; }
 .sheet h1.title { font-size: min(64px, calc(127vw / var(--n, 6))); }
+#update { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 100px); max-width: 420px; margin: 0 auto; z-index: 11; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; background: var(--ink-bone); color: var(--ink-black); font: 400 19px var(--font-head); border-radius: var(--corner); box-shadow: 5px 6px 0 var(--ink-black); }

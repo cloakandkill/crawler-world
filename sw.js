@@ -9,7 +9,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET' || !r.url.startsWith(HOME)) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE), key = r.url.split('?')[0];
-    try { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000), a = await fetch(r.url, { cache: 'no-cache', signal: stop.signal }); clearTimeout(t); if (a.ok) c.put(key, a.clone()); return a; }
+    try { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000), a = await fetch(r.url, { cache: 'no-cache', signal: stop.signal }); clearTimeout(t); if (a.ok && !key.endsWith('version.json')) c.put(key, a.clone()); return a; }
     catch (err) { const old = await c.match(key) || (r.mode === 'navigate' ? await c.match(HOME) : null); if (old) return old; throw err; }
   })());
 });
