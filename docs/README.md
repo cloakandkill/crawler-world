@@ -44,6 +44,9 @@ At the top of `content/settings.js`, one line each:
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
+- Add `?flat=1` to the game's address for the **flat view**: what a device that can't draw 3D gets
+  by itself. Same game, plainer picture. Its sharpness, speed and first line are in
+  `content/settings.js` under `graphics.flat`; the drawing is `js/view/flat.js`.
 - Add to the game's address: `?town=demo` for a made-up town, `?at=48.8584,2.2945` to start
   anywhere, `?fresh=1` to start over (this **wipes the save on that phone**).
 

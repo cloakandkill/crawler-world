@@ -48,7 +48,18 @@ export default {
   /* ---------- the camera ---------- */
   camera: { zoom: 24, zoomMin: 11, zoomMax: 62, tilt: .74, tiltMin: .3, tiltMax: 1.35, ease: 9 },
 
-  graphics: { maxPixelRatio: 2, shadows: true, autoLower: true },   // autoLower: a slow phone drops sharpness first, then shadows
+  graphics: {
+    maxPixelRatio: 2, shadows: true, autoLower: true,   // autoLower: a slow phone drops sharpness first, then shadows
+    /* the flat view: only for devices that can't draw 3D. See it on any device with ?flat=1 */
+    flat: {
+      line: 'This device can’t draw 3D, so here’s the flat view',   // said once at the start
+      sharpness: .75,           // 1 = every dot of the screen. Lower is quicker
+      least: .3,                // a slow device drops sharpness by itself, never below this
+      pictures: 12,             // pictures a second it aims for
+      rest: .6,                 // time left for the rest of the game after each picture, as a share of the drawing time
+      peek: 3.2,                // how wide a gap it leaves in walls between the camera and you (3D units)
+    },
+  },
 
   /* ---------- the hero ---------- */
   hero: {
