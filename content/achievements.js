@@ -141,4 +141,11 @@ export default [
     say: 'Three villages, three pubs, one cola. That’s called culture.' },
   { id: 'on_guard', name: 'Being Interesting', about: 'Pick a fight with a Village Guard.', when: 'fight.started', if: { monster: 'village_guard' }, box: ['adventurer', 'gold'], icon: 'swords',
     say: 'He hasn’t had a day this good in years. Please thank your kneecaps for their service.' },
+  /* ---------- skills (docs/SKILLS.md) ---------- */
+  { id: 'practice', name: 'Muscle Memory', about: 'Get a skill to level 5.', when: 'skill.up', if: { to: 5 }, box: ['adventurer', 'bronze'], icon: 'up',
+    say: 'You did the same thing a hundred and fifty times. On Earth that’s a warning sign. Here it’s a box.' },
+  { id: 'jack_of_all', name: 'Jack of Several Trades', about: 'Start ten different skills.', when: 'skill.learned', count: 10, box: ['adventurer', 'bronze'], icon: 'star',
+    say: 'Ten skills! None of them any good! That’s called being well rounded. So is a boulder.' },
+  { id: 'black_belt', name: 'Frighteningly Good at One Thing', about: 'Get a skill to level 10.', when: 'skill.up', if: { to: 10 }, box: ['adventurer', 'silver'], icon: 'crown',
+    say: 'Level ten. You must be great fun at parties. You’d be the only one still standing.' },
 ];

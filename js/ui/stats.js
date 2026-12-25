@@ -1,5 +1,7 @@
 /* The Stats screen, resting, and the three bars. Words and numbers: content/stats.js. Guide: docs/STATS.md */
 import { el, icon, sheet, toast, add, root } from './ui.js'; import { S, save } from '../core/save.js'; import * as ST from '../core/stats.js'; import STATS from '../../content/stats.js'; import SPELLS from '../../content/spells.js'; import { sfx } from '../audio.js'; import { wait } from '../util.js';
+/* boxes on the Stats screen, under the bars: STATS_PANELS.push(() => node) */
+export const STATS_PANELS = [];
 const ink = (c) => `var(--ink-${c})`, r0 = (n) => Math.round(n);
 export const mins = (ms) => { const m = Math.max(1, Math.ceil(ms / 6e4)); return m === 1 ? '1 minute' : `${m} minutes`; };
 /* like el(): lists are fine and empty things are left out */
@@ -27,7 +29,7 @@ export function statsScreen({ inRoom = () => false } = {}) {
     const all = ST.pointsAll(), can = ST.pointsLeft(), spent = all - can, b = ST.boosts();
     fill(body, el('div.points' + (left() ? '.have' : ''), {}, el('b', {}, String(left())), el('div', {}, el('div.head', {}, left() === 1 ? 'point to spend' : 'points to spend'), el('small', {}, can ? 'Put them anywhere. Nothing is final until you confirm.' : `You get ${STATS.perLevel} more at level ${S.hero.level + 1}.`))),
       el('div.vitals', {}, bars().map(barRow)), b.length ? el('div.panel', {}, b.map((x) => el('div', {}, el('b', {}, x.name), el('span.dim', {}, ` wears off in ${mins(x.until - Date.now())}`)))) : null,
-      ST.STAT_IDS.map(row), can > 0 ? el('button.link', { style: 'justify-self:start', onclick: () => { sfx('tap'); let k = 0; const ids = [...ST.STAT_IDS]; while (left() > 0) { ids.sort((x, y) => ST.stat(x) + (plan[x] || 0) - ST.stat(y) - (plan[y] || 0)); k = ids[0]; plan[k] = (plan[k] || 0) + 1; } draw(); } }, 'Share them out for me') : null,
+      STATS_PANELS.map((f) => f()), ST.STAT_IDS.map(row), can > 0 ? el('button.link', { style: 'justify-self:start', onclick: () => { sfx('tap'); let k = 0; const ids = [...ST.STAT_IDS]; while (left() > 0) { ids.sort((x, y) => ST.stat(x) + (plan[x] || 0) - ST.stat(y) - (plan[y] || 0)); k = ids[0]; plan[k] = (plan[k] || 0) + 1; } draw(); } }, 'Share them out for me') : null,
       spent && STATS.takeBack !== 'never' ? (STATS.takeBack === 'anywhere' || inRoom() ? el('button.link', { style: 'justify-self:start', onclick: (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = `Tap again to take back all ${spent} points`; return; } ST.takeBack(); plan = {}; save(true); sfx('close'); draw(); } }, 'Take my points back') : el('p.dim', {}, 'Changed your mind about old points? You can take them back in any Safe Room, for free.')) : null);
     const n = used(); foot.replaceChildren(...(n ? [el('button.btn.plain', { onclick: () => { plan = {}; sfx('tap'); draw(); } }, 'Undo'), el('button.btn', { onclick: () => { if (ST.spend(plan)) { plan = {}; save(true); sfx('level'); toast('Done. You feel different'); } draw(); } }, `Confirm ${n}`)] : [])); s?.node.classList.toggle('planning', !!n);
   }

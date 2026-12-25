@@ -22,3 +22,4 @@
 {"id":"2026-12-25-maps-preview","build":"20261225.125013","title":"The boss maps preview page fits its toolbar","hidden":true}
 {"id":"2026-12-25-safe-room-preview-flat","build":"20261225.125120","title":"Safe Room preview, flat view","hidden":true}
 {"id":"2026-12-25-customize-small-fixes","build":"20261225.125255","title":"Customize: small layout fixes","hidden":true}
+{"id":"2026-12-25-skills","build":"20261225.174613","title":"Skills","say":"You now get better at things by doing them. I’ve seen what you do. We’ll see.","new":["16 skills that grow as you use them: Dodge by dodging, Pugilism by punching, Pathfinder by walking, and more to find.","Every skill teaches you something new at 5, 10 and 15. Iron Punch and Stomp are new moves in a fight.","See them all: tap your level, then Skills."],"changed":["Already playing? You start with some Dodge, Pathfinder and skill with the weapon you’re holding."]}

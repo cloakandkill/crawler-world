@@ -110,7 +110,7 @@ Read on December 25, 2026. "One source" means only one page said it.
 | Charisma: charms monsters and shopkeepers, not other crawlers (one source) | the same, plus viewers and fans, because this is a show |
 | 100 in one stat: choose one of three permanent upgrades (one source) | not yet. Nobody gets there before level 33 |
 | Gear, races, classes and daily buffs change stats, by a number or a percentage | gear, classes, species and food, by a number |
-| Skills level up by use, to 15, or 20 with some classes and races. They're separate from stats | not in the game yet |
+| Skills level up by use, to 15, or 20 with some classes and races. They're separate from stats | in the game: [SKILLS.md](SKILLS.md) |
 | Bag: no limit, no time passes in it, sorts itself into tabs, a New tab, stacks to 999, ten quick slots | see [BAG.md](BAG.md) |
 
 Uncertain: no source gives a formula for health, damage or prices, so all of those numbers are ours. Stamina as a bar is Jaden's idea, not the books'.

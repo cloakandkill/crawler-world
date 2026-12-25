@@ -15,7 +15,7 @@
    Only this phone's player counts: monsters live on each phone by itself, so
    nobody's chase ever pulls anything onto another player.
    ===================================================================== */
-import SET from '../content/settings.js'; import D from '../content/stealth.js';
+import SET from '../content/settings.js'; import D from '../content/stealth.js'; import { fx } from './systems/gifts.js';
 import { S } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { ME } from './walk.js'; import { FL } from './floor.js'; import { L as LESSON } from './lessons.js'; import { temperOf, heroSpeed } from './flee.js'; import { STREET } from './streets.js'; import { calm } from './rules/roamers.js'; import { clamp, dist, rand } from './util.js';
 
 export const AG = { sneaking: false, eye: { level: 0, state: 'hidden' }, peaceUntil: 0, runLeft: 0, chase: null };
@@ -69,8 +69,8 @@ const facts = (m) => ({ monster: m.type, levelGap: m.level - S.hero.level, tempe
 function notice(m, T) {
   const scared = !T.brave && S.hero.level - m.level >= D.levels.scaredBelow, does = scared && T.does !== 'ignore' ? 'run' : T.does; let next = { ignore: null, chase: 'chase', warn: 'warn', run: onFoot() ? 'rest' : 'run' }[does];
   if ((next === 'chase' || next === 'warn') && (!settled() || !room() || st(m).calmUntil > G.time)) next = null; if (!next) { st(m).seen = .95; return; }
-  set(m, 'alert', { next, for: T.alert }); lookAt(m); emit('monster.noticed', { ...facts(m), does });
-  if (T.calls) for (const o of FL.monsters) if (o !== m && o.type === m.type && !o.practice && !BUSY.has(st(o).s) && dist(o.x, o.z, m.x, m.z) < T.calls && (next !== 'chase' || room(true))) { o.ag.seen = 1; set(o, 'alert', { next, for: T.alert + rand(.2, .6) }); lookAt(o); }
+  set(m, 'alert', { next, for: T.alert * fx().warning }); lookAt(m); emit('monster.noticed', { ...facts(m), does });
+  if (T.calls) for (const o of FL.monsters) if (o !== m && o.type === m.type && !o.practice && !BUSY.has(st(o).s) && dist(o.x, o.z, m.x, m.z) < T.calls && (next !== 'chase' || room(true))) { o.ag.seen = 1; set(o, 'alert', { next, for: T.alert * fx().warning + rand(.2, .6) }); lookAt(o); }
 }
 function startChase(m) { const first = !after().length; set(m, 'chase', { step: TRAIL.n - 1, blind: 0, lx: ME.x, lz: ME.z, seen: 1 }); if (first) { AG.chase = { at: G.time }; AG.runLeft = D.run.seconds; if (!onFoot()) sneak(false); emit('chase.started', facts(m)); } }
 /* it gives up. how: 'sight', 'far', 'tired', 'home', 'still', 'time', 'room' */
@@ -129,7 +129,7 @@ function flee(m, T, a, dt) {
   const v = T.speed * SET.walk.tapSpeed * .8; a.turn = (a.turn ?? 0) - dt; if (a.turn <= 0 || a.dir == null) { a.turn = .35; const w = Math.atan2(m.x - ME.x, m.z - ME.z); a.dir = [0, .5, -.5, 1, -1, 1.6, -1.6].map((o) => w + o).find((r) => [5, 11].every((k) => clearAt(m.x + Math.sin(r) * k, m.z + Math.cos(r) * k))); if (a.dir == null) return set(m, 'rest', { until: 3.5 }); }
   go(m, m.x + Math.sin(a.dir) * 9, m.z + Math.cos(a.dir) * 9, v, dt); m.hx = m.x; m.hz = m.z;
 }
-function caught(m, T) { const foot = onFoot(), gang = after().filter((o) => o !== m && dist(o.x, o.z, m.x, m.z) < 30).length; emit('chase.caught', facts(m)); G.caught(m, !foot && (T.catches === 'pounce' || gang) ? 'pounce' : null); }
+function caught(m, T) { const foot = onFoot(), gang = after().filter((o) => o !== m && dist(o.x, o.z, m.x, m.z) < 30).length; emit('chase.caught', facts(m)); G.caught(m, !foot && (T.catches === 'pounce' || gang) && !fx().noPounce ? 'pounce' : null); }
 
 /* ---------- striking first ---------- */
 export const unaware = (m) => !m.practice && !m.easy && !!m.ag && ['idle', 'look', 'back', 'rest'].includes(m.ag.s) && m.ag.seen < .6;
