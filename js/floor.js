@@ -3,7 +3,7 @@
    Rooms and Stairwells on your streets, and knows what to do next.
    ===================================================================== */
 import FLOORS from '../content/floors/index.js'; import MONSTERS from '../content/monsters.js'; import SET from '../content/settings.js'; import STATS from '../content/stats.js'; import LOOKS from '../content/looks.js'; import GUIDES from '../content/guides.js'; import { ink } from '../content/theme.js';
-import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { around, spotNear, settle, sizeOf, beside, moveSpot } from './map/places.js'; import THINGS from '../content/map-things.js'; import { survey, besideThing } from './map/fit.js'; import { localTable } from './map/land.js'; import { ME } from './walk.js'; import { RULES } from './rules/index.js'; import { fx } from './systems/gifts.js'; import { L as LESSON } from './lessons.js'; import { dist, rand, weighted, allFit, clamp } from './util.js';
+import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { around, spotNear, settle, sizeOf, beside, moveSpot } from './map/places.js'; import THINGS from '../content/map-things.js'; import { survey, besideThing } from './map/fit.js'; import { localTable } from './map/land.js'; import { ME } from './walk.js'; import { RULES } from './rules/index.js'; import { fx } from './systems/gifts.js'; import { trip } from './systems/trip.js'; import { L as LESSON } from './lessons.js'; import { dist, rand, weighted, allFit, clamp } from './util.js';
 export const FL = { waited: 0, from: null, def: null, monsters: [], places: [], loading: true, since: 0, spawnAt: 0, rules: [], quiet: [] };   // quiet: circles { x, z, r } where nothing bites (js/rules/settlements.js)
 let uid = 0, G = null; export const useGame = (g) => { G = g; };
 export const floorDef = (n) => FLOORS.find((f) => f.number === n); export const nextFloor = () => FLOORS.find((f) => f.id === FL.def.next) || null;
@@ -17,6 +17,8 @@ export function enter(n, { fresh = false } = {}) {
 }
 export function leave() { for (const r of FL.rules) r.hooks?.end?.(G, r); FL.rules = []; FL.quiet = []; for (const m of FL.monsters) G.world.drop(m.id); for (const p of FL.places) G.world.drop(p.id); FL.monsters = []; FL.places = []; }
 on('*', (f, name) => { for (const r of FL.rules) r.hooks?.event?.(G, r, name, f); const g = goalNow(); if (g?.done === name && allFit(f, g.if)) { S.floor.goal++; save(); } });
+/* you've jumped somewhere else: nothing from the old street comes along */
+export function clearStreet() { for (const x of [...FL.monsters, ...FL.places]) G.world.drop(x.id); FL.monsters = []; FL.places = []; FL.quiet = []; FL.loading = true; FL.spawnAt = 0; FL.from = null; FL.waited = 0; }
 export const rulesDraw = (dt) => { for (const r of FL.rules) r.hooks?.draw?.(G, r, dt); };
 /* the to-do line; steps you already did are skipped */
 const doneBefore = { 'guide.met': () => { const g = Object.keys(GUIDES).find((k) => GUIDES[k].floor === FL.def.number); return !g || S.guide.met.includes(g); }, 'species.chosen': () => !!S.hero.species, 'class.chosen': () => !!S.hero.class, 'fight.won': () => S.stats.won > 0, 'loot.opened': () => S.opened > 0, 'boss.beaten': (g) => (!g.if?.monster || g.if.monster === FL.def.boss ? S.beaten[FL.def.number] : S.beatenKinds?.[g.if.monster]), 'saferoom.entered': () => S.counts['saferoom.entered'] > 0 };
@@ -25,7 +27,7 @@ export function target(point) { if (!point) return null; if (point.lat != null) 
 /* once a second */
 export function tick() {
   const d = FL.def; if (!d) return; for (const r of FL.rules) r.hooks?.tick?.(G, r); if (d.number === 0) return places();
-  if (d.timerDays && SET.timer !== 'shared') { const k = todayKey(); if (!S.floor.playDays.includes(k)) { S.floor.playDays.push(k); save(); if (S.floor.playDays.length > d.timerDays) return timeout(); } } else if (d.timerDays) { const day = sharedDay(d); if (S.floor.lastDay && day < S.floor.lastDay) { S.floor.lastDay = day; return timeout(); } S.floor.lastDay = day; }
+  if (trip()?.floor) { /* only visiting: no timer runs here */ } else if (d.timerDays && SET.timer !== 'shared') { const k = todayKey(); if (!S.floor.playDays.includes(k)) { S.floor.playDays.push(k); save(); if (S.floor.playDays.length > d.timerDays) return timeout(); } } else if (d.timerDays) { const day = sharedDay(d); if (S.floor.lastDay && day < S.floor.lastDay) { S.floor.lastDay = day; return timeout(); } S.floor.lastDay = day; }
   if (health()) places(); if (d.monsters && G.playing()) spawn(d);
 }
 function health() { if (ST.health() < ST.maxHealth() && !G.busy()) ST.setHealth(ST.health() + ST.maxHealth() * ST.restPerMinute() / 60 * fx().rest); if (ST.mana() < ST.maxMana() && !G.busy()) ST.setMana(ST.mana() + ST.maxMana() / STATS.mana.minutesToFull / 60); return true; }
@@ -37,16 +39,19 @@ export function places() {
   const known = (kind, o) => { if (o.size != null) return true; if (settle(kind, o)) { save(); return true; } FL.waited++; if (FL.waited < 12) loading = true; return FL.waited >= 12; };
   if (d.number === 0 && G.entrance && known('entrance', G.entrance)) put({ kind: 'entrance', key: 'entrance', ...G.entrance, name: 'The entrance', colour: ink('pink') });
   if (d.number > 0) {
+    /* visiting somebody: the door you came out of stays where it is (js/systems/trip.js) */
+    const V = trip()?.number === d.number ? trip().door : null, v0 = V && WM.at(V.lat, V.lon), byV = (m, r) => !!v0 && dist(m.x, m.z, v0.x, v0.z) < r;
     /* Safe Rooms and Stairwells keep apart, so their doors and signs never sit on top of each other */
     const stairs = d.stairwells ? around('stairwell', d.stairwells.everyMetres, ME.lat, ME.lon, 2400, S.floor.seed) : null;
     if (d.safeRooms) {
       if (!S.floor.room) { const from = (FL.from ||= { lat: ME.lat, lon: ME.lon }), s = spotNear('safeRoom', from.lat, from.lon, 45, 130, S.floor.seed + 31); if (s) S.floor.room = { lat: s.lat, lon: s.lon, turn: s.turn, size: s.size }; else if (s === null) S.floor.room = beside(from.lat, from.lon, 32, 2.4); else loading = true; if (S.floor.room) save(); }
-      const near = around('safeRoom', d.safeRooms.everyMetres, ME.lat, ME.lon, R, 0); loading ||= near.loading; const r0 = S.floor.room && WM.at(S.floor.room.lat, S.floor.room.lon); if (r0 && known('safeRoom', S.floor.room)) put({ kind: 'safeRoom', key: 'first', ...S.floor.room, name: 'Safe Room', colour: ink('cyan') });
-      for (const p of near.list) { const m = WM.at(p.lat, p.lon); if (r0 && dist(m.x, m.z, r0.x, r0.z) < 90) continue; if (stairs?.list.some((q) => { const a = WM.at(q.lat, q.lon); return dist(m.x, m.z, a.x, a.z) < 48; })) continue; put({ ...p, name: 'Safe Room', colour: ink('cyan') }); }
+      const near = around('safeRoom', d.safeRooms.everyMetres, ME.lat, ME.lon, R, 0); loading ||= near.loading; const r0 = S.floor.room && WM.at(S.floor.room.lat, S.floor.room.lon); if (r0 && !byV(r0, 60) && known('safeRoom', S.floor.room)) put({ kind: 'safeRoom', key: 'first', ...S.floor.room, name: 'Safe Room', colour: ink('cyan') });
+      for (const p of near.list) { const m = WM.at(p.lat, p.lon); if ((r0 && dist(m.x, m.z, r0.x, r0.z) < 90) || byV(m, 90)) continue; if (stairs?.list.some((q) => { const a = WM.at(q.lat, q.lon); return dist(m.x, m.z, a.x, a.z) < 48; })) continue; put({ ...p, name: 'Safe Room', colour: ink('cyan') }); }
     }
-    if (d.stairwells) { const s = stairs, first = S.floor.room && WM.at(S.floor.room.lat, S.floor.room.lon); let list = s.list.filter((q) => { const a = WM.at(q.lat, q.lon); return !first || dist(a.x, a.z, first.x, first.z) > 70; }); if (!list.length && !s.loading && (S.floor.stairs || S.floor.walked > d.stairwells.openBesideAfterMetres)) { S.floor.stairs ||= beside(ME.lat, ME.lon, 30, 1); if (known('stairwell', S.floor.stairs)) list = [{ ...S.floor.stairs, key: 'beside', kind: 'stairwell' }]; } list.slice(0, 4).forEach((p) => put({ ...p, name: 'Stairwell', open: !!S.beaten[d.number], boss: d.boss, colour: ink('amber') })); }
+    if (d.stairwells) { const s = stairs, first = S.floor.room && WM.at(S.floor.room.lat, S.floor.room.lon); let list = s.list.filter((q) => { const a = WM.at(q.lat, q.lon); return (!first || dist(a.x, a.z, first.x, first.z) > 70) && !byV(a, 70); }); if (!list.length && !s.loading && (S.floor.stairs || S.floor.walked > d.stairwells.openBesideAfterMetres)) { S.floor.stairs ||= beside(ME.lat, ME.lon, 30, 1); if (known('stairwell', S.floor.stairs)) list = [{ ...S.floor.stairs, key: 'beside', kind: 'stairwell' }]; } list.slice(0, 4).forEach((p) => put({ ...p, name: 'Stairwell', open: !!S.beaten[d.number], boss: d.boss, colour: ink('amber') })); }
   }
   for (const r of FL.rules) r.hooks?.places?.(G, r, put);
+  if (d.number > 0 && trip()?.number === d.number) { const V = trip().door, a = WM.at(V.lat, V.lon); if (!want.some((p) => ['safeRoom', 'settlement'].includes(p.kind) && dist(p.x, p.z, a.x, a.z) < 60) && known('safeRoom', V)) put(visitDoor()); }
   FL.loading = loading; const ids = new Set(want.map((w) => w.id)); for (const p of FL.places) if (!ids.has(p.id)) G.world.drop(p.id); FL.places = want; const st = want.find((p) => p.kind === 'stairwell' && p.d < 110); if (st && !S.floor.found) { S.floor.found = true; save(); emit('stairwell.found', {}); }
   for (const m of FL.monsters.filter((m) => m.boss && !m.lair && !m.roam && !want.some((p) => p.id === m.at))) { G.world.drop(m.id); FL.monsters.splice(FL.monsters.indexOf(m), 1); } for (const p of want) if (p.boss && !p.open && p.d < R && !FL.monsters.some((m) => m.at === p.id)) { const b = waitBy(p, p.boss); if (b) FL.monsters.push({ id: 'm' + uid++, type: p.boss, level: MONSTERS[p.boss].level, boss: true, at: p.id, ox: b.ox, oz: b.oz, k: b.k, x: p.x + b.ox, z: p.z + b.oz, born: G.time }); }
   /* trees, lamps and maze walls make way for everything that stands here */
@@ -55,7 +60,8 @@ export function places() {
 export const girth = (type) => THINGS.boss.round[type] || THINGS.boss.usual;
 /* where somebody big waits next to a place: not in a wall, not in front of its door. { ox, oz, k: how much smaller } or null while the map loads */
 export function waitBy(p, type) { const A = survey(WM, p.lat, p.lon); return A ? besideThing(A, THINGS[p.kind], { size: p.size ?? THINGS[p.kind].sizes.length - 1, turn: p.turn || 0 }, girth(type), THINGS.boss.shrink) : null; }
-export function movePlace(p) { if (p.key === 'first') { S.floor.seed += 1; S.floor.room = null; FL.from = null; } else moveSpot(p.key); G.world.drop(p.id); FL.places = FL.places.filter((x) => x !== p); emit(p.kind === 'safeRoom' ? 'saferoom.moved' : 'stairwell.moved', {}); places(); }
+export const visitDoor = () => ({ kind: 'safeRoom', key: 'visit', ...trip().door, name: 'Safe Room', colour: ink('cyan') });
+export function movePlace(p) { if (p.key === 'visit') return; if (p.key === 'first') { S.floor.seed += 1; S.floor.room = null; FL.from = null; } else moveSpot(p.key); G.world.drop(p.id); FL.places = FL.places.filter((x) => x !== p); emit(p.kind === 'safeRoom' ? 'saferoom.moved' : 'stairwell.moved', {}); places(); }
 /* ---------- monsters ---------- */
 /* who turns up at this level: those whose `levels` include it, or else whoever is closest to it. Exported for the checker */
 export function whoAt(table, level, rnd) { const far = (id) => { const l = MONSTERS[id].levels; return l ? Math.max(0, l[0] - level, level - l[1]) : 0; }, ids = Object.keys(table), near = Math.min(...ids.map(far)); return weighted(Object.fromEntries(ids.filter((id) => far(id) === near).map((id) => [id, table[id]])), rnd); }

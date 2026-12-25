@@ -52,7 +52,7 @@ export const TEXT = {
   "near.title": "Being seen", "near.switch": "Other players can see me", "near.on": "You're on the map", "near.off": "You're hidden", "near.onShort": "While you play, players close by see you", "near.offShort": "No player sees you",
   "near.explain": "While you play, everyone close by sees your name and hero somewhere in a square about 150 metres wide, never the spot itself. When you close the game you're gone from the map. If the connection drops, it takes {minutes} minutes.",
   "near.exactTitle": "Friends see my exact spot", "near.exactNote": "Only friends you accepted, and only when they're close by.",
-  "near.hiddenNote": "Hidden means nobody sees you on the map or that you're playing. You still see others, friends can still write to you, and your name stays on the Top Ten.",
+  "near.hiddenNote": "Hidden means nobody sees you on the map or that you're playing. You still see others, friends can still write to you, and your name stays on the Top Ten. Only your party can still find you, and only if you let them come.",
   "near.signIn": "Players will see you once you're signed in. That's in the Menu, under Account.", "near.nowSeen": "You're on the map now. Wave.", "near.nowHidden": "You're hidden. Nobody can see you.", "near.together": "{name} is close by. Friendship goes up.", "near.about": "{name}, about here", "near.badge": "Close by",
   "people.around": "Playing near you", "hidden": "Hidden crawler", "hiddenPage.title": "Nobody here", "hiddenPage.text": "This crawler isn't available.",
 
@@ -73,6 +73,13 @@ export const TEXT = {
   "party.switch.title": "Join {group}?", "party.switch.text": "You'll leave the party you're in.", "party.switch.yes": "Switch", "party.leave.title": "Leave {group}?", "party.leave.text": "The others carry on without you.", "party.leave.yes": "Leave",
   "party.kick.title": "Remove {name}?", "party.kick.text": "They leave the party now. You can ask them again later.", "party.kick.yes": "Remove", "party.lead.title": "Make {name} the leader?", "party.lead.text": "They get to hand out the titles. You know what that means.", "party.lead.yes": "Hand over",
   "invite.p": "{name} asks you into the party {group}", "invite.g": "{name} asks you into the guild {group}", "invite.title": "Invites", "invite.join": "Join", "invite.no": "No", "invite.in": "They're already in.", "invite.sent": "{name} has been asked.", "invite.maybe": "{name} can't be asked right now. It may be full, or they may not be your friend.", "invite.kindp": "Party, asked by {name}", "invite.kindg": "Guild, asked by {name}",
+
+  /* letting your party come to you, through Backstage in Safe Rooms. "come.explain" says what is shared: keep it true */
+  "come.head": "Getting together", "come.switch": "Let my party come to me", "come.on": "While you play, they can come to the Safe Room nearest you", "come.off": "Nobody can come to you",
+  "come.explain": "This shows your party, and nobody else, where the Safe Room nearest you is in the real world. If you play at home, that's roughly where you live. While you're close to each other on the map, you both see the other's exact spot. It ends when you close the game or turn this off, and players you blocked never see it.",
+  "come.how": "To go to somebody: step into any Safe Room, tap Backstage, and pick them.",
+  "come.ask.title": "Let your party come to you?", "come.ask.text": "From any Safe Room, your party could step out of the one nearest you, wherever you are. That shows them where it is in the real world. If you play at home, that's roughly where you live. While you're close to each other on the map, you both see the other's exact spot.\nIt only works while you play. Change it any time on the Party screen.", "come.ask.yes": "Let them come", "come.ask.no": "No, not now",
+  "come.nowOn": "Your party can come to you now.", "come.nowOff": "Your door is shut. Nobody can come to you.", "come.arrived": "{name} just came out of a Safe Room near you.",
 
   /* guilds */
   "guild.none.title": "No guild", "guild.none.text": "A guild shares a hall, a vault, a gear chest and a chat. Members earn renown for it just by playing.", "guild.found": "Buy a charter", "guild.foundNote": "{gold} gold, from level {level}, in a Safe Room.", "guild.find": "Find a guild", "guild.findHint": "Guild name", "guild.nobody": "No guild by that name.",

@@ -28,11 +28,11 @@ Every colour, line, sign and piece of furniture is in the room's entry. Useful o
 
 There is: `counter` `kiosk` `booth` `jukebox` `washer` `basket` `seats` `cot` `shelf` `stove` `screens`
 `box_bench` `lockers` `board` `exit` `door` `lane` `ballrack` `plant` `suitcases`,
-and two made in code (`js/view/stall.js`): `trolley`, a snack trolley, and `vending`, a machine that shows today's menu behind its glass.
+and three made in code (`js/view/stall.js`): `backstage`, the curtain that leads to your party ([Party teleport](PARTY-TELEPORT.md)), `trolley`, a snack trolley, and `vending`, a machine that shows today's menu behind its glass.
 
 A `job` makes a thing do something: `exit`, `boxes` (the only place Loot Boxes open), `rest` (full health),
-`screens` (the show), `bag`, `wardrobe` (change your look), `board` (notices), `door` (the spare door, for a guild hall one day).
-Every room needs `exit`, `boxes`, `rest` and `board`.
+`screens` (the show), `bag`, `wardrobe` (change your look), `board` (notices), `door` (the spare door, for a guild hall one day), `backstage` (to a party member).
+Every room needs `exit`, `boxes`, `rest`, `board` and `backstage`.
 
 ## A new room
 Copy an entry, give it a new key, change it, look at it in `rooms.html?room=your_key` (or `node tools/preview.mjs --room your_key`), and run
