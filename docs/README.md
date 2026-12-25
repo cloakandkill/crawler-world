@@ -9,8 +9,12 @@ reload the game.
 | change the opening, its lines or timing | `content/scenes/collapse.js` | [Change the opening](CHANGE-THE-OPENING.md) |
 | add a floor, or recolour one | `content/floors/`, `content/looks.js` | [Add a floor](ADD-A-FLOOR.md) |
 | add or tune a monster or boss | `content/monsters.js` | [Add a monster](ADD-A-MONSTER.md) |
+| change who chases you, sneaking, running away | `content/tempers.js`, `content/stealth.js` | [Tempers and sneaking](TEMPERS.md) |
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
+| change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
+| add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
+| change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
 | change what the Showrunner says | `content/showrunner.js` | (at the top of the file) |
@@ -42,6 +46,8 @@ At the top of `content/settings.js`, one line each:
 `node tools/check.mjs` finds misspelled monsters, missing looks and models, floors nobody can
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
 
+`node tools/walk_test.mjs` plays ten-minute walks and counts how often you're chased (`--walks 6` for a quick look).
+
 ## New versions
 Run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
 **Reload** bar within a few minutes (never during a fight). Edited on GitHub without it? Fine:
@@ -57,11 +63,12 @@ game's files, and new fields get their starting value.
 | `js/rooms.js` | what happens inside a Safe Room |
 | `js/lessons.js` | plays the guide's lessons |
 | `js/fight.js` | the rules of a fight, with no pictures in it |
+| `js/aggro.js`, `js/flee.js` | who notices you, chases, gives up · ambushes and the chance to leave a fight |
 | `js/systems/` | Loot Boxes, achievements, viewers, Showrunner |
 | `js/map/`, `js/walk.js` | your streets, GPS and tap to walk (from EPIC) |
 | `js/view/` | everything 3D |
 | `js/ui/`, `css/` | menus and popups |
-| `js/core/` | the save, the events, the numbers |
+| `js/core/` | the save, the events, the numbers (`stats.js` has every formula) |
 | `tools/models/` | makes the 3D models: `floor1.py` to `floor3.py` creatures, `gear.py` weapons and armour, `make_models.py` the rest |
 | `tools/preview.mjs` | draws any model, or a hero in gear, to a picture without a browser |
 

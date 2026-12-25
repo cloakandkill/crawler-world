@@ -2,7 +2,7 @@
    A FLOOR AT WORK: loads its file, keeps its timer, puts monsters, Safe
    Rooms and Stairwells on your streets, and knows what to do next.
    ===================================================================== */
-import FLOORS from '../content/floors/index.js'; import MONSTERS from '../content/monsters.js'; import SET from '../content/settings.js'; import LOOKS from '../content/looks.js'; import { ink } from '../content/theme.js';
+import FLOORS from '../content/floors/index.js'; import MONSTERS from '../content/monsters.js'; import SET from '../content/settings.js'; import STATS from '../content/stats.js'; import LOOKS from '../content/looks.js'; import { ink } from '../content/theme.js';
 import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { emit, on } from './core/events.js'; import { WM } from './map/worldmap.js'; import { around, spotNear, beside, moveSpot } from './map/places.js'; import { ME } from './walk.js'; import { RULES } from './rules/index.js'; import { L as LESSON } from './lessons.js'; import { dist, rand, weighted, allFit, clamp } from './util.js';
 export const FL = { def: null, monsters: [], places: [], loading: true, since: 0, spawnAt: 0, rules: [] };
 let uid = 0, G = null; export const useGame = (g) => { G = g; };
@@ -28,7 +28,7 @@ export function tick() {
   if (d.timerDays && SET.timer !== 'shared') { const k = todayKey(); if (!S.floor.playDays.includes(k)) { S.floor.playDays.push(k); save(); if (S.floor.playDays.length > d.timerDays) return timeout(); } } else if (d.timerDays) { const day = sharedDay(d); if (S.floor.lastDay && day < S.floor.lastDay) { S.floor.lastDay = day; return timeout(); } S.floor.lastDay = day; }
   if (health()) places(); if (d.monsters && G.playing()) spawn(d);
 }
-function health() { if (ST.health() < ST.maxHealth() && !G.busy()) ST.setHealth(ST.health() + ST.maxHealth() * SET.hero.restPerMinute / 60); return true; }
+function health() { if (ST.health() < ST.maxHealth() && !G.busy()) ST.setHealth(ST.health() + ST.maxHealth() * ST.restPerMinute() / 60); if (ST.mana() < ST.maxMana() && !G.busy()) ST.setMana(ST.mana() + ST.maxMana() / STATS.mana.minutesToFull / 60); return true; }
 export function timeout() { if (SET.onTimeout === 'loseFloorGear') { const gone = S.bag.filter((i) => i.floor === FL.def.number).map((i) => i.id); S.bag = S.bag.filter((i) => !gone.includes(i.id)); for (const k of Object.keys(S.worn)) if (gone.includes(S.worn[k])) S.worn[k] = null; } S.beaten[FL.def.number] = 0; S.floor.seed++; emit('floor.timeout', { number: FL.def.number }); G.restartFloor(); }
 /* ---------- places ---------- */
 export function places() {

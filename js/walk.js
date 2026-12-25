@@ -6,7 +6,7 @@
    from EPIC (js/game.js, commit 1651905).
    ME.x, ME.z are metres on the map; ME.lat, ME.lon the real place.
    ===================================================================== */
-import SET from '../content/settings.js'; import { WM } from './map/worldmap.js'; import { routeTo } from './map/path.js'; import { emit } from './core/events.js'; import { S, save } from './core/save.js'; import { clamp, dist, metresBetween } from './util.js';
+import SET from '../content/settings.js'; import { WM } from './map/worldmap.js'; import { routeTo } from './map/path.js'; import { emit } from './core/events.js'; import { S, save } from './core/save.js'; import { tire } from './core/stats.js'; import STATS from '../content/stats.js'; import { clamp, dist, metresBetween } from './util.js';
 const W = SET.walk, SAFE = SET.safety;
 export const ME = { x: 0, z: 0, lat: SET.defaultPlace.lat, lon: SET.defaultPlace.lon, dir: 0, moving: false, speed: 0, mode: 'tap', route: null, goal: null, pace: 1, still: 0, walked: 0, tooFast: false, ready: false, gps: { on: false, state: 'off', acc: 0, at: 0, kmh: 0 }, onShift: [] };
 let watch = null, fix = null, anchor = null, slowFor = 0, stillSince = 0;
@@ -45,7 +45,9 @@ export function walkTick(dt) {
   } else if (ME.route?.length) {
     let left = W.tapSpeed * (ME.pace || 1) * dt; while (left > 0 && ME.route.length) { const [tx, tz] = ME.route[0], d = dist(ME.x, ME.z, tx, tz); if (d <= left) { ME.x = tx; ME.z = tz; ME.route.shift(); left -= d; } else { ME.x += (tx - ME.x) / d * left; ME.z += (tz - ME.z) / d * left; left = 0; } } if (!ME.route.length) { ME.route = null; emit('walk.arrived'); }
   }
-  const step = dist(ox, oz, ME.x, ME.z), sp = dt > 0 ? step / dt : 0; ME.speed += (sp - ME.speed) * Math.min(1, dt * (ME.mode === 'gps' ? 3 : 12)); if (step > .01) { let da = Math.atan2(ME.x - ox, ME.z - oz) - ME.dir; da = Math.atan2(Math.sin(da), Math.cos(da)); ME.dir += da * Math.min(1, dt * 10); }
+  /* only tapping tires you, and only down in the dungeon. Going back to GPS moves you but gives nothing back */
+  const step = dist(ox, oz, ME.x, ME.z); if (ME.mode === 'tap' && step > 0 && step < 60 && S.floor.number > 0) tire(step * STATS.stamina.per100Metres / 100, 'walk');
+  const sp = dt > 0 ? step / dt : 0; ME.speed += (sp - ME.speed) * Math.min(1, dt * (ME.mode === 'gps' ? 3 : 12)); if (step > .01) { let da = Math.atan2(ME.x - ox, ME.z - oz) - ME.dir; da = Math.atan2(Math.sin(da), Math.cos(da)); ME.dir += da * Math.min(1, dt * 10); }
   ME.moving = ME.speed > (ME.moving ? .4 : .8) * (ME.mode === 'gps' ? W.gps.walkSpeed : 1); ME.still = ME.moving ? 0 : ME.still + dt; if (step < 60) { ME.walked += step; S.stats.metres += step; S.floor.walked += step; }
   if (ME.mode === 'tap' && step > 0) { const g = WM.toGeo(ME.x, ME.z), m = WM.toMap(g.lat, g.lon); if (m.shift) shifted(m.shift); }
   const g = WM.toGeo(ME.x, ME.z); ME.lat = g.lat; ME.lon = g.lon; if (step > 0 && (ME.saveAt || 0) < performance.now()) { ME.saveAt = performance.now() + 5000; S.pos = [Math.round(ME.lat * 1e5) / 1e5, Math.round(ME.lon * 1e5) / 1e5]; save(); }

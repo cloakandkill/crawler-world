@@ -29,8 +29,8 @@ export default {
   /* ---------- sneaking. Every number multiplies: .5 = half as easy to notice ---------- */
   sneak: {
     pace: .45,                  // tap to walk: how fast you go
-    seen: .45, heard: .2,       // how far off they see and hear you
-    slower: 2.2,                // and they take this much longer to be sure
+    seen: .4, heard: .15,      // how far off they see and hear you
+    slower: 3.2,                // and they take this much longer to be sure
     stamina: 2,                 // extra stamina for 100 m of sneaking by tapping (real walking is always free)
     still: { after: 2, seen: .75 },   // standing still helps too, sneaking or not
     idle: { after: 25, seen: .4 },    // nobody bothers a phone somebody put down
@@ -43,7 +43,7 @@ export default {
   people: {                     // a class or species, once they can be chosen (Floor 3)
     rogue: { seen: .75, heard: .7 }, sasquatch: { seen: .7 }, cat: { heard: .5 }, lamplighter: { seen: 1.3 }, bard: { heard: 1.3 },
   },
-  dexterity: { quieter: .012, faster: .008, most: .35 },   // each point above 4: harder to notice, and quicker on your feet
+  // Dexterity: `quick` and `quiet` in content/stats.js
 
   /* ---------- catching one unaware ---------- */
   ambush: {

@@ -10,7 +10,8 @@
      goal    the short to-do line while the step waits
      point   what the arrow in the room points at: rest, keeper, boxes,
              bag, board, screens, exit
-     glow    a button to light up: 'bag', 'boxes', 'viewers', 'menu', 'goal'
+     glow    a button to light up: 'bag', 'boxes', 'viewers', 'menu', 'goal',
+             'stats' (your level)
      do      something to set up first:
                { spawn: 'grout_rat', level: 1 }   a monster outside the door
                { give: ['adventurer', 'bronze'] } a Loot Box
@@ -18,10 +19,10 @@
      until   the event that finishes the step (docs/EVENTS.md); without it,
              a tap on Next does
      if      facts the event must have, as in achievements
-     already 'gear', 'box' or 'visible': skip it if that's done or answered
+     already 'gear', 'box', 'points' or 'visible': skip it if that's done or answered
      choose  a question with buttons. The answer is kept in the settings
    needs     on a lesson: wait until the game has it ('players' = other
-             players are live) · must: skipping the rest doesn't skip this
+             players are live, 'points' = there are stat points to spend) · must: skipping the rest doesn't skip this
    ===================================================================== */
 export default {
   maude: {
@@ -34,7 +35,8 @@ export default {
     skip: 'Oh, you know it all already? Good. Saves my knees.',
     lessons: [
       { id: 'safe_rooms', name: 'Safe Rooms', about: 'Nothing bites in here. Rest, eat, open boxes, ask me things.', steps: [
-        { say: 'This is a Safe Room. Nothing bites in here, that’s the law. Have a sit down and you’ll be good as new.', goal: 'Sit down for a moment', point: 'rest', until: 'room.rested' },
+        { say: 'This is a Safe Room. Nothing bites in here, that’s the law. Have a sit down and you’ll be good as new.', goal: 'Rest for a moment', point: 'rest', until: 'room.rested' },
+        { say: 'That yellow bar’s your stamina. Fighting and tapping about use it up. Run dry and you can’t dodge, so come and sit. Patching you up’s only every half hour.' },
         { say: 'The hairy one runs the place. They’re hobs. Say hello, and there’s a drink in it once a day.', goal: 'Say hello to the hob', point: 'keeper', until: 'keeper.met' },
       ] },
       { id: 'others', name: 'Other players', about: 'Real people, same map. You decide if they see you.', needs: 'players', must: true, steps: [
@@ -53,6 +55,9 @@ export default {
       { id: 'gear', name: 'Gear', about: 'Wear it. A weapon in the bag is just luggage.', steps: [
         { say: 'Don’t carry it, wear it. Open your bag and put something on.', goal: 'Put on something from your bag', glow: 'bag', until: 'gear.equipped', already: 'gear' },
         { say: 'Lovely. Bronze, Silver, Gold and up: the shinier the metal, the harder it works.' },
+      ] },
+      { id: 'stats', name: 'Stats and points', about: 'Three points a level. Put them where you like.', needs: 'points', steps: [
+        { say: 'You’ve gone up a level, so you’ve points to spend. Tap your number, top left. Put them anywhere. It’s your body, love.', goal: 'Tap your level and spend your points', glow: 'stats', until: 'stats.spent', already: 'points' },
       ] },
       { id: 'viewers', name: 'Viewer Count', about: 'Close calls and big swings bring viewers. Viewers bring Patron Boxes.', steps: [
         { say: 'See that number up there? Folk watching. They like nerve: close shaves, big monsters, bare hands. Enough of them, and somebody rich sends a Patron Box.', glow: 'viewers' },

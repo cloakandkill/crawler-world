@@ -1,7 +1,5 @@
 # Stats, stamina, mana and spells
 
-> **Being joined on December 25, 2026.** Until this line is gone, the code for this page is on the branch `stats`: `git fetch origin stats`. The numbers and calls below are settled, so build on them.
-
 Every number is in **`content/stats.js`**; spells are in `content/spells.js`. Change one, reload, then run
 `node tools/check.mjs`: it plays every boss with eight ways of spending points and says when one is hopeless.
 
@@ -13,7 +11,7 @@ At 4 a stat changes nothing. Each point above that gives:
 |---|---|
 | Strength | 2% damage when you swing, stab or punch · 2% armor |
 | Constitution | 3 health · 1.5 stamina · 3% faster healing between fights |
-| Dexterity | 1.2% more time to dodge (up to 60%) · 1.5% damage when you throw · 0.3% chance to hit double |
+| Dexterity | 1.2% more time to dodge (up to 60%) · 1.5% damage when you throw · 0.3% chance to hit double · 0.8% quicker (chases, leaving a fight) · 1.2% harder to notice |
 | Intelligence | 1 mana (your mana *is* your Intelligence) · 1.4% spell damage · new spells at 7, 11 and 16 |
 | Charisma | 2.5% more viewers · 1.2% chance a monster likes you and misses its first turn (not bosses) · 0.6% chance of a fan's Loot Box · 2% better prices |
 
@@ -52,6 +50,7 @@ A full bar is 100, plus Constitution. An ordinary fight takes about 10, a boss 2
 | An attack or a spell | 2 |
 | Each dodge you try | 1.5 |
 | Walking by tapping | 2 for every 100 metres |
+| Sneaking, or sprinting from a chase, by tapping | 2 or 3 more for every 100 metres (`content/stealth.js`) |
 | Walking for real (GPS), running from a fight, practice monsters | nothing |
 
 **Empty** means no dodging and attacks worth 60%, until you rest. You can still walk by tapping, so nobody gets stuck. The game

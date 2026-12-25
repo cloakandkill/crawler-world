@@ -10,8 +10,8 @@ import { S } from './core/save.js'; import * as ST from './core/stats.js'; impor
 const made = new Map();
 export function temperOf(id) { let t = made.get(id); if (!t) { const w = T.who[id] || T.otherwise, o = typeof w === 'string' ? { is: w } : w; made.set(id, t = { ...T.kinds[o.is], ...o, is: o.is }); } return t; }
 
-/* how quick you are: 1 is ordinary. Dexterity counts once there are stats */
-export const heroSpeed = () => 1 + clamp(((ST.stat?.('dexterity') ?? 4) - 4) * D.dexterity.faster, -.2, D.dexterity.most);
+/* how quick you are: 1 is ordinary. Comes from Dexterity (`quick` in content/stats.js) */
+export const heroSpeed = () => 1 + ST.effect('quick');
 
 /* the chance to get out of a fight, 0 to 1. Practice and the gentle first fights always let you go */
 export function leaveChance({ foe, level, tries = 0, easy }) {

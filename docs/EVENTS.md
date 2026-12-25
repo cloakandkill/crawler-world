@@ -16,8 +16,16 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 
 | Event | Facts |
 |---|---|
-| `fight.started` | `monster`, `level`, `levelGap`, `boss`, `easy` |
-| `fight.won`, `fight.lost`, `fight.fled` | `monster`, `levelGap`, `turns`, `hitsTaken`, `perfects`, `weapon`, `ownsWeapon`, `boss`, `easy`, `myHealth` |
+| `fight.started` | `monster`, `level`, `levelGap`, `boss`, `easy`, `opening` (`ambush`, `pounce` or empty) |
+| `fight.charmed` | `monster` (it liked you and missed its first turn) |
+| `spell.cast` | `spell` |
+| `fight.won`, `fight.lost`, `fight.fled` | `monster`, `levelGap`, `turns`, `hitsTaken`, `perfects`, `weapon`, `ownsWeapon`, `boss`, `easy`, `myHealth`, `spells` (how many you cast), `tired` (no stamina left) |
+| `monster.noticed`, `monster.warned` | `monster`, `levelGap`, `temper`, `boss`, `onFoot` (walking with GPS), `does` (`chase`, `warn`, `run`) · without `does` |
+| `chase.started`, `chase.caught` | the same (once for a whole pack) |
+| `chase.lost` | the same, `how` (`sight`, `far`, `tired`, `home`, `room`, and on real walks `still`, `time`), `seconds` |
+| `ambush.made` | `monster`, `levelGap`, `boss`, `onFoot` |
+| `run.failed` | `monster` (tried to leave a fight and couldn't) |
+| `sneak.on`, `sneak.off` | `onFoot` |
 | `boss.near` | `monster`, `tier`, `levelGap` (a street-corner boss is within 120 m, once each) |
 | `boss.beaten` | `monster`, `turns`, `tier` (`neighbourhood`, `borough` ...), `lair` (which corner; empty at a Stairwell) |
 | `level.up` | `level` |
@@ -26,11 +34,14 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `loot.opened` | `box`, `tier`, `items` (how many) |
 | `gear.equipped` | `item`, `id`, `tier`, `slot` |
 | `gear.gained` | `item`, `id`, `tier` (an item given by something other than a box) |
-| `gear.removed`, `gear.tossed` | `slot` · `item`, `tier` |
+| `gear.removed`, `gear.tossed`, `gear.sold` | `slot` · `item`, `tier`, `count` · the same and `gold` |
+| `stats.spent`, `stats.reset` | `points`, `highest` (your highest stat) · `points` |
+| `stamina.low`, `stamina.empty` | `how` (`walk` or `fight`) |
+| `boost.started` | `id`, `name`, `minutes` |
 | `snack.eaten` | `snack` |
 | `viewers.changed`, `viewers.mark` | `by`, `viewers` · `viewers`, `mark` (a Patron Box is due) |
 | `saferoom.entered`, `saferoom.left`, `saferoom.moved` | `key`, `room` (which kind), `fresh` (first time in this kind) |
-| `room.rested`, `keeper.met` | `room` · `room`, `gave` |
+| `room.rested`, `keeper.met` | `room`, `healed` (false while the healing is on its wait) · `room`, `gave` |
 | `visible.changed` | `visible` |
 | `stairwell.found`, `stairwell.moved` | |
 | `floor.entered`, `floor.cleared`, `floor.timeout` | `number`, `first`, `day` (on `floor.cleared`: which day of the floor's timer) |
@@ -54,8 +65,9 @@ mine.friends.push('abc'); save();
 | Field | What |
 |---|---|
 | `id` | a random name for this save |
-| `hero` | `look`, `name`, `level`, `xp`, `health` |
-| `bag` | items: `{ id, kind, item, tier, level, floor }` |
+| `hero` | `look`, `name`, `level`, `xp`, `health`, `stamina`, `mana` (null = full), `points` (put into each stat), `healAt` (when a rest heals again), `boosts` |
+| `bag` | items: `{ id, kind, item, tier, level, floor }`, and the marks `isNew`, `loved`, `junk` ([BAG.md](BAG.md)) |
+| `quick`, `bagView` | quick slots (null = they fill themselves) · the open tab and sorting |
 | `worn` | item ids: `weapon`, `head`, `body`, `back`, `hands` |
 | `boxes` | unopened: `{ id, box, tier, why }` |
 | `floor` | `number`, `playDays`, `cleared`, … |

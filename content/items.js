@@ -16,8 +16,13 @@
      (hold and wear were measured on the first hero body, always as three
      lists. When the body changes, convert them in js/view/hero.js or
      re-measure them all here, so there's only ever one way to write them.)
-   snacks: used from the bag or in a fight. heals = share of your health.
+   stats: what a weapon or armour adds to your stats, at Bronze: { strength: 1 }.
+     Higher tiers multiply it (docs/STATS.md).
+   snacks: food and drink, used from the bag or in a fight. Any of:
+     heals, stamina, mana   share of the bar it gives back (.4 = 40%)
+     boost                  { minutes: 10, stats: { strength: 3 } }, wears off
      chance: how often each one comes up in a box of that tier.
+     Leave chance out and set `shop: true` for something only a shop has.
    Where it turns up (weapons and armour, both optional):
      floor: 2          not in boxes before Floor 2
      tier: 'gold'      only ever comes out at this tier or higher
@@ -73,7 +78,7 @@ export default {
       ],
     },
     toad_cudgel: {
-      name: 'Toad Cudgel', power: 5, model: 'toad_cudgel', icon: 'club', swing: 'overhead',
+      name: 'Toad Cudgel', power: 5, stats: { constitution: 1 }, model: 'toad_cudgel', icon: 'club', swing: 'overhead',
       about: 'The toad is not decoration. The toad has opinions.',
       moves: [
         { id: 'croak', name: 'Croak', hurts: 1, ring: 1.05, rest: 0, stun: .15, about: 'Now and then it stuns' },
@@ -82,7 +87,7 @@ export default {
       ],
     },
     fire_poker: {
-      name: 'Fire Poker', power: 5, model: 'fire_poker', icon: 'poker', swing: 'thrust',
+      name: 'Fire Poker', power: 5, stats: { intelligence: 1 }, model: 'fire_poker', icon: 'poker', swing: 'thrust',
       about: 'Still hot. It has been in a box for a week. Do not think about it.',
       moves: [
         { id: 'prod', name: 'Prod', hurts: 1, ring: .95, rest: 0, crit: .15, about: 'A warm welcome' },
@@ -101,7 +106,7 @@ export default {
       ],
     },
     shuriken_of_bloodlust: {
-      name: 'Shuriken of Bloodlust', power: 5, model: 'shuriken', icon: 'star', swing: 'throw', tier: 'gold',
+      name: 'Shuriken of Bloodlust', power: 5, stats: { dexterity: 1 }, model: 'shuriken', icon: 'star', swing: 'throw', tier: 'gold',
       about: 'It hums when you’re near a fight. It hums at weddings.',
       hold: [[-.05, -.52, .12], [.2, -.5, 0], .8],
       moves: [
@@ -111,7 +116,7 @@ export default {
       ],
     },
     slingshot: {
-      name: 'Slingshot', power: 4, model: 'slingshot', ammo: 'pebble', icon: 'sling', swing: 'throw',
+      name: 'Slingshot', power: 4, stats: { dexterity: 1 }, model: 'slingshot', ammo: 'pebble', icon: 'sling', swing: 'throw',
       about: 'A branch, an inner tube and a grudge. The oldest upgrade in the book.',
       moves: [
         { id: 'ping', name: 'Ping', hurts: 1.05, ring: .9, rest: 0, crit: .2, about: 'Right between the eyes, however many' },
@@ -140,7 +145,7 @@ export default {
       ],
     },
     war_gauntlet: {
-      name: 'War Gauntlet', power: 7.5, model: 'war_gauntlet', icon: 'gauntlet', swing: 'punch', tier: 'gold',
+      name: 'War Gauntlet', power: 7.5, stats: { strength: 1 }, model: 'war_gauntlet', icon: 'gauntlet', swing: 'punch', tier: 'gold',
       about: 'One glove. The other one is out there, winning without you.',
       hold: [[-.14, -.55, .06], [3.14, 0, .3], 1],
       moves: [
@@ -186,7 +191,7 @@ export default {
       ],
     },
     selfie_stick_of_reach: {
-      name: 'Selfie Stick of Reach', power: 4.5, model: 'selfie_stick', icon: 'spear', swing: 'thrust',
+      name: 'Selfie Stick of Reach', power: 4.5, stats: { charisma: 1 }, model: 'selfie_stick', icon: 'spear', swing: 'thrust',
       about: 'Extends to two metres. Keeps danger at arm’s length and in frame.',
       moves: [
         { id: 'poke', name: 'Poke', hurts: 1.05, ring: .95, rest: 0, guard: .15, about: 'From over here' },
@@ -195,7 +200,7 @@ export default {
       ],
     },
     hob_lobber: {
-      name: 'Hob-Lobber', power: 7, model: 'hob_lobber', ammo: 'goo_ball', boom: true, icon: 'bomb', swing: 'throw', floor: 2, tier: 'silver',
+      name: 'Hob-Lobber', power: 7, stats: { intelligence: 1 }, model: 'hob_lobber', ammo: 'goo_ball', boom: true, icon: 'bomb', swing: 'throw', floor: 2, tier: 'silver',
       about: 'A pipe that launches whatever is inside it. Somebody is inside it.',
       hold: [[-.02, -.5, .12], [.9, 0, 0], .85],
       moves: [
@@ -205,7 +210,7 @@ export default {
       ],
     },
     xistera: {
-      name: 'Xistera', power: 6.5, model: 'xistera', ammo: 'pebble', icon: 'scoop', swing: 'throw', floor: 2, tier: 'gold',
+      name: 'Xistera', power: 6.5, stats: { dexterity: 2 }, model: 'xistera', ammo: 'pebble', icon: 'scoop', swing: 'throw', floor: 2, tier: 'gold',
       about: 'A wicker scoop that throws things at frankly illegal speeds.',
       hold: [[-.02, -.5, .08], [.7, 0, 0], .95],
       moves: [
@@ -216,28 +221,29 @@ export default {
     },
   },
   armour: {
-    cone_helm:   { name: 'Traffic Cone Helm', slot: 'head', armour: 3, model: 'cone_helm', main: '#ff7a2a', icon: 'helm', about: 'Visible from space, where most of your viewers are.' },
-    stop_plate:  { name: 'Stop Sign Breastplate', slot: 'body', armour: 5, model: 'stop_plate', main: '#d8323c', icon: 'plate', about: 'A clear message. Monsters mostly cannot read.' },
-    duvet_cape:  { name: 'Duvet Cape', slot: 'back', armour: 3, model: 'duvet_cape', main: '#7a8fe0', icon: 'cape', about: 'Four and a half tog of raw power.' },
-    oven_mitts:  { name: 'Battle Oven Mitts', slot: 'hands', armour: 2, model: 'oven_mitt', main: '#e0566a', icon: 'mitts', about: 'Rated to 220 degrees and one Lampjaw.' },
-    colander_helm: { name: 'Colander Helm', slot: 'head', armour: 3, model: 'colander_helm', main: '#c9d6e8', icon: 'helm', about: 'Full of holes, like most plans. Comes with spaghetti.' },
-    pigeon_hat:  { name: 'Occupied Hat', slot: 'head', armour: 3.5, model: 'pigeon_hat', main: '#8c93b8', icon: 'bird', about: 'The pigeon came with it. The pigeon outranks you.' },
-    knight_helm: { name: 'Tuskling Knight’s Helm', slot: 'head', armour: 4.5, model: 'knight_helm', main: '#aab4cc', icon: 'helm', tier: 'silver', about: 'Made for a pig. Roomy round the nose.' },
-    lampshade_crown: { name: 'Lampshade Crown', slot: 'head', armour: 4, model: 'lampshade_crown', main: '#ff6a3a', icon: 'crown', tier: 'gold', about: 'Goblin royalty. Uses a screw-in bulb.' },
-    trollskin_shirt: { name: 'Trollskin Shirt of Pummeling', slot: 'body', armour: 7, model: 'trollskin_shirt', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
-    duct_tape_vest: { name: 'Duct Tape Vest', slot: 'body', armour: 4.5, model: 'duct_tape_vest', main: '#aab4c8', icon: 'tape', about: 'Holds you together. Holds everything together.' },
-    llama_gilet: { name: 'Bad Llama Gilet', slot: 'body', armour: 5.5, model: 'llama_gilet', main: '#fff2dc', icon: 'plate', tier: 'silver', about: 'Still warm. Still judging you.' },
-    nightgaunt_cloak: { name: 'Nightgaunt Cloak of Stoutness', slot: 'back', armour: 5, model: 'nightgaunt_cloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
-    bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', armour: 2.5, model: 'bin_bag_cape', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
-    dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', armour: 4, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
-    fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', armour: 2.5, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
-    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', armour: 2, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', about: 'Elbow length, for elbow jobs.' },
-    gnoll_shield: { name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.22, -.38, .02], [0, 1.1, 0], .9], about: 'For keeping crowds back. You’re the one with the shield now.' },
+    cone_helm:   { name: 'Traffic Cone Helm', slot: 'head', armour: 3, stats: { constitution: 1 }, model: 'cone_helm', main: '#ff7a2a', icon: 'helm', about: 'Visible from space, where most of your viewers are.' },
+    stop_plate:  { name: 'Stop Sign Breastplate', slot: 'body', armour: 5, stats: { constitution: 1 }, model: 'stop_plate', main: '#d8323c', icon: 'plate', about: 'A clear message. Monsters mostly cannot read.' },
+    duvet_cape:  { name: 'Duvet Cape', slot: 'back', armour: 3, stats: { constitution: 1 }, model: 'duvet_cape', main: '#7a8fe0', icon: 'cape', about: 'Four and a half tog of raw power.' },
+    oven_mitts:  { name: 'Battle Oven Mitts', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'oven_mitt', main: '#e0566a', icon: 'mitts', about: 'Rated to 220 degrees and one Lampjaw.' },
+    colander_helm: { name: 'Colander Helm', slot: 'head', armour: 3, stats: { intelligence: 1 }, model: 'colander_helm', main: '#c9d6e8', icon: 'helm', about: 'Full of holes, like most plans. Comes with spaghetti.' },
+    pigeon_hat:  { name: 'Occupied Hat', slot: 'head', armour: 3.5, stats: { charisma: 1 }, model: 'pigeon_hat', main: '#8c93b8', icon: 'bird', about: 'The pigeon came with it. The pigeon outranks you.' },
+    knight_helm: { name: 'Tuskling Knight’s Helm', slot: 'head', armour: 4.5, stats: { strength: 1 }, model: 'knight_helm', main: '#aab4cc', icon: 'helm', tier: 'silver', about: 'Made for a pig. Roomy round the nose.' },
+    lampshade_crown: { name: 'Lampshade Crown', slot: 'head', armour: 4, stats: { charisma: 2 }, model: 'lampshade_crown', main: '#ff6a3a', icon: 'crown', tier: 'gold', about: 'Goblin royalty. Uses a screw-in bulb.' },
+    trollskin_shirt: { name: 'Trollskin Shirt of Pummeling', slot: 'body', armour: 7, stats: { strength: 2 }, model: 'trollskin_shirt', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
+    duct_tape_vest: { name: 'Duct Tape Vest', slot: 'body', armour: 4.5, stats: { dexterity: 1 }, model: 'duct_tape_vest', main: '#aab4c8', icon: 'tape', about: 'Holds you together. Holds everything together.' },
+    llama_gilet: { name: 'Bad Llama Gilet', slot: 'body', armour: 5.5, stats: { charisma: 1 }, model: 'llama_gilet', main: '#fff2dc', icon: 'plate', tier: 'silver', about: 'Still warm. Still judging you.' },
+    nightgaunt_cloak: { name: 'Nightgaunt Cloak of Stoutness', slot: 'back', armour: 5, stats: { constitution: 2 }, model: 'nightgaunt_cloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
+    bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', armour: 2.5, stats: { charisma: 1 }, model: 'bin_bag_cape', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
+    dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', armour: 4, stats: { intelligence: 1 }, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
+    fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', armour: 2.5, stats: { dexterity: 1 }, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
+    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', about: 'Elbow length, for elbow jobs.' },
+    gnoll_shield: { name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.22, -.38, .02], [0, 1.1, 0], .9], about: 'For keeping crowds back. You’re the one with the shield now.' },
   },
   snacks: {
     flat_cola:   { name: 'Flat Cola', heals: .4, icon: 'can', colour: '#d8433c', chance: { bronze: 6, silver: 5, gold: 3 }, about: 'Gives back 40% of your health and none of the fizz.' },
     crawler_biscuit: { name: 'Crawler Biscuit', heals: .25, icon: 'biscuit', colour: '#d8a860', chance: { bronze: 5, silver: 3, gold: 1 }, about: 'A quarter of your health. Tastes of cupboard.' },
     healing_potion: { name: 'Standard Healing Potion', heals: .7, icon: 'potion', colour: '#ff2b7c', chance: { bronze: 1.5, silver: 3, gold: 4 }, about: 'Gives back 70%. The “Standard” is doing a lot of work.' },
+    mana_potion: { name: 'Mana Potion', mana: .7, icon: 'potion', colour: '#a467ff', chance: { bronze: 1, silver: 2, gold: 2 }, about: 'Gives back 70% of your mana. Your tongue stays purple till Thursday.', verb: 'Drink' },
     flapjack:    { name: 'Emergency Flapjack', heals: 1, icon: 'bar', colour: '#e0a040', chance: { bronze: 1.5, silver: 2, gold: 4 }, about: 'Full health. Found behind a radiator.' },
   },
   slots: { head: 'Head', body: 'Body', back: 'Back', hands: 'Hands' },

@@ -5,7 +5,7 @@ export const weaponIds = Object.keys(ITEMS.weapons).filter((w) => !ITEMS.weapons
 /* what a box may hold on this floor at this tier (`floor` and `tier` in content/items.js), and one of them */
 export const mayHold = (id, tier, floor) => { const d = ITEMS.weapons[id] || ITEMS.armour[id]; return (d.floor || 0) <= floor && (!d.tier || TIERS.indexOf(d.tier) <= TIERS.indexOf(tier)); };
 const one = (ids, tier, floor, rnd) => { const l = ids.filter((id) => mayHold(id, tier, floor)), own = l.filter((id) => (ITEMS.weapons[id] || ITEMS.armour[id]).tier); return own.length && rnd() < .35 ? own[Math.floor(rnd() * own.length)] : l[Math.floor(rnd() * l.length)]; };   // a third of the time, one of the rarer ones
-const snack = (tier, rnd) => weighted(Object.fromEntries(Object.entries(ITEMS.snacks).map(([k, d]) => [k, d.chance?.[tier] ?? d.chance?.gold ?? 1])), rnd);
+const snack = (tier, rnd) => weighted(Object.fromEntries(Object.entries(ITEMS.snacks).map(([k, d]) => [k, d.shop && !d.chance ? 0 : d.chance?.[tier] ?? d.chance?.gold ?? 1])), rnd);
 export function giveBox([box, tier], why) { if (!LOOT.boxes[box]) return null; const b = { id: uid(), box, tier, why: why || '' }; S.boxes.push(b); save(); emit('loot.earned', { box, tier, why }); return b; }
 /* what comes out. Pure: the checker calls this 10,000 times */
 export function roll(box, tier, level, { rnd = Math.random, lucky = false, first = false, floor = S.floor.number } = {}) {

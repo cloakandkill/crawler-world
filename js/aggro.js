@@ -47,9 +47,9 @@ export function sneak(v = !AG.sneaking) { if (AG.sneaking === v) return; AG.snea
 export function noticeable() {
   const K = D.sneak; let seen = D.looks[FL.def?.look] || 1, heard = 1; const add = (o) => { if (o) { seen *= o.seen ?? 1; heard *= o.heard ?? 1; } };
   for (const slot of ['head', 'body', 'back', 'hands']) add(D.gear[ST.byId(S.worn[slot])?.item]); add(D.people[S.hero.class]); add(D.people[S.hero.species]);
-  if (AG.sneaking) { const k = ST.tired?.() ? .5 : 1; add({ seen: 1 + (K.seen - 1) * k, heard: 1 + (K.heard - 1) * k }); }
-  if (ME.still > K.still.after) seen *= K.still.seen; if (ME.still > K.idle.after) seen *= K.idle.seen; const dex = 1 - clamp(((ST.stat?.('dexterity') ?? 4) - 4) * D.dexterity.quieter, -.2, D.dexterity.most);
-  return { seen: seen * dex, heard: ME.moving ? heard * dex : 0 };   // moving or not. Never how fast
+  if (AG.sneaking) { const k = ST.tired() ? .5 : 1; add({ seen: 1 + (K.seen - 1) * k, heard: 1 + (K.heard - 1) * k }); }
+  if (ME.still > K.still.after) seen *= K.still.seen; if (ME.still > K.idle.after) seen *= K.idle.seen; const quiet = 1 - ST.effect('quiet');
+  return { seen: seen * quiet, heard: ME.moving ? heard * quiet : 0 };   // moving or not. Never how fast
 }
 /* can one spot be seen from another? Walls block it; in a town, houses do */
 const clearAt = (x, z) => (WM.maze ? WM.clearance(x, z) < 2.5 || WM.isOpen(x, z) : WM.free(x, z));
@@ -95,7 +95,7 @@ export function tick(dt) {
   if (!G.playing()) { nap = .8; for (const m of FL.monsters) if (m.held) m.moving = false; return; } nap -= dt; const foot = onFoot(), now = G.time;
   /* a jump (back to your real position, a restart): nobody can follow that */
   const moved = last ? dist(last[0], last[1], ME.x, ME.z) : 0; last = [ME.x, ME.z]; if (moved > 60) { TRAIL.list = []; TRAIL.n = 0; forget(); } drop(ME.x, ME.z);
-  if (!foot) { const run = after().length > 0 && AG.runLeft > 0 && !ST.tired?.(); ME.pace = AG.sneaking ? D.sneak.pace : run ? D.run.faster + heroSpeed() - 1 : 1; if (run && moved) AG.runLeft -= dt; if (moved && moved < 60) { if (AG.sneaking) ST.tire?.(moved / 100 * D.sneak.stamina, 'sneaking'); else if (run) ST.tire?.(moved / 100 * D.run.stamina, 'running'); } } else ME.pace = 1;
+  if (!foot) { const run = after().length > 0 && AG.runLeft > 0 && !ST.tired(); ME.pace = AG.sneaking ? D.sneak.pace : run ? D.run.faster + heroSpeed() - 1 : 1; if (run && moved) AG.runLeft -= dt; if (moved && moved < 60) { if (AG.sneaking) ST.tire(moved / 100 * D.sneak.stamina, 'sneaking'); else if (run) ST.tire(moved / 100 * D.run.stamina, 'running'); } } else ME.pace = 1;
   const me = noticeable(); let eye = 0, state = 'hidden'; const say = (l, s) => { if (l > eye) { eye = l; state = s; } };
   for (const m of [...FL.monsters]) {
     if (m.practice || m.easy) continue; const T = temper(m), a = st(m), d = dist(m.x, m.z, ME.x, ME.z); m.hx ??= m.x; m.hz ??= m.z; m.face ??= rand(0, 6.28); a.t += dt;
