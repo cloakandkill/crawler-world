@@ -9,6 +9,7 @@ import * as C from './core.js';
 import * as FR from './friends.js';
 import * as CH from './chat.js';
 import * as NR from './near.js';
+import * as MT from './mates.js';
 import * as IT from './items.js';
 import * as TR from './trade.js';
 import * as PT from './party.js';
@@ -25,11 +26,11 @@ export async function start(db, uid) {
   FR.start(); PT.startInvites(); PT.start(); if (G.on) GD.start(); TR.start(); BD.start(); VT.start(); NR.start();
   C.every(D.friends.heartbeatMinutes * 60, () => C.publish(true)); C.publish(true);
   C.every(20, () => { GD.autoJoin(); UI.badge(); }); const link = () => { if (!F.on) return; if (F.H.ready && !F.H.ready()) return setTimeout(link, 2000); FR.openedByLink(); GD.autoJoin(); }; setTimeout(link, 3500);
-  if (!start.once) { start.once = true; document.addEventListener('visibilitychange', () => { if (!F.on) return; if (document.hidden) { NR.here(null, false); return; } C.publish(true); CH.read(); TR.resume(); }); }
+  if (!start.once) { start.once = true; document.addEventListener('visibilitychange', () => { if (!F.on) return; if (document.hidden) { NR.here(null, false); MT.here(null, false); return; } C.publish(true); CH.read(); TR.resume(); }); }
 }
 /* before signing out: take my place off the map and forget everything about this account */
 export async function stop() {
-  if (!F.on) return; await Promise.race([Promise.allSettled([NR.stopAll(), BD.flush(), GD.earnFlush()]), new Promise((r) => setTimeout(r, 2500))]);
+  if (!F.on) return; await Promise.race([Promise.allSettled([NR.stopAll(), MT.stopAll(), BD.flush(), GD.earnFlush()]), new Promise((r) => setTimeout(r, 2500))]);
   F.on = false; CH.close(); F.subs.forEach((s) => { try { s.stop(); } catch (e) { } }); F.timers.forEach(clearInterval);
   Object.assign(F, { subs: [], timers: [], cards: {}, cardAt: {}, pairs: {}, blocks: [], blockedBy: [], invites: {}, party: null, partyId: null, guild: null, guildId: null, gchat: null, chestDocs: {}, asks: {}, trades: {}, favs: 0 });
   FR.reset(); TR.reset(); BD.forget(); C.forgetCard(); UI.badge();
@@ -43,10 +44,16 @@ export function perks() {
   if (!F.on) return {}; const out = {}; for (const p of [GD.perks(), PT.perks(), { viewers: F.favs * D.favorites.viewersPerFavorite }]) for (const [k, v] of Object.entries(p)) out[k] = Math.round(((out[k] || 0) + v) * 1000) / 1000; return out;
 }
 /* every second: where the hero is (or null) and whether somebody is really playing */
-export const here = (pos, playing) => NR.here(pos, playing);
+export const here = (pos, playing) => { NR.here(pos, playing); MT.here(pos, playing); };
 export const visibleChanged = () => NR.changed();
 export const around = () => (F.on ? NR.people() : []);
-export const mapPeople = () => (F.on ? NR.onMap() : []);
+/* party members close by come first: their spot is exact, whatever their other switches say */
+export const mapPeople = () => { if (!F.on) return []; const m = MT.onMap(); return [...m, ...NR.onMap().filter((p) => !m.some((q) => q.uid === p.uid))]; };
+/* the way to a party member, for Backstage in Safe Rooms (js/systems/trip.js) */
+export const mates = () => (F.on ? MT.list() : []);
+export const mateDoor = (uid) => (F.on ? MT.door(uid) : Promise.resolve(null));
+export const welcome = (uid) => MT.welcome(uid);
+export const inParty = () => !!F.party && F.party.ids.length > 1;
 export const openPerson = (uid) => UI.open('people', 'person', uid);
 export const open = (tab) => UI.open(tab);
 export const seen = () => UI.open('people', 'where');

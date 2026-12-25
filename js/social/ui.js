@@ -7,6 +7,7 @@ import { F, H, T, TH, esc, num, short, ago, left, weekEnds, card, nameOf, isOnli
 import * as FR from './friends.js';
 import * as CH from './chat.js';
 import * as NR from './near.js';
+import * as MT from './mates.js';
 import * as TR from './trade.js';
 import * as PT from './party.js';
 import * as GD from './guild.js';
@@ -78,7 +79,7 @@ const SCREENS = {
   },
   where() {
     const s = NR.switches(), sw = (what, on, name, note, off) => `<div class="row"><div class="in"><div class="nm">${T(name)}</div><div class="sub">${T(note)}</div></div><button class="sw hit ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${T(name)}" data-do="${what}" ${off ? 'disabled style="opacity:.35"' : ''}></button></div>`;
-    return `${sw('visible', s.visible, 'near.switch', s.visible ? 'near.on' : 'near.off')}<p class="q">${T('near.explain', { minutes: D.nearby.minutes })}</p>${sw('exact', s.exact && s.visible, 'near.exactTitle', 'near.exactNote', !s.visible)}<p class="q">${T('near.hiddenNote')}</p>`;
+    return `${sw('visible', s.visible, 'near.switch', s.visible ? 'near.on' : 'near.off')}<p class="q">${T('near.explain', { minutes: D.nearby.minutes })}</p>${sw('exact', s.exact && s.visible, 'near.exactTitle', 'near.exactNote', !s.visible)}${comeSwitch()}<p class="q">${T('near.hiddenNote')}</p>`;
   },
   /* ---------- party ---------- */
   party() {
@@ -89,7 +90,7 @@ const SCREENS = {
       ${btn('chat:p:' + F.partyId, icon('chats') + T('person.chat') + dot(CH.unread('p', F.partyId)), 'go wide')}
       ${PT.members().map((m) => { const me = m.uid === F.UID; if (isBlocked(m.uid)) m = { ...m, s: null, title: '' }; const s = me ? { h: num(H().me().hp, 100), l: H().me().level, f: H().me().floor, w: H().me().weapon } : m.s, h = num(s?.h); return `<button class="row" data-do="member:${esc(m.uid)}">${av(m.uid, 54)}<span class="in"><span class="nm">${esc(nameOf(m.uid))}${m.lead ? `<span class="tag loud">${T('party.lead')}</span>` : ''}</span>${m.title ? `<span class="sub" style="color:var(--ink-pink);display:block">${esc(m.title)}</span>` : ''}${s ? `${bar(h / 100, `hp ${h < 30 ? 'low' : h < 60 ? 'mid' : ''}`)}<span class="sub">${T('person.level', { n: num(s.l, 1) })} · ${T('person.floor', { n: num(s.f) })}${s.w ? ' · ' + esc(clean(s.w, 40)) : ''}</span>` : `<span class="sub">${T('party.noStatus')}</span>`}</span></button>`; }).join('')}
       ${F.party.ids.length < P.most ? `<h3>${T('party.invite')} <small>${F.party.ids.length}/${P.most}</small></h3>${ask.length ? ask.map((u) => person(u, btn('invite:p:' + u, T('party.ask'), 'sm'))).join('') : `<p class="q">${T('party.inviteNone')}</p>`}` : ''}
-      <p class="q" style="margin-top:16px">${T('party.cuts')}</p>${btn('partyLeave', T('party.leaveButton'), 'bad wide')}`;
+      <h3>${T('come.head')}</h3>${comeSwitch()}<p class="q">${T('come.how')}</p><p class="q" style="margin-top:16px">${T('party.cuts')}</p>${btn('partyLeave', T('party.leaveButton'), 'bad wide')}`;
   },
   /* ---------- guild ---------- */
   guild() {
@@ -166,6 +167,8 @@ const SCREENS = {
         : `<button class="row ${r.id === F.UID ? 'me' : ''}" ${r.id === F.UID ? '' : `data-do="person:${esc(r.id)}"`}><span class="rank r${i + 1}">${i + 1}</span><span class="av">${H().avatar(r.look || null, 44, r.id)}</span><span class="in"><span class="nm">${esc(clean(r.n, 14))}</span><span class="sub">${w === 'floor' ? T('person.level', { n: num(r.lv, 1) }) : T('top.floorLine', { n: num(r.fl), lv: num(r.lv, 1) })}</span></span><span class="val">${w === 'floor' ? num(r.fl) : short(num(r.v))}</span></button>`)).join('') || `<p class="q">${T('top.none')}</p>` : ''}<p class="q" style="margin-top:16px">${T('top.how')}</p>`;
   },
 };
+/* the switch "Let my party come to me": on the party screen and under Being seen */
+const comeSwitch = () => `<div class="row"><div class="in"><div class="nm">${T('come.switch')}</div><div class="sub">${T(MT.on() ? 'come.on' : 'come.off')}</div></div><button class="sw hit ${MT.on() ? 'on' : ''}" role="switch" aria-checked="${MT.on()}" aria-label="${T('come.switch')}" data-do="come"></button></div><p class="q">${T('come.explain')}</p>`;
 const person = (u, side = '') => { const c = card(u), lv = FR.isFriend(u) ? FR.level(u) : null; return `<div class="row"><button style="display:flex;gap:11px;align-items:center;flex:1;min-width:0;text-align:left" data-do="person:${esc(u)}">${av(u)}<span class="in" style="flex:1;min-width:0"><span class="nm">${esc(nameOf(u))}${FR.isFavorite(u) ? `<span style="color:var(--ink-pink)">${icon('star', 15)}</span>` : ''}${NR.isNear(u) ? `<span class="tag green">${T('near.badge')}</span>` : ''}</span><span class="sub one" style="display:block">${c ? `${T('person.level', { n: num(c.level, 1) })} · ${lv ? esc(lv.name) : esc(c.code || '')}` : ''}</span></span></button><span class="side">${side}</span></div>`; };
 const invites = (k) => { const l = Object.entries(F.invites).filter(([, v]) => v.k === k); return l.length ? `<h3>${T('invite.title')}</h3>${l.map(([id, v]) => `<div class="row"><div class="in"><div class="nm">${esc(clean(v.n, 24))}</div><div class="sub">${TH('invite.kind' + k, { name: nameOf(v.by) })}</div></div>${btn('join:' + id, T('invite.join'), 'go sm')}${btn('refuse:' + id, T('invite.no'), 'sm')}</div>`).join('')}` : ''; };
 const voteFor = (v) => `<h3>${TH('vote.for', { name: nameOf(v.uid) })} <small>${T('vote.left', { time: left(v.end) })}</small></h3>${v.options.map((o, i) => `<div class="row"><div class="in"><div class="nm">${esc(clean(o.n, 40))}${tierTag(clean(o.t, 12))}</div><div class="sub">${esc(clean(o.s, 60))}</div></div>${btn(`vote:${v.uid}:${i}`, T('vote.choose'), 'go sm')}</div>`).join('')}`;
@@ -200,7 +203,7 @@ const DO = {
   bump: FR.shareBump, add: FR.request, accept: FR.accept, drop: FR.drop, unblock: FR.unblock, gift: FR.sendGift, fav: FR.toggleFavorite,
   unfriend: async (u) => { if (await FR.remove(u)) back(); }, block: async (u) => { if (await FR.block(u)) back(); },
   open: async (u) => { const got = await FR.openGift(u); if (got) ask({ title: T('gift.title'), text: `${T('gift.from', { name: nameOf(u) })}\n${got.join('\n')}`, buttons: [{ label: T('done'), value: 1, cls: 'good' }] }); },
-  visible: NR.toggle, exact: NR.toggleExact,
+  visible: NR.toggle, exact: NR.toggleExact, come: MT.toggle,
   chat: (k, id) => { if (CH.open(k, id)) go('chat'); }, older: async () => { await CH.older(); if (F.chat) { F.chat.grew = true; draw(); } }, tray: (k) => { F.chat.tray = F.chat.tray === k ? null : k; tray(); },
   sticker: (id) => { CH.send('s', id); F.chat.tray = null; tray(); }, emote: (e) => { const i = $('#sxMsg'); i.value += e; },
   invite: PT.invite, join: (id) => (F.invites[id]?.k === 'p' ? PT.join(id) : GD.join(id)), refuse: PT.refuse, partyLeave: () => PT.leave(),
