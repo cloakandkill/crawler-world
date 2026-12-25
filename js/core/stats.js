@@ -25,7 +25,7 @@ SOURCES.push({ id: 'boosts', name: 'Food and drink', stats: () => { const t = {}
    its time over instead of adding up. Real minutes, also while the game is closed */
 export const boosts = (now = Date.now()) => (S.hero.boosts || []).filter((b) => b.until > now && b.until - now <= b.minutes * 6e4 + 1000);
 export function boost({ id, name, minutes, stats }) { keepShare(() => { S.hero.boosts = [...boosts().filter((b) => b.id !== id), { id, name, minutes, stats, until: Date.now() + minutes * 6e4 }]; }); emit('boost.started', { id, name, minutes }); }
-export const pointsAll = (level = S.hero.level) => STATS.perLevel * (level - 1);
+export const pointsAll = (level = S.hero.level) => STATS.perLevel * (level - 1) + (S.hero.extraPoints || 0);   // extraPoints: any given on top of the ones for levels
 /* points put into a stat. If there are more than your level allows (somebody lowered perLevel), they're all handed back */
 const put = () => { const p = S.hero.points || {}, n = STAT_IDS.reduce((a, k) => a + (p[k] || 0), 0); return n <= pointsAll() ? p : {}; };
 export const pointsIn = (id) => put()[id] || 0;

@@ -8,7 +8,7 @@
 export const TEXT = {
   /* general */
   "social": "Social", "you": "You", "someone": "A crawler", "done": "Done", "cancel": "Cancel", "back": "Back", "close": "Close", "save": "Save", "more": "More",
-  "err.now": "That didn't work just now. Try again in a moment.", "err.offline": "No connection. Try again when you're back online.",
+  "err.now": "That didn't work just now. Try again in a moment.", "err.offline": "No connection. Try again when you're back online.", "err.testing": "That stays off while you're testing.",
   "time.now": "now", "time.min": "{n} min", "time.hour": "{n} h", "time.day": "{n} d",
   "seen.now": "Playing now", "seen.hour": "Here in the last hour", "seen.today": "Here today", "seen.week": "Here this week", "seen.long": "Not seen lately",
   "needsAccount.title": "Off air", "needsAccount.text": "Friends, parties and guilds need an account. Sign in from Menu, then come back.",

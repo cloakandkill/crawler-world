@@ -7,14 +7,14 @@
    friends on the map.   What the game gives the social part: ./host.js
    For testing on a computer: ?emulator=1 (Firebase emulator, 127.0.0.1 only) · ?alone=1 (as if the file were empty)
    ===================================================================== */
-import { S, save, replaceSave } from '../core/save.js'; import { on, emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as UI from '../ui/ui.js'; import { MENU_ROWS, ROOM_PANELS, ROOM_DOORS, BAG_PANELS } from '../ui/screens.js'; import { startGold, gold } from '../systems/gold.js'; import { visible, setState } from '../core/visible.js'; import { ME } from '../walk.js'; import { LINK } from '../systems/trip.js'; import { wait, fmt, clamp } from '../util.js';
+import { S, save, replaceSave } from '../core/save.js'; import { on, emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as UI from '../ui/ui.js'; import { MENU_ROWS, ROOM_PANELS, ROOM_DOORS, BAG_PANELS } from '../ui/screens.js'; import { startGold, gold } from '../systems/gold.js'; import { visible, setState } from '../core/visible.js'; import { ME } from '../walk.js'; import { LINK } from '../systems/trip.js'; import { wait, fmt, clamp } from '../util.js'; import { testing, testOnline } from '../dev/flag.js';
 import SET from '../../content/settings.js'; import MONSTERS from '../../content/monsters.js'; import FLOORS from '../../content/floors/index.js'; import { SOCIAL as D } from '../../content/social.js'; import { TEXT } from '../../content/social-text.js'; import ACH from '../../content/achievements.js'; import LINES from '../../content/showrunner.js'; import VIEW from '../../content/viewers.js'; import SHOW from '../../content/social-show.js';
 const { el } = UI, Q = new URLSearchParams(location.search), T = (k, v = {}) => (TEXT[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''), NAMES = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
 
 /* reads the values by name out of whatever was pasted, so extra lines around them do no harm */
 export function parseConfig(text) { const t = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''), c = {}; for (const n of NAMES) { const m = new RegExp(`["']?${n}["']?\\s*:\\s*["'\`]([^"'\`]+)["'\`]`).exec(t); if (m) c[n] = m[1].trim(); } return c.apiKey && c.projectId ? c : null; }
 async function readConfig() {
-  if (!D.on || Q.has('alone')) return null; if (Q.has('emulator') && ['127.0.0.1', 'localhost'].includes(location.hostname)) return { apiKey: 'demo', projectId: 'demo-rules', emulator: { host: '127.0.0.1', auth: 9095, firestore: 8085 } };
+  if (!D.on || Q.has('alone') || (testing() && !testOnline())) return null; if (Q.has('emulator') && ['127.0.0.1', 'localhost'].includes(location.hostname)) return { apiKey: 'demo', projectId: 'demo-rules', emulator: { host: '127.0.0.1', auth: 9095, firestore: 8085 } };
   try { const r = await fetch('firebase-config.js', { cache: 'no-cache' }); return r.ok ? parseConfig(await r.text()) : null; } catch (e) { return null; }
 }
 
@@ -52,7 +52,7 @@ export async function join(game) {
   const reload = () => { try { sessionStorage.setItem('crawler-world-loaded', '1'); } catch (e) { } location.reload(); };
   async function goLive(u) {
     if (goLive.done) return; goLive.done = true; user = u; let askFirst = false; try { askFirst = sessionStorage.getItem(AUTH.ASK_SAVE) === '1'; sessionStorage.removeItem(AUTH.ASK_SAVE); } catch (e) { }
-    const got = await CLOUD.start(net.db, u.uid, { read: () => JSON.stringify(S), load: replaceSave, started: (t) => { try { const s = JSON.parse(t); return !!(s.sceneDone || s.hero.level > 1 || s.bag.length); } catch (e) { return false; } }, about: summary, ask, reload }, askFirst);
+    const got = testing() ? 'test' : await CLOUD.start(net.db, u.uid, { read: () => JSON.stringify(S), load: replaceSave, started: (t) => { try { const s = JSON.parse(t); return !!(s.sceneDone || s.hero.level > 1 || s.bag.length); } catch (e) { return false; } }, about: summary, ask, reload }, askFirst);
     if (got === 'loaded') { reload(); await new Promise(() => { }); }
     /* the save was used by another account before: that account's friends, trades and code don't come along, the gold does */
     const s = store(); if (s.uid && s.uid !== u.uid) for (const k of Object.keys(s)) delete s[k]; s.uid = u.uid; save();
@@ -60,7 +60,7 @@ export async function join(game) {
   }
   async function askName() { if (S.hero.name) return; const r = await C.ask({ title: T('name.ask'), text: T('name.note'), field: { value: '', hint: T('name.hint'), most: 14 }, buttons: [{ label: T('name.yes'), value: 1, cls: 'good' }] }), n = C.clean(r?.text, 14); if (n.length >= 2) { S.hero.name = n; save(true); SOC.publish(); } }
   /* a slow connection doesn't hold anybody up: the game starts and goes live when it arrives */
-  const link = connect(cfg).then(async (n) => { net = n; offline = false; AUTH.init(net, { toast, modal: ask, hasSave: begun, refreshMenu: () => { user = AUTH.user(); }, beforeSignOut: async () => { await SOC.stop(); await CLOUD.stop(); } }); if (AUTH.user()) await goLive(AUTH.user()); }).catch((e) => { offline = true; console.warn('[social] offline', e?.code || e?.message || e); });
+  const link = connect(cfg).then(async (n) => { net = n; if (testing()) (await import('../dev/guard.js')).arm(net.db); offline = false; AUTH.init(net, { toast, modal: ask, hasSave: begun, refreshMenu: () => { user = AUTH.user(); }, beforeSignOut: async () => { await SOC.stop(); await CLOUD.stop(); } }); if (AUTH.user()) await goLive(AUTH.user()); }).catch((e) => { offline = true; console.warn('[social] offline', e?.code || e?.message || e); });
   /* after "Walk" is pressed and before anything else: a moment to connect, then the sign-in screen for whoever isn't */
   g.beforeStart.push(async () => {
     let up = null; const t = setTimeout(() => { up = UI.add(el('div', { id: 'floorcard' }, UI.eyeAvatar(), el('div.head', {}, T('connecting')))); }, 500); await Promise.race([link, wait(12)]); clearTimeout(t); up?.remove(); if (!net) { offline = true; return toast(T('offline.start'), 4500); } await link;

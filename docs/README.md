@@ -41,6 +41,7 @@ reload the game.
 | set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
 | write what's new in an update | `content/patch-notes/` | [Patch notes](PATCH-NOTES.md) |
 | hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
+| test anything: skip ahead, jump about, get any item, fight anyone | `content/devmode.js` | [Devmode](DEVMODE.md) |
 
 ## The three big choices
 At the top of `content/settings.js`, one line each:

@@ -1,0 +1,20 @@
+/* DEVMODE TOOLS: fights. The ones marked inFight are also on the DEV button during a fight. How to write a tool: docs/DEVMODE.md */
+import { monsters } from './spawn.js';
+const cheat = (id, k, name, short, about) => ({ id, tab: 'fight', name, short, about, cheat: true, inFight: true, on: (D) => D.CH[k], set: (D, v) => { D.CH[k] = v; } });
+export default [
+  { id: 'end_fight', tab: 'fight', name: 'Finish the fight', words: 'win lose leave run', about: 'During a fight, tap DEV: these are there too.', cheat: true, inFight: true, closes: true, buttons: [['Win', 'won'], ['Lose', 'lost'], ['Leave', 'fled']].map(([n, r]) => [n, (D) => (D.endFight(r) ? undefined : 'You’re not in a fight')]) },
+  { id: 'fight_now', tab: 'fight', name: 'Start a fight', cheat: true, closes: true, about: 'With how it begins: you caught it napping, or it caught you.', fields: [{ id: 'type', pick: monsters }, { id: 'level', name: 'Level, 0 = its own', number: [0, 200], start: 0, small: true }, { id: 'how', name: 'Begins', small: true, pick: () => [[null, 'Normally'], ['ambush', 'You ambush it'], ['pounce', 'It pounces']] }], buttons: [['Fight', async (D, v) => { await D.toMap(); await D.game.startFight(D.spawn(v.type, { level: v.level }), v.how); }], ['Practice fight', async (D, v) => { await D.toMap(); const m = D.spawn(v.type, { level: v.level }); Object.assign(m, { easy: true, practice: true }); await D.game.startFight(m); }]] },
+  cheat('perfect', 'perfect', 'Perfect every time', 'Perfect', 'Rings land and dodges work by themselves, fast.'),
+  cheat('ready', 'ready', 'Moves never rest', 'No rests', 'Every move and spell is ready every turn.'),
+  { id: 'easy_timing', tab: 'fight', name: 'Easy timing', about: 'The same switch as in the Menu: rings tap themselves, never perfectly.', on: (D) => D.S.settings.autoTiming, set: (D, v) => { D.S.settings.autoTiming = v; D.save(); } },
+  { id: 'odds', tab: 'fight', name: 'What are my chances', words: 'balance simulate win rate', about: 'Plays 200 quick fights with your hero as it is now and tells you how they went. Nothing is saved.', fields: [{ id: 'type', pick: monsters }, { id: 'level', name: 'Level, 0 = its own', number: [0, 200], start: 0, small: true }], buttons: [['Try 200', async (D, v) => { const r = await odds(D, v.type, v.level || D.C.MONSTERS[v.type].level || D.S.hero.level); return `You’d win ${r.won}% in about ${r.turns} turns, with ${r.left}% health left`; }]] },
+];
+/* somebody who gets about 7 taps out of 10, as in tools/check.mjs. Your save is put back after */
+async function odds(D, type, level) {
+  const { fight } = await import('../../fight.js'), F = D.C.SET.fights, { S } = D, keep = JSON.stringify([S.hero, S.stats, S.snacks, S.lastBeat ?? null, S.counts, S.viewers]), hold = S.stats.won, act = async (n, hit) => { for (let i = 0; i < n; i++) hit(i); };
+  const stage = new Proxy({ heroStrike: (s, n, hit) => act(n, hit), cast: (sp, hit) => act(sp.hits || 1, hit), foeStrike: act }, { get: (o, k) => o[k] || (async () => { }) }), ui = new Proxy({ choose: async (f) => { const m = f.moves.filter((x) => !f.rest[x.id]); return { move: m[Math.floor(Math.random() * m.length)] }; }, ring: async ({ kind, good }) => { const r = Math.random(); return kind === 'dodge' ? (r < .35 ? 0 : r < .7 ? -good * .9 : null) : r < .25 ? F.perfect / 2 : r < .7 ? F.good * .8 : 1; } }, { get: (o, k) => o[k] || (async () => { }) });
+  let won = 0, turns = 0, left = 0; const N = 200;
+  try { for (let i = 0; i < N; i++) { S.hero.health = S.hero.stamina = S.hero.mana = null; S.stats.won = Math.max(9, hold); const r = await fight({ foe: type, level, stage, ui, floor: D.FL.def?.fights }); won += r.result === 'won'; turns += r.turns; left += r.result === 'won' ? D.ST.healthShare() : 0; if (i % 20 === 19) await new Promise((ok) => setTimeout(ok)); } }
+  finally { const [h, st, sn, lb, c, v] = JSON.parse(keep); Object.assign(S.hero, h); Object.assign(S, { stats: st, snacks: sn, counts: c, viewers: v }); if (lb == null) delete S.lastBeat; else S.lastBeat = lb; }
+  return { won: Math.round(won / N * 100), turns: Math.round(turns / N), left: won ? Math.round(left / won) : 0 };
+}
