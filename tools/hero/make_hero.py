@@ -13,7 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 import rig, write
 def recipes():
     import body; R = {'body': body.make}
-    for m in ('hair', 'garments', 'hats', 'extras'):
+    for m in ('hair', 'garments', 'hats', 'hats2', 'beards', 'extras'):
         try: M = __import__(m)
         except ModuleNotFoundError as e:
             if e.name != m: raise

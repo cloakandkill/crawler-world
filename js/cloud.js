@@ -42,7 +42,7 @@ export async function push(now = false) {
     let other = null; const m = mark();
     await DB.tx(async (t) => { const r = await t.get(path()); other = r.exists && (r.data().at !== m.at || m.uid !== UID) && r.data().json !== text ? r.data() : null; if (!other) t.set(path(), { json: text, at: DB.now() }); });
     if (other) { busy = false; if (!document.hidden) { const got = await choose(other, text); if (got === 'loaded') V.reload?.(); } return; }
-    const r = await DB.doc(path()).get(); sent = text; at = Date.now(); note({ uid: UID, at: r.data().at, text: size(text) });
+    const r = await DB.doc(path()).get(); sent = text; at = Date.now(); if (r.exists) note({ uid: UID, at: r.data().at, text: size(text) });
   } catch (e) { console.warn('[cloud]', e?.code || e); }
   busy = false;
 }

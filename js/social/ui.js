@@ -13,6 +13,7 @@ import * as PT from './party.js';
 import * as GD from './guild.js';
 import * as BD from './boards.js';
 import * as VT from './votes.js';
+import * as DU from './duel.js';
 import { icon, crest, sticker } from './art.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -71,8 +72,8 @@ const SCREENS = {
     const u = F.ui.arg, c = card(u) || NR.cardOf(u), p = FR.pairOf(u), friend = FR.isFriend(u), lv = FR.level(u); if (isBlocked(u)) return none('hiddenPage'); if (!c) return `<p class="q">…</p>`;
     return `<div class="hero"><span class="av">${H().avatar(c.look || null, 104, u)}${isOnline(u) ? '<i></i>' : ''}</span><div class="in"><div class="big">${esc(clean(c.name, 14) || nameOf(u))}</div><div class="q">${esc(seenText(u))}${c.gn ? ` · ${esc(clean(c.gn, 20))}` : ''}</div>${NR.isNear(u) ? `<span class="tag green">${T('near.badge')}</span>` : ''}</div></div>
       <div class="stats"><div><b>${num(c.level, 1)}</b>${T('person.level', { n: '' }).trim()}</div><div><b>${num(c.floor)}</b>${T('person.floor', { n: '' }).trim()}</div><div><b>${short(num(c.views))}</b>${T('person.viewers')}</div></div>
-      ${friend ? `<div class="nm">${esc(lv.name)}</div>${bar(lv.frac)}<p class="q">${lv.next ? TH('person.next', { n: lv.next.points - FR.pointsOf(u), name: lv.next.name }) : T('person.best')}<br>${T('person.perks', { fee: lv.tradeFee, rolls: D.gifts.rolls + lv.giftRolls })}</p>
-      <div class="btns">${btn('chat:f:' + u, icon('chats') + T('person.chat'), 'go')}${btn('trade:' + u, icon('trade') + T('person.trade'))}${FR.giftFrom(u) ? btn('open:' + u, icon('gift') + T('gift.open'), 'on') : btn('gift:' + u, icon('gift') + T('person.gift'), '', !FR.canGift(u))}${btn('fav:' + u, icon('star') + T(FR.isFavorite(u) ? 'fav.take' : 'fav.give'), FR.isFavorite(u) ? 'on' : '')}
+      ${friend ? `<div class="nm">${esc(lv.name)}</div>${bar(lv.frac)}<p class="q">${lv.next ? TH('person.next', { n: lv.next.points - FR.pointsOf(u), name: lv.next.name }) : T('person.best')}<br>${T('person.perks', { fee: lv.tradeFee, rolls: D.gifts.rolls + lv.giftRolls })}${DU.record(u).some(Boolean) ? `<br>${T('duel.record', { won: DU.record(u)[0], lost: DU.record(u)[1] })}` : ''}</p>
+      <div class="btns">${btn('chat:f:' + u, icon('chats') + T('person.chat'), 'go')}${btn('trade:' + u, icon('trade') + T('person.trade'))}${DU.start.game ? btn('duel:' + u, icon('sword') + T('person.duel')) : ''}${FR.giftFrom(u) ? btn('open:' + u, icon('gift') + T('gift.open'), 'on') : btn('gift:' + u, icon('gift') + T('person.gift'), '', !FR.canGift(u))}${btn('fav:' + u, icon('star') + T(FR.isFavorite(u) ? 'fav.take' : 'fav.give'), FR.isFavorite(u) ? 'on' : '')}
       ${F.party && !F.party.ids.includes(u) && F.party.ids.length < D.party.most ? btn('invite:p:' + u, T('person.party')) : ''}${F.guild && GD.can('invite') && !F.guild.ids.includes(u) ? btn('invite:g:' + u, T('person.guild')) : ''}</div>`
       : p ? `<p class="q">${T('people.asked')}</p>${btn('drop:' + u, T('friend.stop'), 'wide')}` : u !== F.UID && !isBlocked(u) ? btn('add:' + u, T('friend.add'), 'go wide') : ''}
       <div class="btns">${friend ? btn('unfriend:' + u, T('person.remove'), 'bad') : ''}${btn('block:' + u, T('person.block'), 'bad')}</div>`;
@@ -203,7 +204,7 @@ const DO = {
   bump: FR.shareBump, add: FR.request, accept: FR.accept, drop: FR.drop, unblock: FR.unblock, gift: FR.sendGift, fav: FR.toggleFavorite,
   unfriend: async (u) => { if (await FR.remove(u)) back(); }, block: async (u) => { if (await FR.block(u)) back(); },
   open: async (u) => { const got = await FR.openGift(u); if (got) ask({ title: T('gift.title'), text: `${T('gift.from', { name: nameOf(u) })}\n${got.join('\n')}`, buttons: [{ label: T('done'), value: 1, cls: 'good' }] }); },
-  visible: NR.toggle, exact: NR.toggleExact, come: MT.toggle,
+  duel: DU.challenge, visible: NR.toggle, exact: NR.toggleExact, come: MT.toggle,
   chat: (k, id) => { if (CH.open(k, id)) go('chat'); }, older: async () => { await CH.older(); if (F.chat) { F.chat.grew = true; draw(); } }, tray: (k) => { F.chat.tray = F.chat.tray === k ? null : k; tray(); },
   sticker: (id) => { CH.send('s', id); F.chat.tray = null; tray(); }, emote: (e) => { const i = $('#sxMsg'); i.value += e; },
   invite: PT.invite, join: (id) => (F.invites[id]?.k === 'p' ? PT.join(id) : GD.join(id)), refuse: PT.refuse, partyLeave: () => PT.leave(),

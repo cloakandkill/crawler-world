@@ -6,6 +6,7 @@
    ===================================================================== */
 import * as THREE from 'three'; import { getPiece } from './piece.js'; import { makeShape } from './shape.js'; import { ITEM, coloursOf } from './look.js'; import RIG from './rig.js';
 const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), ss = (x, a, b) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, HC = RIG.HC, HS = RIG.HS, NAME = RIG.bones.map((b) => b[0]);
+const FINE = { eyewear: 32, beard: 32 };                                                               // small things on the face get a finer ink line
 export const PAT_SLOT = { top: 1, over: 2, bottoms: 3, shoes: 4, hat: 5, neck: 6, back: 7 };                 // which of the shader's pattern places a slot uses
 /* the pieces of a look, lowest first: [{ part, slot, layer, colours }] */
 export function piecesOf(L, hide = {}) {
@@ -34,8 +35,8 @@ export function buildHero(L, P, shape, { lod = 0, hatOn = null } = {}) {
   }
   const pos = new Float32Array(nV * 3), nor = new Int8Array(nV * 4), J = new Uint8Array(nV * 4), W = new Uint8Array(nV * 4), cA = new Uint8Array(nV * 4), cB = new Uint8Array(nV * 4), aS = new Uint8Array(nV * 4), aF = new Int16Array(nV * 2), ix = nV > 65535 ? new Uint32Array(nT) : new Uint16Array(nT); let v0 = 0, t0 = 0;
   for (const { p, d, pos: src, map, T, m } of jobs) {
-    const pal = paint(d, { skin: L.skin, ...p.c }), re = d.bones.map((b) => NAME.indexOf(b)), S = d.surf, gi = PAT_SLOT[p.slot] ?? (p.slot === 'body' ? 0 : 0), sp = new Float32Array(m * 3), sn = new Int8Array(m * 3);
-    for (let i = 0; i < d.n; i++) { const k = map[i]; if (k < 0) continue; const o = v0 + k; for (let c = 0; c < 3; c++) { sp[k * 3 + c] = src[i * 3 + c]; sn[k * 3 + c] = d.nor[i * 3 + c]; } for (let c = 0; c < 4; c++) { J[o * 4 + c] = re[d.J[i * 4 + c]] ?? 0; W[o * 4 + c] = d.W[i * 4 + c]; } const A = pal[S[i * 5]], B = pal[S[i * 5 + 1]] || A; for (let c = 0; c < 4; c++) { cA[o * 4 + c] = A[c]; cB[o * 4 + c] = B[c]; } aS[o * 4] = S[i * 5 + 2]; aS[o * 4 + 1] = S[i * 5 + 3]; aS[o * 4 + 2] = S[i * 5 + 4]; aS[o * 4 + 3] = gi; aF[o * 2] = d.uv[i * 2]; aF[o * 2 + 1] = d.uv[i * 2 + 1]; }
+    const pal = paint(d, { skin: L.skin, ...p.c }), re = d.bones.map((b) => NAME.indexOf(b)), S = d.surf, fine = FINE[p.slot] || 0, gi = PAT_SLOT[p.slot] ?? (p.slot === 'body' ? 0 : 0), sp = new Float32Array(m * 3), sn = new Int8Array(m * 3);
+    for (let i = 0; i < d.n; i++) { const k = map[i]; if (k < 0) continue; const o = v0 + k; for (let c = 0; c < 3; c++) { sp[k * 3 + c] = src[i * 3 + c]; sn[k * 3 + c] = d.nor[i * 3 + c]; } for (let c = 0; c < 4; c++) { J[o * 4 + c] = re[d.J[i * 4 + c]] ?? 0; W[o * 4 + c] = d.W[i * 4 + c]; } const A = pal[S[i * 5]], B = pal[S[i * 5 + 1]] || A; for (let c = 0; c < 4; c++) { cA[o * 4 + c] = A[c]; cB[o * 4 + c] = B[c]; } aS[o * 4] = S[i * 5 + 2]; aS[o * 4 + 1] = S[i * 5 + 3]; aS[o * 4 + 2] = S[i * 5 + 4] | fine; aS[o * 4 + 3] = gi; aF[o * 2] = d.uv[i * 2]; aF[o * 2 + 1] = d.uv[i * 2 + 1]; }
     const w = shape.points(sp, sn); pos.set(w.p, v0 * 3); for (let k = 0; k < m; k++) for (let c = 0; c < 3; c++) nor[(v0 + k) * 4 + c] = w.q[k * 3 + c]; for (let i = 0; i < T.length; i++) ix[t0 + i] = T[i] + v0; v0 += m; t0 += T.length;
   }
   const g = new THREE.BufferGeometry(), at = (n, a, s, norm = false) => g.setAttribute(n, new THREE.BufferAttribute(a, s, norm)); at('position', pos, 3); at('normal', nor, 4, true); at('skinIndex', J, 4); at('skinWeight', W, 4, true); at('cA', cA, 4, true); at('cB', cB, 4, true); at('aS', aS, 4, true); at('aF', aF, 2, true); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.3, 0), 2.2); g.userData = { points: nV, triangles: nT / 3 }; return g;
