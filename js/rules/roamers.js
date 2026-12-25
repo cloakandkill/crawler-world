@@ -5,7 +5,7 @@
    sees    closer than this it stops what it's doing and comes to you, so nobody has to run after it
    waits   seconds it stands in front of you before it gets bored and wanders off for a while
    backAfterMinutes   how long it stays away once beaten (minutes on the clock) */
-import MONSTERS from '../../content/monsters.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { routeTo } from '../map/path.js'; import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import { dist } from '../util.js'; import { STREET } from '../streets.js';
+import MONSTERS from '../../content/monsters.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { findWay as routeTo } from '../map/way.js'; import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import { dist } from '../util.js'; import { STREET } from '../streets.js';
 const GONE = 420, STOP = 13, SULK = 90;
 export default {
   start(g, o) { o.told = {}; S.roamed ||= {}; },

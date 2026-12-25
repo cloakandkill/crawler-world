@@ -15,6 +15,18 @@ export default {
   /* ---------- walking ---------- */
   walk: {
     tapSpeed: 34,               // metres a second when you tap to walk (the map is big, so this is a brisk jog on screen)
+    /* finding the way when you tap (js/map/way.js): straight there over any open ground, and only buildings and water are gone round.
+       `cost`: how much further you'd rather walk than cross this ground. 1 = as good as a street. `beside`: right along a building's
+       wall, `passage`: a street under a building. Make `yard` 2 or more on a kind of floor and heroes there keep to its streets */
+    way: {
+      cost: { town: { yard: 1, beside: 2, passage: 1.2, building: 9, water: 30 }, maze: { yard: 1, beside: 2, passage: 1.2, building: 9, water: 30 } },
+      cornerMetres: 7,          // corners are rounded this wide
+      mostCells: 14000,         // near taps stop looking after this many bits of ground and follow the streets instead
+    },
+    speedUp: 150, slowDown: 120, // how fast you get going and stop, in metres a second per second
+    stopMetres: { monster: 14, door: 9 },   // by tapping you walk up to a thing and stop this close
+    wallsSinkMetres: 9,         // the low stone walls of a maze floor drop into the ground this close to you, so you can cross them anywhere. 0 = never
+    turn: 13,                   // how quickly your hero turns to where they run (bigger = quicker)
     reachMetres: 40,            // how close you must be to touch a monster, a room or a stairwell. Generous on purpose: nobody should have to cross a road
     maxAccuracyMetres: 60,      // GPS readings vaguer than this are ignored for 20 s after a good one
     gps: { deadZone: .6, minMetres: 2, maxMetres: 10, follow: 2.2, walkSpeed: .6 },   // smoothing: wobbles smaller than the dead zone don't move you
@@ -46,7 +58,15 @@ export default {
   },
 
   /* ---------- the camera ---------- */
-  camera: { zoom: 24, zoomMin: 11, zoomMax: 62, tilt: .74, tiltMin: .3, tiltMax: 1.35, ease: 9 },
+  /* fingers on the map. A tap walks, a drag turns the view, two fingers zoom */
+  touch: {
+    wobblePixels: 14,           // a finger that moves less than this is still a tap
+    tapSeconds: .7,             // and it must lift again within this time
+    fingerPixels: 34,           // a tap this close to a small monster means the monster. Bigger things count their own size
+    farMetres: 400,             // a tap on the sky or far away walks this far that way
+  },
+
+  camera: { follow: 7, zoom: 24, zoomMin: 11, zoomMax: 62, tilt: .74, tiltMin: .3, tiltMax: 1.35, ease: 9 },
 
   graphics: {
     maxPixelRatio: 2, shadows: true, autoLower: true,   // autoLower: a slow phone drops sharpness first, then shadows
