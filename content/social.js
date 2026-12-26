@@ -1,5 +1,5 @@
 /* =====================================================================
-   CRAWLER WORLD: FRIENDS, CHAT, GIFTS, TRADES, PARTIES, BOARDS, VOTES
+   CRAWLER WORLD: FRIENDS, CHAT, GIFTS, TRADES, PARTIES, BOARDS
    ---------------------------------------------------------------------
    Numbers, names and lists for everything social except guilds
    (content/guilds.js) and the words on the screens (content/social-text.js).
@@ -18,7 +18,7 @@ export const SOCIAL = {
     searchResults: 12, searchMinLetters: 2,
     onlineMinutes: 15,            // "online" means played in about the last 15 minutes
     heartbeatMinutes: 4,          // how often your public card is refreshed while you play
-    refreshMinutes: 5,            // how often friends' level, online dot and Fan Box votes are looked up again
+    refreshMinutes: 5,            // how often friends' level and online dot are looked up again
     /* friendship levels: both friends share one points total.
          points   needed to reach this level
          tradeFee gold each side pays per trade (use any whole number)
@@ -32,8 +32,8 @@ export const SOCIAL = {
       { name: "Ride or die",    points: 2000, colour: "#ffb020", tradeFee: 0,  stickers: ["basic", "dungeon", "star"], giftRolls: 2 },
     ],
     /* points for doing things together, and the most one pair can earn from each in a day */
-    points:   { chat: 2,  gift: 12, giftOpen: 4, trade: 30, vote: 6,  partyWin: 10, together: 15, duel: 20 },
-    dailyCap: { chat: 20, gift: 12, giftOpen: 8, trade: 60, vote: 12, partyWin: 50, together: 60, duel: 60 },
+    points:   { chat: 2,  gift: 12, giftOpen: 4, trade: 30, partyWin: 10, together: 15, duel: 20 },
+    dailyCap: { chat: 20, gift: 12, giftOpen: 8, trade: 60, partyWin: 50, together: 60, duel: 60 },
     pointsPerWrite: 60,           // RULES
     pointsPerDay: 300,            // RULES: both friends together
     pointsEverySeconds: 12,       // sent in batches at most this often (the rules allow every 10 s)
@@ -177,9 +177,4 @@ export const SOCIAL = {
     leastPlayers: 3,              // no prizes until this many people played that week
   },
 
-  /* ---------- Fan Box votes: friends choose one of three prizes ---------- */
-  votes: {
-    minutes: 60,                  // RULES (at most a day)
-    options: 3,                   // RULES
-  },
 };

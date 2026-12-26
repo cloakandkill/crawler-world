@@ -13,7 +13,7 @@ Bronze is what you get. Silver is a good day. Gold is a story you tell. How to a
 | change what's inside a box | `from` and `better` of that box in `content/loot-boxes.js` |
 | make an item rarer | `tier: 'gold'` on the item in `content/items.js`. It then never comes out below Gold |
 | change potions and snacks by tier | `chance` on the snack in `content/items.js` |
-| Fan Boxes: how often, which tier, how often you choose | `earn`, `tiers` and `youPick` in `content/fan-box.js` |
+| Fan Boxes: how often, which tier, what's in them, how often you choose | `content/fan-box.js`, guide [FAN-BOXES.md](FAN-BOXES.md) |
 
 Then: `node tools/check.mjs` (opens every box 10,000 times) `node tools/balance_days.mjs 20 boxes` (plays 20 days and counts the boxes)
 and `node tools/balance_days.mjs 40 loot` (the first three days: boxes an hour, and how many hold something you'd wear).
@@ -37,17 +37,17 @@ An ordinary monster drops a box about 1 time in 12 (`fights.boxChance`), up to 1
 
 | | Before December 25 | December 25 | Now, December 26 |
 |---|---|---|---|
-| First 3 days, 30 minutes a day | | 49 boxes, one every 2 fights | 35 boxes, one every 2 or 3 fights |
+| First 3 days, 30 minutes a day | | 49 boxes, one every 2 fights | 36 boxes, one every 2 or 3 fights |
 | gear in them, and how much was better than what you wore | | 68 pieces, 29 better | 46 pieces, 24 better |
 | boxes with something you'd put on | | 49% | 55% |
 | enchanted pieces, and one of a kind ones | | 15 and 1 | 10 and 1 |
-| First 3 days, 2 hours a day | | 66 boxes, one every 6 fights, 44% good | 46 boxes, one every 8 fights, 52% good |
+| First 3 days, 2 hours a day | | 66 boxes, one every 6 fights, 44% good | 47 boxes, one every 8 fights, 50% good |
 | Floor 1, 10 minutes a day, all seven days | 57: 28 Bronze, 16 Silver, 12 Gold | 49: 39 Bronze, 10 Silver, 1 Gold | 37: 29 Bronze, 7 Silver, 1 Gold |
 | Floor 1, 10 minutes a day, leaves early | 25: 15 Bronze, 6 Silver, 4 Gold | 22: 19 Bronze, 2 Silver | 14: 13 Bronze, 1 Silver |
 | Floor 1, 2 hours a day, all seven days | 93: 53 Bronze, 25 Silver, 15 Gold | 90: 70 Bronze, 18 Silver, 2 Gold | 67: 52 Bronze, 13 Silver, 2 Gold |
 
 The first three days, by source (30 minutes a day, two friends): achievements 14, bosses 7, monsters 5, Crowd Requests 3,
-Fan Boxes 2 or 3, viewers 2, a friend's daily gift 1. Count again with `node tools/balance_days.mjs 40 loot`.
+Fan Boxes 3 or 4 (with or without friends; about 1 in 5 holds junk, 1 in 8 clothes), viewers 2, a friend's daily gift 1. Count again with `node tools/balance_days.mjs 40 loot`.
 
 - **Nothing pays twice.** Beating a boss gives its Boss Box, so its achievement gives a joke. Everyday things (having snacks, resting, spending points) do too.
 - Weaker gear made late days too hard, so ordinary monsters' extra strength on later days (`hits`, `holds` in `content/days.js`) went down by about a third on December 25.
@@ -101,7 +101,7 @@ Fix a weapon with `hurts` on its moves, not with `power`. One of a kind pieces a
 - Where a book gives something better at the very start (a Silver box for being early, Gold for having no trousers), ours is Bronze.
 - Tiers for our own items. The tiers of the Shuriken, the Jug O' Boom, the Hob-Lobber and the Tuskling Knight's Helm, which no source names.
 - You can open boxes one at a time.
-- Bronze Fan Boxes, friends instead of an audience, and 1 in 40 for choosing.
+- Bronze Fan Boxes, and 1 in 40 for choosing. The audience is made up: the game picks by how you're doing, and shows it as a vote.
 
 ## Sources, read December 25, 2026
 dccfansite.com (loot boxes, one page for each) · dungeon-crawler-carl.wiki (book 1 achievements, equipment, consumables) · dungeoncrawlercarlwiki.com (loot boxes, reward rooms) ·

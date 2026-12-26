@@ -33,12 +33,11 @@ export default {
     'guild.level': { chance: 1, lines: [{ say: 'Your guild has gone up in the world. Not literally. Literally it’s still in a hole.' }] },
     'contract.done': { chance: 1, lines: [{ say: 'Contract complete. Everybody did their bit. One of you did most of the bits.' }] },
     'trade.done': { chance: .6, lines: [{ say: 'Goods have changed hands. Fingers were counted. We’re fine.' }] },
-    'vote.decided': { chance: 1, lines: [{ say: 'Your fans have spoken! They usually do. It’s hard to make them stop.' }] },
     'duel.won': { chance: .7, lines: [{ say: 'A win! Check that you’re still friends. The numbers do better if you’re not.' }, { say: 'And that is why we film friendships.' }] },
     'duel.lost': { chance: .7, lines: [{ say: 'You lost to somebody who knows where you live. Sleep well.' }, { say: 'Beautiful losing. Really committed.' }] },
     'duel.draw': { chance: 1, lines: [{ say: 'You knocked each other out. That’s the closest thing to teamwork I’ve seen all week.' }] },
     'raid.won': { chance: 1, lines: [{ say: 'Down it goes! Everybody point at whoever hit it last. Everybody point at yourselves. Good.' }] },
     'favorite.got': { chance: 1, lines: [{ say: 'You’re somebody’s favourite. I’d find out who before celebrating.' }] },
   },
-  excitement: { 'friend.added': { base: 120 }, 'party.joined': { base: 80 }, 'party.jump': { base: 90 }, 'party.visited': { base: 90 }, 'guild.founded': { base: 400 }, 'guild.joined': { base: 150 }, 'contract.done': { base: 250 }, 'trade.done': { base: 40 }, 'vote.decided': { base: 200 }, 'duel.won': { base: 180 }, 'duel.lost': { base: 90 }, 'raid.won': { base: 400 } },
+  excitement: { 'friend.added': { base: 120 }, 'party.joined': { base: 80 }, 'party.jump': { base: 90 }, 'party.visited': { base: 90 }, 'guild.founded': { base: 400 }, 'guild.joined': { base: 150 }, 'contract.done': { base: 250 }, 'trade.done': { base: 40 }, 'duel.won': { base: 180 }, 'duel.lost': { base: 90 }, 'raid.won': { base: 400 } },
 };

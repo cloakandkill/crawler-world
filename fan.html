@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: Fan Boxes</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><style>html, body { background: #2a1836; margin: 0; height: 100%; overflow: hidden; } #bar { position: fixed; z-index: 99; left: 8px; right: 8px; top: 6px; display: flex; flex-wrap: wrap; gap: 6px; } #bar select, #bar button { font-size: 15px; padding: 6px; flex: 1 1 30%; min-width: 0; min-height: 40px; } #ui { position: fixed; inset: 100px 0 0; max-width: 520px; margin: auto; overflow: hidden; transform: translateZ(0); } #many { position: absolute; inset: 0; overflow: auto; padding: 12px; display: grid; gap: 12px; align-content: start; }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head><body>
+<!-- Open Fan Boxes without playing, as somebody in trouble of your choice. Nothing here is saved.
+     Data: content/fan-box.js, content/oddments.js · people: js/dev/fan-people.js · guide: docs/FAN-BOXES.md
+     ?who=nearly dead &tier=gold &do=open|many|junk -->
+<div id="bar"><select id="who" aria-label="Who"></select><select id="tier" aria-label="Box"></select><button id="open">Open one</button><button id="list">Twelve at once</button><button id="junk">All the junk</button></div><div id="ui"></div>
+<script type="module">
+Storage.prototype.setItem = () => {};   // a pretend save, so your own isn't touched
+import * as THREE from 'three';
+const { S } = await import('./js/core/save.js'), { applyTheme, applyPair } = await import('./js/ui/theme.js'); applyTheme(); applyPair('over_city');
+const LT = await import('./js/systems/loot.js'), SC = await import('./js/ui/screens.js'), FB = await import('./js/ui/fan.js'), OD = await import('./js/systems/oddments.js'), { vote } = await import('./js/systems/fan.js'), { WHO, clean } = await import('./js/dev/fan-people.js'), { el } = await import('./js/ui/ui.js'), { useRenderer } = await import('./js/view/snap.js'), ODDMENTS = (await import('./content/oddments.js')).default, FAN = (await import('./content/fan-box.js')).default, LOOT = (await import('./content/loot-boxes.js')).default;
+let R; try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { R = new (await import('./js/view/flat.js')).FlatRenderer({ canvas: document.createElement('canvas') }); } R.outputColorSpace = THREE.SRGBColorSpace; useRenderer(R);
+const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search); for (const k of Object.keys(WHO)) $('who').append(new Option(k, k)); for (const t of Object.keys(FAN.tiers)) $('tier').append(new Option(LOOT.tiers[t].name, t)); if (q.has('who')) $('who').value = q.get('who'); if (q.has('tier')) $('tier').value = q.get('tier');
+const be = () => { clean(); WHO[$('who').value](); $('ui').replaceChildren(); }, pretend = { open() { }, close() { }, taps: 1, tap: () => 'open' };
+$('open').onclick = () => { be(); const go = (b) => SC.boxOpening(pretend, b, { more: () => null, onDone: () => { } }); go(LT.giveBox(['fan', $('tier').value], '')); document.querySelector('#boxshow')?.click(); };
+$('list').onclick = () => { be(); const n = el('div', { id: 'many' }); for (let i = 0; i < 12; i++) { const v = vote($('tier').value), w = v.pick ? v.things : v.win.map((k) => v.things[k]); n.append(el('div.panel.rows', { id: 'boxshow', style: 'position:static;display:grid;padding:10px;z-index:0' }, el('small', {}, v.things.map((t) => `${FB.about(t).name} ${t.share}%`).join(' · ') + (v.pick ? ' · you choose' : '')), w.map((t) => FB.card({ ...t, id: '' })))); } $('ui').append(n); };
+$('junk').onclick = () => { be(); for (const id of Object.keys(ODDMENTS)) OD.add(id); S.bagView = { tab: 'odd', sorts: {} }; SC.HERE.sells = () => true; SC.bag(); };
+({ many: $('list'), junk: $('junk') }[q.get('do')] || $('open')).click(); window.fan = { S, LT, vote };
+</script></body></html>

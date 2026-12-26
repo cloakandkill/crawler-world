@@ -1,6 +1,6 @@
 /* =====================================================================
    CRAWLER WORLD: SOCIAL. The only file the game needs to import.
-   Friends, chat, gifts, trades, parties, guilds, boards, votes, sharing where you are.
+   Friends, chat, gifts, trades, parties, guilds, boards, sharing where you are.
    How to join it to the game, and everything the game must offer: docs/SOCIAL.md
    ===================================================================== */
 import { SOCIAL as D } from '../../content/social.js';
@@ -15,7 +15,6 @@ import * as TR from './trade.js';
 import * as PT from './party.js';
 import * as GD from './guild.js';
 import * as BD from './boards.js';
-import * as VT from './votes.js';
 import * as DU from './duel.js';
 import * as RD from './raid.js';
 import * as CA from './call.js';
@@ -28,7 +27,7 @@ export function useFights(game, mayAsk) { if (D.duel.on === false) return; DU.se
 /* once somebody is signed in: db from js/net.js, their id */
 export async function start(db, uid) {
   if (!D.on || F.on || !db || !uid) return; F.DB = db; F.UID = uid; await C.syncClock(); F.on = true;
-  FR.start(); PT.startInvites(); PT.start(); if (G.on) GD.start(); TR.start(); BD.start(); VT.start(); NR.start(); if (DU.start.game) { DU.start(); C.every(1, RD.tick); }
+  FR.start(); PT.startInvites(); PT.start(); if (G.on) GD.start(); TR.start(); BD.start(); NR.start(); if (DU.start.game) { DU.start(); C.every(1, RD.tick); }
   C.every(D.friends.heartbeatMinutes * 60, () => C.publish(true)); C.publish(true);
   C.every(20, () => { GD.autoJoin(); UI.badge(); }); const link = () => { if (!F.on) return; if (F.H.ready && !F.H.ready()) return setTimeout(link, 2000); FR.openedByLink(); GD.autoJoin(); }; setTimeout(link, 3500);
   if (!start.once) { start.once = true; document.addEventListener('visibilitychange', () => { if (!F.on) return; if (document.hidden) { NR.here(null, false); MT.here(null, false); return; } C.publish(true); CH.read(); TR.resume(); }); }
@@ -67,5 +66,4 @@ export const isOpen = () => UI.isOpen();
 export const badge = () => UI.count();
 export const publish = () => C.publish();
 export const savesChanged = () => (F.on ? IT.audit() : null);   // after loading another save
-export const fanVote = (options) => VT.begin(options);
 export const online = () => F.on;

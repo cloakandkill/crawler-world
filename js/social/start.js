@@ -3,7 +3,7 @@
    The last line of js/game.js calls join(). It reads firebase-config.js:
    when that is empty nothing else is loaded and the game plays alone.
    Otherwise: the Social button, Account in the Menu, the sign-in screen,
-   online saves, the guild's corner in Safe Rooms, perks, Fan Boxes and
+   online saves, the guild's corner in Safe Rooms, perks and
    friends on the map.   What the game gives the social part: ./host.js
    For testing on a computer: ?emulator=1 (Firebase emulator, 127.0.0.1 only) · ?alone=1 (as if the file were empty)
    ===================================================================== */
@@ -21,7 +21,7 @@ async function readConfig() {
 export async function join(game) {
   const { g } = game; let perks = {}, SOC = null; S.viewers.fans = 0; startGold({ more: () => perks.gold || 0, said: (n) => SOC && toast(T('gold.got', { n })) });
   const cfg = await readConfig(); if (!cfg) return; ACH.push(...SHOW.achievements); Object.assign(LINES, SHOW.lines); Object.assign(VIEW.excitement, SHOW.excitement); setState('signin'); (g.has ||= {}).players = true; document.head.append(el('link', { rel: 'stylesheet', href: 'css/social.css' }));
-  let user = null, net = null, offline = false; const [soc, AUTH, CLOUD, { connect }, { makeHost, store, lookIn }, C, { icon, crest }, { startMap, shown }, { startFans }] = await Promise.all(['./index.js', '../auth.js', '../cloud.js', '../net.js', './host.js', './core.js', './art.js', './onmap.js', './fans.js'].map((f) => import(f))); SOC = soc;
+  let user = null, net = null, offline = false; const [soc, AUTH, CLOUD, { connect }, { makeHost, store, lookIn }, C, { icon, crest }, { startMap, shown }] = await Promise.all(['./index.js', '../auth.js', '../cloud.js', '../net.js', './host.js', './core.js', './art.js', './onmap.js'].map((f) => import(f))); SOC = soc;
 
   /* ---------- notes: over the social screen when it's open, later when a fight is on ---------- */
   const line = [], atTitle = () => !!document.getElementById('start'), over = () => !!document.querySelector('#sx:not(.off), #sxAsk, #authScreen'); let note = null, nextNote = 0;
@@ -75,7 +75,7 @@ export async function join(game) {
   on('fight.won', (f) => { if (f.easy || !perks.xp) return; const n = Math.round(ST.monsterAt(f.monster, S.hero.level + f.levelGap).xp * perks.xp); if (n > 0) { game.gainXp(n); toast(T('perk.xp', { n })); } });
   let touched = Date.now(); for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); }, { capture: true, passive: true });
   const playing = () => S.sceneDone && !document.hidden && !atTitle() && !ME.tooFast && Date.now() - Math.max(touched, ME.movedAt || 0) < D.nearby.idleMinutes * 6e4; on('visible.changed', () => { SOC.visibleChanged(); if (visible() && !SOC.online()) toast(T('near.signIn'), 5000); });
-  on('walk.tooFast', () => { SOC.close(); SOC.here(null, false); }); startFans(SOC, toast); startMap(game); let n = 0;
+  on('walk.tooFast', () => { SOC.close(); SOC.here(null, false); }); startMap(game); let n = 0;
   setInterval(() => {
     if (ME.moving) ME.movedAt = Date.now(); setState(SOC.online() ? 'ready' : 'signin'); LINK.on = SOC.online();
     if (!SOC.online()) { S.viewers.fans = 0; perks = {}; return; } perks = SOC.perks(); S.viewers.fans = Math.round(perks.viewers || 0); 
