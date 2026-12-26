@@ -6,11 +6,11 @@
    ===================================================================== */
 import ROOMS from '../content/safe-rooms.js'; import GUIDES from '../content/guides.js'; import ITEMS from '../content/items.js'; import { RoomView } from './view/room.js'; import { makeHero, wear, setLook, dropHero } from './view/hero.js'; import { sculpt } from './view/models.js'; import { snap } from './view/snap.js'; import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { emit } from './core/events.js'; import * as LT from './systems/loot.js'; import { viewers } from './systems/show.js'; import * as UI from './ui/ui.js'; import * as SC from './ui/screens.js'; import * as LS from './lessons.js'; import { sfx, music } from './audio.js'; import { ink } from '../content/theme.js'; import { fmt, hash32, pick, wait } from './util.js'; import { onCounter } from './systems/food.js'; import * as SHOP from './ui/shop.js'; import * as BS from './ui/backstage.js'; import BACK from '../content/backstage.js';
 export const RM = { id: null, def: null, place: null, view: null }; let G = null, hero = null; export const useGame = (g) => { G = g; };
-/* which room is behind a door: always the same one for the same door */
+/* which room is behind a door: always the same one for the same door, for everybody. A floor's own room (`first`) is behind three times as many */
 export function roomFor(place, floor = S.floor.number) {
   if (place.room && ROOMS[place.room]) return place.room;   // a door you came through from Backstage says which room it is
-  const all = Object.entries(ROOMS), inn = place.kind === 'settlement', ok = all.filter(([, r]) => r.floors.includes(floor) && !!r.settlement === inn), list = ok.length ? ok : all.filter(([, r]) => !r.settlement); if (place.key === 'first') { const f = list.find(([, r]) => r.first === floor) || list.find(([, r]) => r.first === true); if (f) return f[0]; }
-  const sum = list.reduce((a, [, r]) => a + (r.weight || 1), 0); let k = (hash32(String(place.key) + ':' + floor) % 10007) / 10007 * sum; for (const [id, r] of list) if ((k -= r.weight || 1) < 0) return id; return list[0][0];
+  const all = Object.entries(ROOMS), inn = place.kind === 'settlement', ok = all.filter(([, r]) => r.floors.includes(floor) && !!r.settlement === inn), list = ok.length ? ok : all.filter(([, r]) => !r.settlement); const lead = list.some(([, r]) => r.first === floor) ? floor : true, often = (r) => (r.weight || 1) * (r.first === lead ? 3 : 1);
+  const sum = list.reduce((a, [, r]) => a + often(r), 0); let k = (hash32(String(place.key) + ':' + floor) % 10007) / 10007 * sum; for (const [id, r] of list) if ((k -= often(r)) < 0) return id; return list[0][0];
 }
 const guideHere = () => Object.keys(GUIDES).find((k) => GUIDES[k].floor === S.floor.number) || null; export const guideIn = () => !!RM.view?.guide && !!RM.def;
 /* the next two run while the screen is wiped (js/game.js) */
@@ -22,7 +22,7 @@ export const today = () => new Date().toDateString();
 const face = () => snap('hob:' + RM.id, () => sculpt('models/rooms/hob.glb', RM.def.keeper.colours), { yaw: .25, face: true, zoom: .8 });
 const DO = {
   exit: () => G.leaveRoom(), boxes: () => SC.boxes(G.openBox), screens: () => SC.show(), bag: () => SC.bag(), wardrobe: () => G.customize(), rest: () => SC.rest({ extra: G.sleepRow, done: (r) => { UI.hudTick(); UI.toast(r.healed ? 'Good as new' : r.hurt ? `Rested. A rest heals you again in ${SC.mins(r.wait)}` : 'Rested. Nice chair, that', 2.8); emit('room.rested', { room: RM.id, healed: r.healed }); } }),
-  board: () => SC.board(RM.place, { move: G.moveRoom }), backstage: () => BS.open(), door: () => (SC.ROOM_DOORS.length ? SC.ROOM_DOORS[0].act(RM.place) : UI.toast('Boarded up. Something is being built back there', 2.8)),
+  board: () => SC.board(RM.place), backstage: () => BS.open(), door: () => (SC.ROOM_DOORS.length ? SC.ROOM_DOORS[0].act(RM.place) : UI.toast('Boarded up. Something is being built back there', 2.8)),
   /* the keeper: the day's free drink, then the counter (js/ui/shop.js) */
   keeper() {
     const K = RM.def.keeper, k = 'cola:' + RM.place.key, first = S.counts[k] !== today() && !!ITEMS.snacks[K.gives]; let gift = null;

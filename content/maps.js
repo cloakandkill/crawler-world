@@ -64,7 +64,7 @@ export default {
   /* the Map screen */
   screen: {
     startMetres: 700,             // how much street you see across when you open it
-    closest: 250, furthest: 26000,  // how far you can zoom, in metres across
+    closest: 250, furthest: 900000, // how far you can zoom, in metres across
     smallFrom: 2500,              // further out than this, neighborhood bosses and Stairwell guards are left off, or you'd see nothing else
     mostTiles: 6,                 // most pieces of street map loaded for one view. Keep it low: it's a free service
     arriveMetres: 40,             // "Point me there" is done when you're this close

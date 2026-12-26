@@ -20,13 +20,10 @@ export default {
     { use: 'roamers', fromDay: 7, list: ['removal_bear'], ring: [90, 220], speed: 5, sees: 75, waits: 60, backAfterMinutes: 25 },   // only out in the last days (docs/DAYS.md)
   ],
   boss: 'dead_end',                     // sits on every Stairwell here
-  stairwells: {
-    everyMetres: 620,                   // about how far apart they are
-    firstMetres: 600,                   // none closer than this to your first Safe Room, so you have to go and look. 0 = anywhere
+  stairwells: {                         // hand-placed all over America, the same for everybody: content/stairwells/02.js (docs/STAIRWELLS.md)
     foundMetres: 40,                    // you've found one when you're this close
-    openBesideAfterMetres: 900,         // none anywhere nearby? one opens beside you after this much walking
   },
-  safeRooms: { everyMetres: 330 },
+  safeRooms: { everyMetres: 330 },        // about how far apart. Same doors for everybody, new ones on every floor
   goals: [
     { text: 'Find Norman in the Safe Room', done: 'guide.met', point: 'safeRoom', inside: 'guide' },
     { text: 'Reach level 11', done: 'level.up', if: { level: '>=11' }, point: 'monster' },

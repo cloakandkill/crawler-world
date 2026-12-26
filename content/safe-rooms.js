@@ -5,7 +5,7 @@
    one of these rooms; which one a door leads to never changes.
 
    floors   where it can appear · weight  how often (bigger = more often)
-   first    the very first door you find on that floor always leads here
+   first    this floor's own room: behind three times as many doors. true = every floor that has none
    settlement: true  only behind a settlement's gate (js/rules/settlements.js)
    size     [width, depth] in steps (a hero is about one wide)
    floor    pattern: 'checks', 'tiles', 'planks', 'lino', 'concrete' or

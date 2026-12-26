@@ -60,10 +60,10 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `pace.ahead` | `days`: you've just passed today's level, once a day ([PACE.md](PACE.md)) |
 | `look.changed` | `first` (true for a new crawler) |
 | `wardrobe.gained` | `id`, `name`, `slot`: something new to wear |
-| `saferoom.entered`, `saferoom.left`, `saferoom.moved` | `key`, `room` (which kind), `fresh` (first time in this kind) |
+| `saferoom.entered`, `saferoom.left` | `key`, `room` (which kind), `fresh` (first time in this kind) |
 | `room.rested`, `keeper.met` | `room`, `healed` (false while the healing is on its wait) · `room`, `gave` |
 | `visible.changed` | `visible` |
-| `stairwell.found`, `stairwell.moved` | |
+| `stairwell.found` | |
 | `floor.entered`, `floor.cleared`, `floor.timeout` | `number`, `first` · on `floor.cleared`: `day`, `days`, `left`, `last` (left on the last day), `fell` (time ran out with the Stairwell open). Only the first time for each floor, after that it's `floor.again` |
 | `day.started`, `day.slept` | `number` (floor), `day`, `days`, `left`, `last`, `name` · `day` ([DAYS.md](DAYS.md)) |
 | `request.step`, `request.done` | `day`, `ask` (its text), `n`, `need` · `day`, `ask`, `box`, `tier`, `left` (still open) |
@@ -116,8 +116,7 @@ ROOM_DOORS.push({ id: 'hall', label: 'Guild hall', act: (room) => openHall() });
 /* a tab at the keeper's counter, next to Food and drink */
 SHOP_TABS.push({ id: 'sell', label: 'Sell', draw: (room, { redraw, say, purse }) => node });   // from './ui/shop.js'
 ```
-`room.key` is the same for everybody at the same door (except the first one, `'first'`, which is placed
-just for you), so it can name a shared notice board. `RM.id` in `js/rooms.js` says which kind of room it is.
+`room.key` is the same for everybody at the same door, so it can name a shared notice board. `RM.id` in `js/rooms.js` says which kind of room it is.
 
 Loot Boxes open only in a Safe Room. `S.settings.visible` is whether others may see this player: `null` never
 asked (counts as hidden), `true` or `false`; changing it announces `visible.changed`. Set
