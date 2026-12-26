@@ -13,6 +13,7 @@ Your bars, your attacks, and under them one small row: **Run**, **Magic** and **
 | `&class=rogue` | the extra attack a class brings |
 | `&points=0` | no spells (points in Intelligence) |
 | `&bag=0` | nothing to eat or drink |
+| `&auto=0` | you tap the rings yourself ([the rings](TIMING.md)) |
 
 ## Things you can change
 - **The order of the buttons, their names and pictures:** move or edit the lines in `buttons`. Take a line out to hide that button.

@@ -32,7 +32,7 @@ export default {
   pace: { base: 8, steeper: 1.6 },
   most: 15, mostWithClass: 20,
   gifts: [5, 10, 15],
-  grade: { perfect: 1.5, good: 1, miss: .3 },
+  grade: { perfect: 1.5, good: 1, ok: .7, miss: .3 },
   /* a monster above your level teaches more, one below less: this much for each level between you */
   gap: { perLevel: .12, least: .2, most: 1.6 },
   /* somebody who played before skills existed gets a start: xp for each fight won, and for each 100 metres walked */

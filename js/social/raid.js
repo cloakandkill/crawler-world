@@ -60,7 +60,7 @@ async function shared(a) {
     async start(x) { f = x; f.max = R.max; f.hp = known = Math.max(0, R.hp); await ui0.start(f); show(); strip(); stand(); },
     bars(x) { const d = Math.round(known - x.hp); if (d > 0 && !dead) owed += d; known = x.hp; ui0.bars(x); if (x.hp <= 0) { dead = true; wake('dead'); send(); } },
     choose(x) { send(); if (R && now() - R.beat > 15000) doc.update({ beat: F.DB.now() }).catch(() => { }); return race(ui0.choose(x), { run: true }); },
-    ring(o) { send(); return race(ui0.ring(o), null); }, tell(...x) { send(); ui0.tell?.(...x); }, say: (...x) => (dead && x.length < 2 ? Promise.resolve() : ui0.say(...x)),
+    ring(o) { send(); return race(ui0.ring(o), o.kind === 'strike' ? 0 : null); }, tell(...x) { send(); ui0.tell?.(...x); }, say: (...x) => (dead && x.length < 2 ? Promise.resolve() : ui0.say(...x)),
   }, stage = new Proxy(st0, { get: (t, k) => { if (k === 'foeStrike' && dead) return () => Promise.resolve(); const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } }), beat = setInterval(() => { if (!over && !document.hidden) doc.update({ beat: F.DB.now() }).catch(() => { }); }, 20000);
   let r; try {
     r = await fight({ ...a, ui, stage, rnd: () => (dead ? 0 : Math.random()) }); send(); if (dead && r.result !== 'won') { if (r.result === 'fled') await st0.foeDown(); r = { ...r, result: 'won', xp: ST.monsterAt(a.foe, a.level).xp }; ST.setHealth(Math.max(1, ST.health())); }

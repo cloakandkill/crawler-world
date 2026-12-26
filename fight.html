@@ -3,7 +3,7 @@
 <style>#sizes { position: fixed; inset: 0; z-index: 20; overflow: auto; touch-action: auto; display: flex; gap: 14px; align-items: flex-start; padding: 12px; background: #4a4a63; } #sizes iframe { border: 0; flex: none; box-shadow: 0 0 0 4px var(--ink-black); } #sizes p { margin: 0 0 6px; }</style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head>
 <!-- Practice fights that never end and never save, to look at content/fight-screen.js. Guide: docs/FIGHT-SCREEN.md
-     ?monster=goblin &level=9 &weapon=parking_meter_mace &class=rogue &points=14 (in Intelligence) &bag=0 (nothing to eat) &sizes=360x640,412x915 (several phones at once) -->
+     ?monster=goblin &level=9 &weapon=parking_meter_mace &class=rogue &points=14 (in Intelligence) &bag=0 (nothing to eat) &auto=0 (tap the rings yourself) &sizes=360x640,412x915 (several phones at once) -->
 <body><canvas id="world"></canvas><div id="ui"></div>
 <script type="module">
 Storage.prototype.setItem = () => {};      // this page never writes to anybody's save
@@ -15,7 +15,7 @@ async function start() {
   R.shadowMap.enabled = true; R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); useRenderer(R); const fit = () => R.setSize(innerWidth, innerHeight, false); fit(); addEventListener('resize', fit);
   const foe = MONSTERS[Q.get('monster')] ? Q.get('monster') : 'brindled_vespa', level = +Q.get('level') || 9, weapon = Q.get('weapon') || 'parking_meter_mace', arena = new Arena(); arena.scene.isScene = true;
   const HERO = (Array.isArray(HEROES) ? HEROES : Object.values(HEROES)).find((h) => h.look); Object.assign(S.hero, { look: HERO.look, name: 'You', level, class: Q.get('class') || null, points: { intelligence: +(Q.get('points') ?? 14) } });
-  S.bag = [{ id: 'w', kind: 'weapon', item: weapon, tier: 'bronze', level }]; S.worn = { weapon: 'w', head: null, body: null, back: null, hands: null }; S.settings.sound = 0; S.settings.autoTiming = true; S.stats.won = 9;
+  S.bag = [{ id: 'w', kind: 'weapon', item: weapon, tier: 'bronze', level }]; S.worn = { weapon: 'w', head: null, body: null, back: null, hands: null }; S.settings.sound = 0; S.settings.autoTiming = Q.get('auto') !== '0'; S.stats.won = 9;
   let last = 0; requestAnimationFrame(function f(t) { requestAnimationFrame(f); const dt = Math.min(.1, (t - last) / 1000); last = t; arena.frame(dt, innerWidth, innerHeight); tickAnims(dt); if (arena.hero) R.render(arena.scene, arena.cam); });
   for (;;) {
     S.snacks = Q.get('bag') === '0' ? {} : Object.fromEntries(Object.entries(ITEMS.snacks).filter(([, d]) => d.heals || d.stamina || d.mana || d.boost).slice(0, 7).map(([k], i) => [k, 1 + i % 4])); S.quick = null; ST.setHealth(ST.maxHealth() * .7); ST.setMana(ST.maxMana()); ST.setStamina?.(ST.maxStamina());

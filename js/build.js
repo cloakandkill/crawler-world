@@ -1,2 +1,2 @@
 /* written by tools/stamp_build.mjs */
-export const BUILD = '20261226.084905';
+export const BUILD = '20261226.085436';

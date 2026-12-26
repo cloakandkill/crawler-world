@@ -105,14 +105,23 @@ export default {
 
   /* ---------- fights ---------- */
   fights: {
-    perfect: .12, good: .3,     // how close to the ring's mark a tap must be (share of the ring)
-    hit: { perfect: 1.5, good: 1.12, miss: .75 },   // damage by timing
-    /* dodging. Every strike of an attack gets its own ring. Times are in seconds, before or after the
-       moment the ring closes; a monster (`dodge` in content/monsters.js) and a floor (`fights` in its
-       file) can multiply speed and window, and set how often they fake */
+    /* the rings you tap (guide: docs/TIMING.md). The rings are drawn exactly this thick, so what you see is what counts:
+       Perfect = the moving ring lies mostly on the target. Good = it still touches it. OK = close, inside or outside. Further off = a miss.
+       All in the units they're drawn in; the target's middle is 54 from the centre */
+    rings: {
+      target: 15, moving: 9,    // how thick the target and the moving ring are. A thicker target is easier, everywhere
+      mostly: .6,               // the share of the moving ring that must lie on the target for a Perfect
+      near: 12,                 // OK: a gap of up to this much between the two
+      travel: 100,              // how far your own ring comes in. Its time is `ring` in content/items.js and spells.js: shorter is harder
+      dodge: { speed: 120, most: 110, late: .16 },   // theirs comes in this fast (units a second), from at most this far; after the moment there are only `late` seconds
+      early: { wins: 3, wider: 1.4 },                // your own hits, until you have won this many fights
+      pretend: .13,             // for the tests only: how many seconds an ordinary player is out
+    },
+    hit: { perfect: 1.5, good: 1.12, ok: .85, miss: 0 },   // damage by timing
+    /* dodging. Every strike of an attack gets its own ring; how exact you must be is `rings` above. A monster (`dodge` in
+       content/monsters.js) and a floor (`fights` in its file) can multiply speed and window (a thinner target), and set how often they fake */
     dodge: {
-      perfect: .085, good: .18, late: .1,       // tap within `perfect`: nothing hits you. Within `good`: part of it does. After the ring has closed there are only `late` seconds
-      takes: { perfect: 0, good: .6, miss: 1 }, // share of the damage you still take
+      takes: { perfect: 0, good: .6, ok: .85, miss: 1 },   // share of the damage you still take
       gap: .56,                                 // from one strike to the next in the same attack
       fasterPerLevel: .025, fastest: .68,       // each monster level swings this much faster, down to this share of the time
       fake: { fromLevel: 4, chance: .1, perLevel: .03, most: .4, hold: [.22, .5] },   // the ring stops, backs off, then comes. Never on the first swing of a fight
