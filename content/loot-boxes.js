@@ -56,8 +56,8 @@ export default {
     boss: {
       name: 'Boss Box', about: 'Still warm.', luckyAfter: 6,
       tiers: {
-        bronze: { items: 3, from: { weapon: 5, armour: 6, snack: 2 }, better: .1 },
-        silver: { items: 3, from: { weapon: 5, armour: 6, snack: 2 }, better: .1 },
+        bronze: { items: 2, from: { weapon: 5, armour: 6, snack: 1 }, better: .12 },
+        silver: { items: 3, from: { weapon: 5, armour: 6, snack: 2 }, better: .12 },
         gold:   { items: 3, from: { weapon: 5, armour: 5, snack: 1 }, better: .1 },
         platinum:  { items: 3, from: { weapon: 5, armour: 6, snack: 1 }, better: .08 },   // from here on nobody here is that big yet
         legendary: { items: 4, from: { weapon: 5, armour: 6, snack: 1 }, better: .05 },

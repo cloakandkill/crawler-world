@@ -8,13 +8,15 @@
      node tools/balance_days.mjs 40        40 plays of each instead of 10
      node tools/balance_days.mjs 20 boxes  only how many Loot Boxes of each tier come in on each floor, and
                                            where from (docs/LOOT-ODDS.md)
+     node tools/balance_days.mjs 20 loot   the first three days: boxes an hour from every source, and how
+                                           often there's something in them you'd wear
    Real people walk, chat and miss: go by the differences, not the exact numbers.
    ===================================================================== */
 import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), get = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 globalThis.localStorage = { getItem: () => null, setItem() { }, removeItem() { } }; globalThis.window = globalThis; globalThis.addEventListener ??= () => { }; globalThis.document = { addEventListener() { }, hidden: false };
 let clock = Date.parse('2027-03-01T18:00:00'); const realNow = Date.now; Date.now = () => clock; globalThis.setTimeout = () => 0;
-const PLAYS = +process.argv[2] || 10, C = async (n) => (await get('content/' + n + '.js')).default, [SET, ITEMS, MON, FLOORS, ACH, STATS] = await Promise.all(['settings', 'items', 'monsters', 'floors/index', 'achievements', 'stats'].map(C));
+const PLAYS = +process.argv[2] || 10, C = async (n) => (await get('content/' + n + '.js')).default, C2 = (n) => get('content/' + n + '.js'), [SET, ITEMS, MON, FLOORS, ACH, STATS] = await Promise.all(['settings', 'items', 'monsters', 'floors/index', 'achievements', 'stats'].map(C));
 const { S } = await get('js/core/save.js'), EV = await get('js/core/events.js'), ST = await get('js/core/stats.js'), LT = await get('js/systems/loot.js'), SHOW = await get('js/systems/show.js'), GOLD = await get('js/systems/gold.js'), { fight } = await get('js/fight.js'), DAY = await get('js/systems/days.js');
 /* who turns up at a level: as whoAt in js/floor.js, which can't be read without the map */
 const whoAt = (table, level) => { const far = (id) => { const l = MON[id].levels; return l ? Math.max(0, l[0] - level, level - l[1]) : 0; }, ids = Object.keys(table), near = Math.min(...ids.map(far)), ok = ids.filter((id) => far(id) === near); let k = Math.random() * ok.reduce((a, id) => a + table[id], 0); return ok.find((id) => (k -= table[id]) <= 0) || ok[0]; };
@@ -25,7 +27,8 @@ EV.setBaseFacts(() => ({ floor: S.floor.number, level: S.hero.level, myHealth: S
 const acts = { heroStrike: async (s, n, hit) => { for (let i = 0; i < n; i++) hit(i); }, cast: async (sp, hit) => { for (let i = 0; i < (sp.hits || 1); i++) hit(i); }, foeStrike: async (n, hit) => { for (let i = 0; i < n; i++) hit(i); } }, stage = new Proxy(acts, { get: (o, k) => o[k] || (async () => { }) });
 const hands = { choose: async (f) => { if (f.mine < f.myMax * .3) { const s = Object.keys(S.snacks).find((k) => S.snacks[k] > 0 && ITEMS.snacks[k]?.heals); if (s) return { snack: s }; } const m = f.moves.filter((x) => !f.rest[x.id]); return { move: m[Math.floor(Math.random() * m.length)] }; }, ring: async ({ kind, good }) => { const r = Math.random(); if (kind === 'dodge') return r < .35 ? 0 : r < .7 ? -good * .9 : null; return r < .25 ? SET.fights.perfect / 2 : r < .7 ? SET.fights.good * .8 : 1; } }, ui = new Proxy(hands, { get: (o, k) => o[k] || (async () => { }) });
 const spend = (min) => { clock += min * 6e4; for (let s = 0; s < min * 60; s++) SHOW.showTick(1); };
-function dress() { while (S.boxes.length) LT.openBox(S.boxes[0].id); for (const it of S.bag) { const s = LT.slotOf(it), now = ST.byId(S.worn[s]); if (!now || ST.worthOf(it) > ST.worthOf(now)) LT.equip(it.id); } S.bag = S.bag.filter((i) => Object.values(S.worn).includes(i.id)); let n = ST.pointsLeft(); const add = {}; for (let i = 0; n > 0; n--, i++) { const k = ST.STAT_IDS[i % 5]; add[k] = (add[k] || 0) + 1; } if (ST.pointsLeft()) ST.spend(add); }
+let loot = null;   // what came out of the boxes: counted for the `loot` report below
+function dress() { while (S.boxes.length) { const got = LT.openBox(S.boxes[0].id)?.got || []; if (!loot) continue; let good = false; for (const it of got) { if (it.kind === 'snack') { loot.snack++; continue; } loot.gear++; if (it.fx?.length) loot.magic = (loot.magic || 0) + 1; if (ITEMS.weapons[it.item]?.unique || ITEMS.armour[it.item]?.unique) loot.unique = (loot.unique || 0) + 1; loot[it.tier] = (loot[it.tier] || 0) + 1; if (LT.gain(it) > 0) { loot.up++; good = true; LT.equip(it.id); } else loot.spare++; } loot.opened++; if (good) loot.good++; } for (const it of S.bag) { const s = LT.slotOf(it), now = ST.byId(S.worn[s]); if (!now || ST.worthOf(it) > ST.worthOf(now)) LT.equip(it.id); } S.bag = S.bag.filter((i) => Object.values(S.worn).includes(i.id)); let n = ST.pointsLeft(); const add = {}; for (let i = 0; n > 0; n--, i++) { const k = ST.STAT_IDS[i % 5]; add[k] = (add[k] || 0) + 1; } if (ST.pointsLeft()) ST.spend(add); }
 function xp(n) { S.hero.xp += n; while (S.hero.xp >= ST.xpNeeded() && S.hero.level < SET.hero.maxLevel) { S.hero.xp -= ST.xpNeeded(); S.hero.level++; ST.setHealth(ST.maxHealth() * Math.max(ST.health() / ST.maxHealth(), .75)); EV.emit('level.up', { level: S.hero.level }); } }
 let hurt = 0;
 async function meet(def, type, level, boss) {
@@ -62,6 +65,19 @@ if (BOXES) {
   for (const [who, minutes] of [['ten minutes a day', 10], ['two hours a day', 120]]) for (const stay of [true, false]) {
     const all = []; for (let i = 0; i < PLAYS; i++) { tally = {}; await life({ minutes, stay, days: 20, upTo: [] }); all.push(tally); } console.log(`\n${who}, 20 days, ${stay ? 'stays to the last day' : 'leaves as soon as possible'} (average of ${PLAYS})`);
     for (const n of [1, 2, 3]) { const keys = [...new Set(all.flatMap(Object.keys))].filter((k) => k.startsWith(n + '|')); for (const k of keys.sort((a, b) => (a.endsWith('all') ? -1 : b.endsWith('all') ? 1 : a > b ? 1 : -1))) { const m = TIERS.map((t) => all.reduce((a, x) => a + (x[k]?.[t] || 0), 0) / PLAYS), sum = m.reduce((a, b) => a + b, 0); console.log(`  ${(k.endsWith('all') ? 'FLOOR ' + n : '  ' + k.split('|')[1]).padEnd(16)} ${sum.toFixed(1).padStart(6)} boxes   ${TIERS.map((t, i) => m[i] ? `${t} ${m[i].toFixed(1)} (${Math.round(m[i] / sum * 100)}%)` : '').filter(Boolean).join('  ')}`); } }
+  } process.exit(0);
+}
+/* the first days, hour by hour: every source, and how much of it is any use. With two friends who send a present a day and vote on Fan Boxes */
+if (process.argv.includes('loot')) {
+  const FAN = await C('fan-box'), GIFTS = (await C2('social')).SOCIAL.gifts, wsum = GIFTS.prizes.reduce((a, p) => a + p.weight, 0), FRIENDS = 2;
+  for (const minutes of [30, 120]) {
+    const sum = {}, from = {}; for (let i = 0; i < PLAYS; i++) {
+      tally = {}; loot = { opened: 0, gear: 0, snack: 0, up: 0, spare: 0, good: 0 }; const n = {}, off = EV.on('*', (f, name) => { n[name] = (n[name] || 0) + 1; }); let fan = 0; const every = (name) => Math.floor((n[name] || 0) / (FAN.earn[name] || Infinity));
+      await life({ minutes, stay: true, days: 3, upTo: [] }); fan = Math.min(3 * Math.max(1, minutes / 60), every('boss.beaten') + every('level.up') + every('floor.cleared')); off?.();
+      for (const [k, v] of Object.entries(loot)) sum[k] = (sum[k] || 0) + v / PLAYS; for (const [k, t] of Object.entries(tally)) if (!k.endsWith('all')) { const w = k.split('|')[1]; from[w] = (from[w] || 0) + Object.values(t).reduce((a, b) => a + b, 0) / PLAYS; } from['fan (2 friends)'] = (from['fan (2 friends)'] || 0) + fan / PLAYS; from['daily gift (2 friends)'] = (from['daily gift (2 friends)'] || 0) + 3 * FRIENDS * GIFTS.prizes.filter((p) => p.reward.box).reduce((a, p) => a + p.weight, 0) / wsum / PLAYS; sum.won = (sum.won || 0) + S.stats.won / PLAYS; sum.lost = (sum.lost || 0) + S.stats.lost / PLAYS; sum.level = (sum.level || 0) + S.hero.level / PLAYS;
+    } tally = loot = null; const hours = 3 * minutes / 60, all = Object.values(from).reduce((a, b) => a + b, 0), r = (v, d = 1) => (v || 0).toFixed(d);
+    console.log(`\nFloor 1, the first 3 days, ${minutes} minutes a day (average of ${PLAYS}): level ${r(sum.level)}, ${r(sum.won, 0)} fights won, ${r(sum.lost)} lost`); console.log(`  boxes ${r(all)}, ${r(all / hours)} an hour, one for every ${r(sum.won / all)} fights: ` + Object.entries(from).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${r(v)}`).join(' · '));
+    console.log(`  opened ${r(sum.opened)}: ${r(sum.gear)} pieces of gear (${TIERS.filter((t) => sum[t]).map((t) => `${t} ${r(sum[t])}`).join(', ')}) and ${r(sum.snack)} snacks. Better than what you wear: ${r(sum.up)} pieces, in ${Math.round(sum.good / sum.opened * 100)}% of boxes. Spare: ${r(sum.spare)}. Enchanted: ${r(sum.magic || 0)}, one of a kind: ${r(sum.unique || 0)}`);
   } process.exit(0);
 }
 const WHO = [['ten minutes a day', 10], ['two hours a day', 120]], HOW = [['leaves as soon as possible', { stay: false }], ['stays to the last day', { stay: true }], ['stays, and sleeps to skip ahead', { stay: true, sleeps: true }]];
