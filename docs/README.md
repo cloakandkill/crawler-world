@@ -31,6 +31,7 @@ reload the game.
 | add a ready-made starting hero | `content/heroes.js` | [Customize](CUSTOMIZE.md) |
 | change how gear sits on a hero, or how heroes move | `content/items.js`, `js/view/moves.js` | [Heroes](HEROES.md) |
 | change what boss maps show and how far, the fog, neighborhoods | `content/maps.js` | [Boss maps](BOSS-MAPS.md) |
+| change a pet or add one, cages, food, collars | `content/pets.js` | [Pets](PETS.md) |
 | change a skill or add one, and how fast they grow | `content/skills.js` | [Skills](SKILLS.md) |
 | see everything the game still needs, and in what order | | [The whole plan](FEATURES.md) |
 | change every colour, letter and print effect | `content/theme.js` | [Style guide](STYLE-GUIDE.md) |
