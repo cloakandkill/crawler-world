@@ -8,7 +8,7 @@
 export const TEXT = {
   /* general */
   "social": "Social", "you": "You", "someone": "A crawler", "done": "Done", "cancel": "Cancel", "back": "Back", "close": "Close", "save": "Save", "more": "More",
-  "err.now": "That didn't work just now. Try again in a moment.", "err.offline": "No connection. Try again when you're back online.",
+  "err.now": "That didn't work just now. Try again in a moment.", "err.offline": "No connection. Try again when you're back online.", "err.testing": "That stays off while you're testing.",
   "time.now": "now", "time.min": "{n} min", "time.hour": "{n} h", "time.day": "{n} d",
   "seen.now": "Playing now", "seen.hour": "Here in the last hour", "seen.today": "Here today", "seen.week": "Here this week", "seen.long": "Not seen lately",
   "needsAccount.title": "Off air", "needsAccount.text": "Friends, parties and guilds need an account. Sign in from Menu, then come back.",
@@ -105,5 +105,5 @@ export const TEXT = {
   "top.week": "This week", "top.friends": "Friends", "top.floor": "Deepest", "top.guilds": "Guilds", "top.points": "{n} show points", "top.renown": "{n} renown", "top.floorLine": "Floor {n}, level {lv}", "top.none": "Nobody's on the board yet. Rare chance.", "top.mine": "You: {n} this week", "top.ends": "New week in {time}", "top.how": "Show points come from fights, bosses, floors and achievements. The Top Ten get a Patron Box when the week ends.", "top.prize": "You finished last week at number {rank}", "top.claim": "Open",
 
   /* Fan Box votes */
-  "vote.title": "Fan Box vote", "vote.for": "{name} needs your vote", "vote.left": "{time} left", "vote.mine": "Your fans are choosing", "vote.votes": "{n} votes", "vote.pick": "Take it", "vote.tie": "It's a tie. You pick.", "vote.noVotes": "Nobody voted, so you pick.", "vote.won": "The fans have spoken", "vote.asks": "{name} needs your vote on a Fan Box.", "vote.thanks": "Vote counted.", "vote.closed": "That vote has closed.", "vote.choose": "Vote",
+  "vote.title": "Fan Box vote", "vote.for": "{name} needs your vote", "vote.left": "{time} left", "vote.mine": "Your fans are choosing", "vote.votes": "{n} votes", "vote.note": "When time is up, the box waits for you in a Safe Room. A tie, or no votes, and the show picks.", "vote.sealed": "Your {box} is ready. Open it in a Safe Room.", "vote.asks": "{name} needs your vote on a Fan Box.", "vote.thanks": "Vote counted.", "vote.closed": "That vote has closed.", "vote.choose": "Vote",
 };

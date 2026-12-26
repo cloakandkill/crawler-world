@@ -6,6 +6,8 @@
    somebody who plays two hours, once leaving as soon as they can and once
    staying to the last day. Prints what each has when.
      node tools/balance_days.mjs 40        40 plays of each instead of 10
+     node tools/balance_days.mjs 20 boxes  only how many Loot Boxes of each tier come in on each floor, and
+                                           where from (docs/LOOT-ODDS.md)
    Real people walk, chat and miss: go by the differences, not the exact numbers.
    ===================================================================== */
 import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,6 +18,7 @@ const PLAYS = +process.argv[2] || 10, C = async (n) => (await get('content/' + n
 const { S } = await get('js/core/save.js'), EV = await get('js/core/events.js'), ST = await get('js/core/stats.js'), LT = await get('js/systems/loot.js'), SHOW = await get('js/systems/show.js'), GOLD = await get('js/systems/gold.js'), { fight } = await get('js/fight.js'), DAY = await get('js/systems/days.js');
 /* who turns up at a level: as whoAt in js/floor.js, which can't be read without the map */
 const whoAt = (table, level) => { const far = (id) => { const l = MON[id].levels; return l ? Math.max(0, l[0] - level, level - l[1]) : 0; }, ids = Object.keys(table), near = Math.min(...ids.map(far)), ok = ids.filter((id) => far(id) === near); let k = Math.random() * ok.reduce((a, id) => a + table[id], 0); return ok.find((id) => (k -= table[id]) <= 0) || ok[0]; };
+const BOXES = process.argv.includes('boxes'), LOOT = await C('loot-boxes'), TIERS = Object.keys(LOOT.tiers); let tally = null; EV.on('loot.earned', (f) => { if (!tally) return; const n = S.floor.number, from = f.box !== 'adventurer' ? f.box : f.why ? 'achievement' : 'monster'; for (const k of [n + '|all', n + '|' + from]) (tally[k] ||= {})[f.tier] = (tally[k][f.tier] || 0) + 1; });
 const clean = JSON.stringify(S), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
 EV.setBaseFacts(() => ({ floor: S.floor.number, level: S.hero.level, myHealth: ST.healthShare() })); SHOW.startShow({ say() { }, banner() { } }); GOLD.startGold({});
 /* hands: about seven taps in ten land */
@@ -28,7 +31,7 @@ let hurt = 0;
 async function meet(def, type, level, boss) {
   const M = MON[type], was = ST.health(); EV.emit('fight.started', { monster: type, level, levelGap: level - S.hero.level, boss: !!boss, easy: false }); const r = await fight({ foe: type, level, floor: DAY.fightsNow(def), stage, ui }); hurt = Math.max(0, was - ST.health()) / ST.maxHealth(); spend(.35 + r.turns * .1); S.stats[r.result === 'won' ? 'won' : 'lost']++;
   EV.emit(r.result === 'won' ? 'fight.won' : 'fight.lost', { monster: type, levelGap: level - S.hero.level, turns: r.turns, hitsTaken: r.hitsTaken, perfects: r.perfects, weapon: r.weapon, ownsWeapon: true, boss: !!boss, easy: false, myHealth: ST.healthShare(), spells: 0 });
-  if (r.result === 'won') { xp(r.xp); if (boss) { EV.emit('boss.beaten', { monster: type, turns: r.turns, tier: M.tier }); if (M.box) LT.giveBox(DAY.bossBox(M.box), M.name); } else if (Math.random() < DAY.dropChance(level)) LT.giveBox(['adventurer', DAY.dropTier()], ''); } else ST.setHealth(ST.maxHealth() * .5); return r.result === 'won';
+  if (r.result === 'won') { xp(r.xp); if (boss) { EV.emit('boss.beaten', { monster: type, turns: r.turns, tier: M.tier }); if (M.box) LT.giveBox(DAY.bossBox(M.box), M.name, { from: type }); } else if (Math.random() < DAY.dropChance(level)) LT.giveBox(['adventurer', DAY.dropTier()], ''); } else ST.setHealth(ST.maxHealth() * .5); return r.result === 'won';
 }
 const strong = () => Math.round(ST.power() * ST.maxHealth() / 100);
 const have = () => ({ level: S.hero.level, strong: strong(), gear: Math.round(ST.worthOf(ST.weapon()) + ST.armour()), gold: GOLD.gold(), best: S.viewers.best, boxes: S.opened + S.boxes.length, won: S.stats.won });
@@ -54,6 +57,13 @@ async function life({ minutes, stay, sleeps, days, upTo }) {
 }
 const mid = (l) => { const v = l.filter((x) => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
 const row = (name, all, k) => { const g = all.map((o) => o[k]).filter(Boolean); if (!g.length) return `  ${name.padEnd(17)} never`; const m = (f) => mid(g.map((x) => x[f])), n = (f, w) => String(m(f)).padStart(w); return `  ${name.padEnd(17)} level ${n('level', 2)}  strength ${n('strong', 4)}  gear ${n('gear', 3)}  gold ${n('gold', 6)}  most viewers ${n('best', 6)}  boxes ${n('boxes', 3)}  wins ${n('won', 4)}${g[0].day ? `  on real day ${m('day')}, day ${m('fday')} of the floor, ${m('asks')} requests done` : `  on Floor ${m('floor')}`}${g.length < all.length ? `  (${g.length} of ${all.length} got there)` : ''}`; };
+/* the Loot Boxes of a floor, by tier */
+if (BOXES) {
+  for (const [who, minutes] of [['ten minutes a day', 10], ['two hours a day', 120]]) for (const stay of [true, false]) {
+    const all = []; for (let i = 0; i < PLAYS; i++) { tally = {}; await life({ minutes, stay, days: 20, upTo: [] }); all.push(tally); } console.log(`\n${who}, 20 days, ${stay ? 'stays to the last day' : 'leaves as soon as possible'} (average of ${PLAYS})`);
+    for (const n of [1, 2, 3]) { const keys = [...new Set(all.flatMap(Object.keys))].filter((k) => k.startsWith(n + '|')); for (const k of keys.sort((a, b) => (a.endsWith('all') ? -1 : b.endsWith('all') ? 1 : a > b ? 1 : -1))) { const m = TIERS.map((t) => all.reduce((a, x) => a + (x[k]?.[t] || 0), 0) / PLAYS), sum = m.reduce((a, b) => a + b, 0); console.log(`  ${(k.endsWith('all') ? 'FLOOR ' + n : '  ' + k.split('|')[1]).padEnd(16)} ${sum.toFixed(1).padStart(6)} boxes   ${TIERS.map((t, i) => m[i] ? `${t} ${m[i].toFixed(1)} (${Math.round(m[i] / sum * 100)}%)` : '').filter(Boolean).join('  ')}`); } }
+  } process.exit(0);
+}
 const WHO = [['ten minutes a day', 10], ['two hours a day', 120]], HOW = [['leaves as soon as possible', { stay: false }], ['stays to the last day', { stay: true }], ['stays, and sleeps to skip ahead', { stay: true, sleeps: true }]];
 for (const [who, minutes] of WHO) { console.log(`\n${who}`); for (const [how, o] of HOW) { if (o.sleeps && minutes < 60) continue; const all = []; for (let i = 0; i < PLAYS; i++) all.push(await life({ minutes, ...o, days: 16, upTo: [7, 16] })); console.log(' ' + how); for (const [n, k] of [['leaving Floor 1', 'leave1'], ['after 7 days', 'd7'], ['leaving Floor 2', 'leave2'], ['after 16 days', 'd16']]) console.log(row(n, all, k)); const over = all.reduce((a, x) => a + x.over, 0), fell = all.reduce((a, x) => a + (x.fell || 0), 0); if (over || fell) console.log(`  time ran out with the stairs shut ${over} times, with them open ${fell} times, in ${PLAYS} plays`); const L = {}; for (const x of all) for (const [d, [n, l, h]] of Object.entries(x.lost)) { const q = (L[d] ||= [0, 0, 0]); q[0] += n; q[1] += l; q[2] += h; } console.log('  health lost in a fight, by day: ' + Object.entries(L).sort(([a], [b]) => (a > b ? 1 : -1)).map(([d, [n, l, h]]) => `${d.replace('f', 'F').replace(/d(\d)/, (x, n) => (n > 0 ? ' day ' + n : ''))} ${Math.round(h / n * 100)}%${l / n > .02 ? ` (loses ${Math.round(l / n * 100)}%)` : ''}`).join(' · ')); } }
 process.exit(0);

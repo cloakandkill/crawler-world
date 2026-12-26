@@ -47,7 +47,7 @@ export async function fight({ foe, level, easy = false, opening = null, came = f
   if (X.encore && S.lastBeat && !easy) { await ui.say?.(`${MONSTERS[S.lastBeat]?.name || 'Somebody'} owes you one`); const d = Math.min(f.hp - 1, damage(ST.power() + hands, X.encore, m.armour, 1, rnd)); f.hp -= d; stage.foeHurt(true, 1); ui.float?.('foe', d, 'crit'); ui.bars?.(f); await ui.pause?.(.4); }
   while (!f.over) {
     f.leave = leaveChance({ foe, level, tries: f.tries, easy }); if (X.shuffle && f.turns) f.moves = [...f.moves].sort(() => rnd() - .5); f.dealt = 0;
-    const nap = !pounce && f.turns > 0 && rnd() < X.doze, pick = pounce ? {} : nap ? { nap } : await ui.choose(f); if (pick.run && rnd() < f.leave) { await ui.say?.(WORDS.ran); return end('fled'); }
+    const nap = !pounce && f.turns > 0 && rnd() < X.doze, pick = pounce ? {} : nap ? { nap } : await ui.choose(f); if (pick.end) { await stage[{ won: 'foeDown', lost: 'heroDown' }[pick.end]]?.(); if (pick.end === 'lost') f.mine = 0; return end(pick.end); } if (pick.run && rnd() < f.leave) { await ui.say?.(WORDS.ran); return end('fled'); }
     if (!pounce) f.turns++; pounce = false; slip = 1; if (!(f.guardFor-- > 0)) f.guard = 0; const before = f.mine;
     if (pick.run) { f.tries++; slip = STEALTH.leave.failHurts; emit('run.failed', { monster: foe }); await ui.say?.(WORDS.runFailed); }
     else if (nap) { ui.float?.('hero', 'Zzz', 'stun'); await ui.say?.('You nod off'); heal(f.myMax * X.napHeal); await ui.pause?.(.5); }

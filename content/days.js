@@ -27,9 +27,9 @@ export default {
   sleep: { perRealDay: 1 }, // how often in one real day. 0 = nobody can
 
   /* THE ONE NUMBER for better Loot Boxes on later days: on a day with better: 1, this share of the boxes comes one tier better
-     than it would have. .12 = about one in eight. 0 = the same boxes every day. The normal odds aren't set here:
-     they are fights.boxTiers in content/settings.js, and each boss's own box in content/monsters.js */
-  boxLift: .12,
+     than it would have. .06 = about one in sixteen. 0 = the same boxes every day. The normal odds aren't set here:
+     they are `dropped` in content/loot-boxes.js, and each boss's own box in content/monsters.js */
+  boxLift: .06,
 
   /* ---------- the words for one day. What isn't written on a card is taken from here ----------
      name      on the poster in the morning · tease = what other days say about it
@@ -61,24 +61,24 @@ export default {
     tutorial: [
       { name: 'Opening Night', tease: 'Everybody’s first day.',
         request: { text: 'Win 3 fights', when: 'fight.won', count: 3, box: ['survivor', 'bronze'] } },
-      { name: 'Word Gets Round', tease: 'The audience has told its friends.', viewers: 1.3, xp: 1.1, danger: 1, hits: 1.1, holds: 1.05,
+      { name: 'Word Gets Round', tease: 'The audience has told its friends.', viewers: 1.3, xp: 1.1, danger: 1, hits: 1.07, holds: 1.04,
         say: 'They came back! And they’ve brought their cousins. The cousins have opinions.',
         request: { text: 'Land 2 perfect hits in one fight', when: 'fight.won', if: { perfects: '>=2' }, box: ['survivor', 'bronze'] } },
-      { name: 'Goblin Payday', tease: 'Goblins everywhere, and they’ve just been paid.', viewers: 1.6, xp: 1.25, gold: 2, levels: 1, danger: 1, holds: 1.1, hits: 1.25,
+      { name: 'Goblin Payday', tease: 'Goblins everywhere, and they’ve just been paid.', viewers: 1.6, xp: 1.25, gold: 2, levels: 1, danger: 1, holds: 1.07, hits: 1.18,
         more: { goblin: 4, goblin_engineer: 4, goblin_bomb_bard: 4, goblin_shamanka: 4 }, drops: .06,
         say: 'It’s goblin payday! Their pockets are full, their standards are low, and they’re in your street.',
         request: { text: 'Beat 4 goblins of any kind', when: 'fight.won', if: { monster: ['goblin', 'goblin_engineer', 'goblin_bomb_bard', 'goblin_shamanka', 'gaffer_sprocket'] }, count: 4, box: ['survivor', 'bronze'] } },
-      { name: 'Boss’s Day', tease: 'Bosses can drop better boxes, all day.', viewers: 2, xp: 1.4, levels: 2, danger: 2, holds: 1.2, hits: 1.4, bossBetter: 3, better: .2,
+      { name: 'Boss’s Day', tease: 'Bosses can drop better boxes, all day.', viewers: 2, xp: 1.4, levels: 2, danger: 2, holds: 1.14, hits: 1.28, bossBetter: 3, better: .2,
         say: 'Today we celebrate management. Please bring a card, a small gift, and something heavy.',
         request: { text: 'Beat a boss', when: 'boss.beaten', box: ['survivor', 'bronze'] } },
-      { name: 'Noise From Below', tease: 'Floor 2’s creatures come up to complain.', viewers: 2.6, xp: 1.6, levels: 2, danger: 3, holds: 1.35, hits: 1.6, dare: .04, hunted: .85, fakes: 1.1,
+      { name: 'Noise From Below', tease: 'Floor 2’s creatures come up to complain.', viewers: 2.6, xp: 1.6, levels: 2, danger: 3, holds: 1.25, hits: 1.42, dare: .04, hunted: .85, fakes: 1.1,
         guests: { kobold: 9, danger_dingo: 9, brindled_vespa: 6, laminak: 6 }, drops: .04, better: .4,
         say: 'The downstairs neighbours are at the door. All of them. They say it’s about the noise. It’s about the noise you’re about to make.',
         request: { text: 'Beat 2 visitors from Floor 2', when: 'fight.won', if: { monster: ['kobold', 'danger_dingo', 'brindled_vespa', 'laminak'] }, count: 2, box: ['survivor', 'bronze'] } },
-      { name: 'Last Orders', tease: 'A new boss is out on the streets, ringing a bell.', viewers: 3.4, xp: 1.8, levels: 3, danger: 4, holds: 1.5, hits: 1.8, dare: .06, hunted: .75, quick: 1.03, fakes: 1.2, drops: .05, better: .7, sky: .35,
+      { name: 'Last Orders', tease: 'A new boss is out on the streets, ringing a bell.', viewers: 3.4, xp: 1.8, levels: 3, danger: 4, holds: 1.35, hits: 1.56, dare: .06, hunted: .75, quick: 1.03, fakes: 1.2, drops: .05, better: .7, sky: .35,
         say: 'Somebody’s ringing a bell. That means closing time. It does not mean you get to leave.',
         request: { text: 'Win a fight without being hit', when: 'fight.won', if: { hitsTaken: 0 }, box: ['survivor', 'bronze'] } },
-      { name: 'The Finale', tease: 'Everybody is watching. The best boxes, and the worst monsters.', viewers: 8, xp: 2, gold: 1.5, levels: 4, danger: 5, holds: 1.7, hits: 2.1, dare: .1, hunted: .65, quick: 1.05, fakes: 1.3, bossBetter: 3, drops: .1, better: 1, shake: true, sky: .7,
+      { name: 'The Finale', tease: 'Everybody is watching. The best boxes, and the worst monsters.', viewers: 8, xp: 2, gold: 1.5, levels: 4, danger: 5, holds: 1.49, hits: 1.77, dare: .1, hunted: .65, quick: 1.05, fakes: 1.3, bossBetter: 3, drops: .1, better: 1, shake: true, sky: .7,
         say: 'It’s the finale! The whole galaxy’s watching, the ceiling’s going, and somebody’s ironed the good curtain.',
         request: { text: 'Give them a show: win 5 fights', when: 'fight.won', count: 5, box: ['survivor', 'silver'] } },
     ],
@@ -86,25 +86,25 @@ export default {
     deep_maze: [
       { name: 'Lights Out', tease: 'New floor, new audience.',
         request: { text: 'Win 4 fights', when: 'fight.won', count: 4, box: ['survivor', 'bronze'] } },
-      { name: 'Grubs Up', tease: 'The grubs are hatching.', viewers: 1.3, xp: 1.1, danger: 1, hits: 1.1, holds: 1.05, more: { brindle_grub: 3, cow_tailed_grub: 3, brindled_vespa: 4 },
+      { name: 'Grubs Up', tease: 'The grubs are hatching.', viewers: 1.3, xp: 1.1, danger: 1, hits: 1.07, holds: 1.04, more: { brindle_grub: 3, cow_tailed_grub: 3, brindled_vespa: 4 },
         say: 'They were eggs yesterday. They grow up so fast. They grow up so fast that you should probably back away.',
         request: { text: 'Beat 3 grubs or vespas', when: 'fight.won', if: { monster: ['brindle_grub', 'cow_tailed_grub', 'brindled_vespa'] }, count: 3, box: ['survivor', 'bronze'] } },
-      { name: 'Quiet, Please', tease: 'The show rewards good manners. And ambushes.', viewers: 1.6, xp: 1.25, levels: 1, danger: 1, holds: 1.1, hits: 1.2, hunted: .85,
+      { name: 'Quiet, Please', tease: 'The show rewards good manners. And ambushes.', viewers: 1.6, xp: 1.25, levels: 1, danger: 1, holds: 1.07, hits: 1.14, hunted: .85,
         say: 'We’ve had complaints about the volume. Today, kindly hit things without letting them know first.',
         request: { text: 'Win a fight without being hit', when: 'fight.won', if: { hitsTaken: 0 }, box: ['survivor', 'bronze'] } },
-      { name: 'Dog Day', tease: 'Dingoes, in packs, with paperwork.', viewers: 2, xp: 1.4, gold: 1.5, levels: 2, danger: 2, holds: 1.15, hits: 1.35, hunted: .75, more: { danger_dingo: 5 }, drops: .04, better: .2,
+      { name: 'Dog Day', tease: 'Dingoes, in packs, with paperwork.', viewers: 2, xp: 1.4, gold: 1.5, levels: 2, danger: 2, holds: 1.1, hits: 1.25, hunted: .75, more: { danger_dingo: 5 }, drops: .04, better: .2,
         say: 'Somebody’s left the gate open. It was me. It tests very well.',
         request: { text: 'Beat 2 Danger Dingoes', when: 'fight.won', if: { monster: 'danger_dingo' }, count: 2, box: ['survivor', 'bronze'] } },
-      { name: 'Boss’s Day', tease: 'Bosses can drop better boxes, all day.', viewers: 2.4, xp: 1.5, levels: 3, danger: 3, holds: 1.25, hits: 1.5, bossBetter: 3, better: .4,
+      { name: 'Boss’s Day', tease: 'Bosses can drop better boxes, all day.', viewers: 2.4, xp: 1.5, levels: 3, danger: 3, holds: 1.18, hits: 1.35, bossBetter: 3, better: .4,
         say: 'It’s Boss’s Day again. Yes, again. They voted for it. They’re the only ones who get a vote.',
         request: { text: 'Beat a boss', when: 'boss.beaten', box: ['survivor', 'bronze'] } },
-      { name: 'Visitors From the City', tease: 'Floor 3’s creatures get lost and end up here.', viewers: 3, xp: 1.7, levels: 4, danger: 3, holds: 1.35, hits: 1.65, dare: .04, hunted: .75, fakes: 1.1, guests: { street_urchin: 7, circus_lemur: 8, clown: 9, ruin_flocker: 6 }, drops: .04, better: .7,
+      { name: 'Visitors From the City', tease: 'Floor 3’s creatures get lost and end up here.', viewers: 3, xp: 1.7, levels: 4, danger: 3, holds: 1.25, hits: 1.45, dare: .04, hunted: .75, fakes: 1.1, guests: { street_urchin: 7, circus_lemur: 8, clown: 9, ruin_flocker: 6 }, drops: .04, better: .7,
         say: 'A coach party from Floor 3. They’re lost, they’re cross, and one of them is a clown. Isn’t one of them always a clown.',
         request: { text: 'Beat 2 visitors from Floor 3', when: 'fight.won', if: { monster: ['street_urchin', 'circus_lemur', 'clown', 'ruin_flocker'] }, count: 2, box: ['survivor', 'bronze'] } },
-      { name: 'Everything Must Go', tease: 'A new boss is clearing the floor, room by room.', viewers: 4, xp: 1.9, levels: 5, danger: 4, holds: 1.5, hits: 1.85, dare: .06, hunted: .7, quick: 1.03, fakes: 1.15, drops: .06, better: .7, sky: .35,
+      { name: 'Everything Must Go', tease: 'A new boss is clearing the floor, room by room.', viewers: 4, xp: 1.9, levels: 5, danger: 4, holds: 1.35, hits: 1.59, dare: .06, hunted: .7, quick: 1.03, fakes: 1.15, drops: .06, better: .7, sky: .35,
         say: 'The removal firm’s here. They’re taking the furniture. Then the walls. You’re on the list. You’re under “lamps”.',
         request: { text: 'Win 2 fights with 2 perfect hits each', when: 'fight.won', if: { perfects: '>=2' }, count: 2, box: ['survivor', 'silver'] } },
-      { name: 'The Finale', tease: 'Everybody is watching. The best boxes, and the worst monsters.', viewers: 8, xp: 2, gold: 1.5, levels: 6, danger: 5, holds: 1.7, hits: 2.1, dare: .1, hunted: .6, quick: 1.05, fakes: 1.25, bossBetter: 3, drops: .1, better: 1, shake: true, sky: .7,
+      { name: 'The Finale', tease: 'Everybody is watching. The best boxes, and the worst monsters.', viewers: 8, xp: 2, gold: 1.5, levels: 6, danger: 5, holds: 1.49, hits: 1.77, dare: .1, hunted: .6, quick: 1.05, fakes: 1.25, bossBetter: 3, drops: .1, better: 1, shake: true, sky: .7,
         say: 'Finale number two! Bigger! Darker! Structurally much worse! If you’ve got a last word, save it, I’ll want it for the trailer.',
         request: { text: 'Give them a show: win 5 fights', when: 'fight.won', count: 5, box: ['survivor', 'silver'] } },
     ],

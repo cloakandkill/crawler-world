@@ -13,11 +13,13 @@ reload the game.
 | change who chases you, sneaking, running away | `content/tempers.js`, `content/stealth.js` | [Tempers and sneaking](TEMPERS.md) |
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
+| change how rare each tier is, see which item is which tier | `content/loot-boxes.js`, `content/fan-box.js` | [Loot odds](LOOT-ODDS.md) |
 | change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
 | change the fight screen: Run, Magic and Bag, sizes, words | `content/fight-screen.js` | [Fight screen](FIGHT-SCREEN.md) |
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
 | change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
 | change how big things on the map are, or how much room they need | `content/map-things.js` | [Things on the map](MAP-THINGS.md) |
+| change how walking and tapping feel | `content/settings.js` | [Walking](WALKING.md) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
@@ -39,6 +41,7 @@ reload the game.
 | set up or update Firebase | `firebase-config.js`, `firebase/setup.html` | [Firebase](FIREBASE-SETUP.md) |
 | write what's new in an update | `content/patch-notes/` | [Patch notes](PATCH-NOTES.md) |
 | hook something new in  | | [Events, save and Safe Rooms](EVENTS.md) |
+| test anything: skip ahead, jump about, get any item, fight anyone | `content/devmode.js` | [Devmode](DEVMODE.md) |
 
 ## The three big choices
 At the top of `content/settings.js`, one line each:
@@ -62,12 +65,14 @@ At the top of `content/settings.js`, one line each:
 - Add `?flat=1` to the game's address for the **flat view**: what a device that can't draw 3D gets
   by itself. Same game, plainer picture. Its sharpness, speed and first line are in
   `content/settings.js` under `graphics.flat`; the drawing is `js/view/flat.js`.
-- Add to the game's address: `?town=demo` for a made-up town, `?at=48.8584,2.2945` to start
+- Add to the game's address: `?town=demo`, `?town=old` or `?town=bridges` for a made-up town, `?at=48.8584,2.2945` to start
   anywhere, `?fresh=1` to start over (this **wipes the save on that phone**).
 
 ## Check your work
 `node tools/check.mjs` finds misspelled monsters, missing looks and models, floors nobody can
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
+
+`node tools/tap_test.mjs` measures how smooth tap to walk is ([Walking](WALKING.md)).
 
 `node tools/walk_test.mjs` plays ten-minute walks and counts how often you're chased (`--walks 6` for a quick look).
 

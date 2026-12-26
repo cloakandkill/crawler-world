@@ -33,7 +33,10 @@
      Leave chance out and set `shop: true` for something only a shop has.
    Where it turns up (weapons and armour, both optional):
      floor: 2          not in boxes before Floor 2
-     tier: 'gold'      only ever comes out at this tier or higher
+     tier: 'gold'      only ever comes out at this tier or higher. Without it: Bronze.
+                       Plain things are Bronze, handy or slightly magic ones Silver, the
+                       books' enchanted pieces Gold, and what they only gave in a Platinum
+                       Box is Platinum. The whole list: docs/LOOT-ODDS.md
    `model` is a file in models/props (recipes: tools/models/gear.py), `main`
    its colour. The metal parts take the colour of the tier.
    Never rename or delete an id: somebody may have one in their bag.
@@ -134,7 +137,7 @@ const ITEMS = {
       ],
     },
     goblin_dynamite: {
-      name: 'Goblin Dynamite', power: 5.5, model: 'goblin_dynamite', ammo: 'dynamite_stick', boom: true, icon: 'bomb', swing: 'throw',
+      name: 'Goblin Dynamite', power: 5.5, model: 'goblin_dynamite', ammo: 'dynamite_stick', boom: true, icon: 'bomb', swing: 'throw', tier: 'silver',
       about: 'Three sticks and an alarm clock. The clock is just so it feels like a plan.',
       hold: [[0, -.04, .05], [.5, 0, 0], .68],
       moves: [
@@ -164,7 +167,7 @@ const ITEMS = {
       ],
     },
     shade_gnoll_baton: {
-      name: 'Shade Gnoll Telescoping Baton', power: 6, model: 'gnoll_baton', icon: 'poker', swing: 'overhead', tier: 'gold',
+      name: 'Shade Gnoll Telescoping Baton', power: 6, model: 'gnoll_baton', icon: 'poker', swing: 'overhead', tier: 'platinum',
       about: 'It goes shink. Honestly, that’s most of the appeal.',
       moves: [
         { id: 'shink', name: 'Shink', hurts: 1.1, ring: .95, rest: 0, stun: .12, about: 'Say it with me' },
@@ -200,7 +203,7 @@ const ITEMS = {
       ],
     },
     selfie_stick_of_reach: {
-      name: 'Selfie Stick of Reach', power: 4.5, stats: { charisma: 1 }, model: 'selfie_stick', icon: 'spear', swing: 'thrust',
+      name: 'Selfie Stick of Reach', power: 4.5, stats: { charisma: 1 }, model: 'selfie_stick', icon: 'spear', swing: 'thrust', tier: 'silver',
       about: 'Extends to two metres. Keeps danger at arm’s length and in frame.',
       moves: [
         { id: 'poke', name: 'Poke', hurts: 1.05, ring: .95, rest: 0, guard: .15, about: 'From over here' },
@@ -245,8 +248,8 @@ const ITEMS = {
     bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', garment: 'cape', armour: 2.5, stats: { charisma: 1 }, model: 'bin_bag_cape', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
     dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', garment: 'pack', armour: 4, stats: { intelligence: 1 }, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
     fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', garment: 'gloves', armour: 2.5, stats: { dexterity: 1 }, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
-    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', garment: 'gloves', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', about: 'Elbow length, for elbow jobs.' },
-    gnoll_shield: { effects: ['hedgehog:.5'], name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', garment: 'shield', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'gold', wear: [[.1, -.16, .03], [0, 1.25, .35], .6], about: 'For keeping crowds back. You’re the one with the shield now.' },
+    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', garment: 'gloves', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', tier: 'silver', about: 'Elbow length, for elbow jobs.' },
+    gnoll_shield: { effects: ['hedgehog:.5'], name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', garment: 'shield', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'platinum', wear: [[.1, -.16, .03], [0, 1.25, .35], .6], about: 'For keeping crowds back. You’re the one with the shield now.' },
     /* legs */
     wellies:     { name: 'Rubber Boots', slot: 'legs', garment: 'boots', armour: 2, stats: { constitution: 1 }, model: 'boot', main: '#3f9a4a', icon: 'foot', about: 'Waterproof. Bloodproof. Dignity gets in at the top.' },
     bath_slippers: { name: 'Hotel Slippers', slot: 'legs', garment: 'slippers', armour: 1.5, stats: { dexterity: 1 }, model: 'slipper', main: '#fff2dc', icon: 'foot', about: 'Property of a hotel that isn’t there any more.' },
@@ -261,11 +264,11 @@ const ITEMS = {
     mood_ring:   { name: 'Mood Ring', slot: 'extra', garment: 'ring', bone: 'handR', armour: .6, stats: { intelligence: 1 }, model: 'toe_ring', main: '#4ac8a0', wear: [[-.02, -.1, .02], [0, 0, 0], .2], icon: 'spark', about: 'It’s gone black. It was sold as black. It’s fine.' },
   },
   snacks: {
-    flat_cola:   { name: 'Flat Cola', heals: .4, icon: 'can', colour: '#d8433c', chance: { bronze: 6, silver: 5, gold: 3 }, about: 'Gives back 40% of your health and none of the fizz.' },
-    crawler_biscuit: { name: 'Crawler Biscuit', heals: .25, icon: 'biscuit', colour: '#d8a860', chance: { bronze: 5, silver: 3, gold: 1 }, about: 'A quarter of your health. Tastes of cupboard.' },
-    healing_potion: { name: 'Standard Healing Potion', heals: .7, icon: 'potion', colour: '#ff2b7c', chance: { bronze: 1.5, silver: 3, gold: 4 }, about: 'Gives back 70%. The “Standard” is doing a lot of work.' },
-    mana_potion: { name: 'Mana Potion', mana: .7, icon: 'potion', colour: '#a467ff', chance: { bronze: 1, silver: 2, gold: 2 }, about: 'Gives back 70% of your mana. Your tongue stays purple till Thursday.', verb: 'Drink' },
-    flapjack:    { name: 'Emergency Flapjack', heals: 1, icon: 'bar', colour: '#e0a040', chance: { bronze: 1.5, silver: 2, gold: 4 }, about: 'Full health. Found behind a radiator.' },
+    flat_cola:   { name: 'Flat Cola', heals: .4, icon: 'can', colour: '#d8433c', chance: { bronze: 5, silver: 4, gold: 2 }, about: 'Gives back 40% of your health and none of the fizz.' },
+    crawler_biscuit: { name: 'Crawler Biscuit', heals: .25, icon: 'biscuit', colour: '#d8a860', chance: { bronze: 6, silver: 3, gold: 1 }, about: 'A quarter of your health. Tastes of cupboard.' },
+    healing_potion: { name: 'Standard Healing Potion', heals: .7, icon: 'potion', colour: '#ff2b7c', chance: { bronze: 2.5, silver: 4, gold: 4 }, about: 'Gives back 70%. The “Standard” is doing a lot of work.' },
+    mana_potion: { name: 'Mana Potion', mana: .7, icon: 'potion', colour: '#a467ff', chance: { bronze: 1.5, silver: 3, gold: 3 }, about: 'Gives back 70% of your mana. Your tongue stays purple till Thursday.', verb: 'Drink' },
+    flapjack:    { name: 'Emergency Flapjack', heals: 1, icon: 'bar', colour: '#e0a040', chance: { bronze: .2, silver: 1, gold: 4 }, about: 'Full health. Found behind a radiator.' },
   },
   slots: { head: 'Head', body: 'Body', back: 'Back', hands: 'Hands', legs: 'Legs', extra: 'Extra' },
 };

@@ -59,7 +59,7 @@ squeakers: { name: 'The Squeakers', slot: 'legs', from: 'ours', tier: 'gold', ef
 ```
 | Word | Meaning |
 |---|---|
-| `find` | from which floor, and whose box. Its boss's box holds one of ours about one time in three, and for certain by the fifth. Without a boss it can be in any box, rarely |
+| `find` | from which floor, and whose box. Its boss's box holds one of ours about one time in seven, and for certain by the seventh. (Rare on purpose: these are Gold or better, and Bronze is what you get. The odds of everything else: LOOT-ODDS.md.) Without a boss it can be in any box, rarely |
 | `play` | one line on how to use it, shown on its card |
 | `cursed: true` | won't come off until a Safe Room keeper lifts the curse (free, tab **Curses**) |
 | `fleeting: true` | turns to dust when taken off |

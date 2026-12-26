@@ -25,5 +25,5 @@ export default {
     'floor.cleared': { base: 1200 },
     'wall.crossed':  { base: 15 },
   },
-  patronBoxAt: [[1000, 'bronze'], [5000, 'silver'], [15000, 'gold']],   // once per mark on each floor
+  patronBoxAt: [[1000, 'bronze'], [5000, 'bronze'], [15000, 'silver'], [50000, 'gold']],   // once per mark on each floor
 };

@@ -77,7 +77,7 @@ export default {
   /* ---------- unique pieces (content/uniques.js): the chance that a box holds one ---------- */
   uniques: {
     box:  { bronze: .004, silver: .012, gold: .04, platinum: .08, legendary: .15, celestial: .25 },   // in any box: one that could turn up on this floor
-    boss: { ours: .3, books: .06, sureAfter: 5 },   // in the box of the boss it belongs to: the chance for one of ours, for one of the books', and after how many of that boss's boxes without one of ours it's certain
+    boss: { ours: .15, books: .04, sureAfter: 7 },   // in the box of the boss it belongs to: the chance for one of ours, for one of the books', and after how many of that boss's boxes without one of ours it's certain
     booksShare: .25,                                // of the ones in any box, how many are the books' own
   },
 };
