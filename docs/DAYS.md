@@ -48,20 +48,18 @@ people do this on real streets.
 - If you arrive stronger than a floor expects, its monsters come up to meet you, a little (`followsUpTo`).
 
 ## Is staying worth it?
-`node tools/balance_days.mjs` plays 16 days with the game's own rules, for ten minutes a day and for two hours. December 25, 2026:
+`node tools/balance_days.mjs` plays 16 days with the game's own rules, for ten minutes a day and for two hours. December 26, 2026:
 
-| After 16 days | Level | Strength | Gear | Boxes | Most viewers |
-|---|---|---|---|---|---|
-| **Before this (after 15 days):** 10 minutes a day, leaves at once | 36 | | 212 | 78 | 5,400 |
-| **Before this (after 15 days):** 10 minutes a day, stays | 23 | | 174 | 88 | 5,800 |
-| **Now:** 10 minutes a day, leaves at once | 24 | 489 | 127 | 62 | 8,700 |
-| **Now:** 10 minutes a day, stays | 25 | 557 | 156 | 94 | 22,600 |
-| **Now:** 2 hours a day, leaves at once | 30 | 787 | 165 | 76 | 5,500 |
-| **Now:** 2 hours a day, stays | 31 | 861 | 196 | 155 | 24,000 |
-| **Now:** 2 hours a day, stays and sleeps ahead | 34 | 1,043 | 211 | 142 | 25,100 |
+| After 16 days | Level | Strength | Gear | Boxes | Followers | Most viewers |
+|---|---|---|---|---|---|---|
+| 10 minutes a day, leaves at once | 14 | 188 | 88 | 46 | 6,900 | 16,700 |
+| 10 minutes a day, stays | 14 | 195 | 105 | 68 | 14,500 | 28,500 |
+| 2 hours a day, leaves at once | 15 | 193 | 96 | 97 | 85,000 | 19,500 |
+| 2 hours a day, stays | 15 | 233 | 129 | 155 | 185,000 | 27,800 |
+| 2 hours a day, stays and sleeps ahead | 21 | 404 | 148 | 140 | 133,000 | 27,600 |
 
-(“Now” counted again after boxes went mostly Bronze, [LOOT-ODDS.md](LOOT-ODDS.md).) Strength is damage times health. In the first week somebody who rushes down is still a few levels ahead, because deeper monsters are worth more;
-by the end of Floor 2 the one who stayed has passed them. Its players tap well and never chat, so go by the differences.
+Strength is damage times health. Since December 26 levels follow the days you play ([Leveling pace](PACE.md)), so rushing down no longer gives any.
+Whoever stays ends about level, and ahead in gear, boxes, viewers and followers. These players tap well and never chat, so go by the differences.
 
 ## From the books, and what's ours
 - **Books:** a timer on every floor, those who go down early miss the training, the audience grows enormously by a floor's end, sleeping in Safe Rooms. (Chapter summaries on supersummary.com and tvtropes.org, read December 2026.)
