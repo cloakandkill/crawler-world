@@ -10,7 +10,7 @@ const h = makeHero(look, worn, { detail: 'map' });   scene.add(h);   playAnim(h,
 | | |
 |---|---|
 | `look` | a look, or the id of a ready-made hero (`'nan'`). Nonsense gives a plain hero, never an error |
-| `worn` | gear: `{ weapon, head, body, back, hands }`, each `{ item, tier }` or null |
+| `worn` | gear: `{ weapon, head, body, back, hands, legs, extra }`, each `{ item, tier }` or null |
 | `detail` | `'near'` menus and fights, `'map'` you on the map, `'far'` other players |
 | `setLook(h, look)` | dress it anew in place. `wear(h, worn)`: gear only |
 | `mood(h, 'win', 2)` | its face for 2 seconds: `calm blink fight shout hurt win` |
@@ -38,6 +38,10 @@ Three lists: where, how it's turned, how big. `[[x, y, z], [turn, turn, turn], s
 | body | the breastbone |
 | back | between the shoulder blades |
 | hands | each hand, or one forearm with `arm: 'L'` (shields) |
+| legs | each foot, or each shin with `on: 'shin'` (pads) |
+| extra | the bone it names: `bone: 'belt'`, `chest`, `neck`, `handL`, `shinR` … |
+
+`garment` says what kind of clothing a piece is (`plate`, `jacket`, `boots` …; the list is at the top of `content/items.js`), for deciding what it replaces.
 
 `hides: ['hair']` or `['hair', 'glasses']` on a helmet hides those. `twoHands: true` closes the left fist too.
 Thick clothes push body and back gear outwards by themselves. Look at it:
@@ -55,6 +59,7 @@ node tools/hero/shot.mjs --gear railing_spear+cone_helm,duvet_cape
 | `hair.py` | the hairstyles |
 | `bits.py`, `hats.py`, `hats2.py`, `beards.py`, `extras.py` | helpers (lumps, turned things, straps, plates) · hats · beards · glasses, bags, belts |
 | `make_hero.py` | builds them: all, or just the names you give it |
+| `gear.mjs` | gear and magic looks on a hero, drawn without a graphics card |
 | `pics.mjs`, `shot.mjs` | the little pictures for the screen · pictures for you |
 
 - A recipe is one function with `@piece` above it. Its name is the file's name.

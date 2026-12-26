@@ -55,6 +55,7 @@ At the top of `content/settings.js`, one line each:
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`backstage.html`](../backstage.html): the Backstage screen with made-up party members, and the corridor
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
+- [`magic.html`](../magic.html): every enchantment, drawback and one of a kind piece, on a walking hero, with the Bag beside it
 - [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth
 - [`customize.html`](../customize.html): the Customize screen with everything unlocked. It saves nothing. `customize.html?first` shows it as new players see it
