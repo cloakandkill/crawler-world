@@ -42,8 +42,8 @@ export function noticeable() {
   return { seen: seen * quiet, heard: ME.moving ? heard * quiet : 0 };   // moving or not. Never how fast
 }
 /* can one spot be seen from another? Walls block it; in a town, houses do */
-const clearAt = (x, z) => (WM.maze ? WM.clearance(x, z) < 2.5 || WM.isOpen(x, z) : WM.free(x, z));
-export function inSight(ax, az, bx, bz) { const d = dist(ax, az, bx, bz), n = Math.min(18, Math.ceil(d / 5)); for (let i = 1; i < n; i++) if (!clearAt(ax + (bx - ax) * i / n, az + (bz - az) * i / n)) return false; return true; }
+const clearAt = (x, z) => (WM.maze ? !WM.solidAt(x, z) : WM.free(x, z));
+export function inSight(ax, az, bx, bz) { const d = dist(ax, az, bx, bz), n = Math.min(45, Math.ceil(d / 2)); for (let i = 1; i < n; i++) if (!clearAt(ax + (bx - ax) * i / n, az + (bz - az) * i / n)) return false; return true; }
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /* 0 = nothing, 1 = sees you clearly, in between = hears you */
 function perceive(m, T, d, me) {
