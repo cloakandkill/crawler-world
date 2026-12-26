@@ -4,7 +4,7 @@
    The drawing is in js/ui/mapscreen.js. Other players are never on this
    map, whatever they've chosen: that's what js/social/onmap.js is for.
    ===================================================================== */
-import MAPS from '../../content/maps.js'; import MONSTERS from '../../content/monsters.js'; import { S, save, extra } from '../core/save.js'; import { on, emit } from '../core/events.js'; import { FL } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { around, squaresIn } from '../map/places.js'; import { whoIs, backIn, roomFor } from '../rules/bosses.js'; import { nameOf } from '../rules/settlements.js'; import { metresBetween, dist } from '../util.js'; import { fx } from './gifts.js';
+import MAPS from '../../content/maps.js'; import MONSTERS from '../../content/monsters.js'; import { S, save, extra } from '../core/save.js'; import { on, emit } from '../core/events.js'; import { FL, stairsMayStand } from '../floor.js'; import { ME } from '../walk.js'; import { WM } from '../map/worldmap.js'; import { around, squaresIn } from '../map/places.js'; import { whoIs, backIn, roomFor } from '../rules/bosses.js'; import { nameOf } from '../rules/settlements.js'; import { metresBetween, dist } from '../util.js'; import { fx } from './gifts.js';
 const D = MAPS.screen, MILE = 1609.34, LATM = 110850, lonM = (lat) => 111320 * Math.cos(lat * Math.PI / 180), KINDS = Object.keys(MAPS.maps), RANK = ['neighbourhood', 'borough', 'city', 'province', 'country', 'floor'];
 export const widthOf = (kind) => MAPS.maps[kind].miles * MILE;
 export const boxAt = (lat, lon, across) => { const a = across / 2 / LATM, o = across / 2 / lonM(lat); return { s: lat - a, n: lat + a, w: lon - o, e: lon + o }; };
@@ -64,7 +64,7 @@ export function pins(view, wide) {
   for (const c of cs) {
     if (!touch(c.box, view)) continue; const b = { s: Math.max(c.box.s, view.s), n: Math.min(c.box.n, view.n), w: Math.max(c.box.w, view.w), e: Math.min(c.box.e, view.e) }, stars = c.shows.includes('stars');
     if (c.shows.includes('places') && wide < 9000) {
-      const st = d.stairwells ? squaresIn('stairwell', d.stairwells.everyMetres, b, S.floor.seed).filter((p) => p.exact && apart(p, first, 70)) : []; for (const p of st) if (far(p) && inBox(c.box, p.lat, p.lon)) put({ id: p.key, kind: 'stairwell', name: 'Stairwell', lat: p.lat, lon: p.lon, exact: true, open: !!S.beaten[d.number] });
+      const st = d.stairwells ? squaresIn('stairwell', d.stairwells.everyMetres, b, S.floor.seed).filter((p) => p.exact && stairsMayStand(p)) : []; for (const p of st) if (far(p) && inBox(c.box, p.lat, p.lon)) put({ id: p.key, kind: 'stairwell', name: 'Stairwell', lat: p.lat, lon: p.lon, exact: true, open: !!S.beaten[d.number] });
       if (d.safeRooms) for (const p of squaresIn('safeRoom', d.safeRooms.everyMetres, b)) if (p.exact && far(p) && inBox(c.box, p.lat, p.lon) && apart(p, first, 90) && st.every((q) => apart(p, q, 35))) put({ id: p.key, kind: 'safeRoom', name: 'Safe Room', lat: p.lat, lon: p.lon, exact: true });
       const t = FL.rules.find((x) => x.use === 'settlements'); if (t) for (const p of squaresIn('settlement', t.everyMetres, b)) if (p.exact && far(p) && inBox(c.box, p.lat, p.lon)) put({ id: p.key, kind: 'settlement', name: nameOf(t, p.key), lat: p.lat, lon: p.lon, exact: true });
     }
@@ -73,7 +73,7 @@ export function pins(view, wide) {
       for (const p of squaresIn(o.kind, o.everyMetres, b, S.floor.seed)) { if (!inBox(c.box, p.lat, p.lon) || (!stars && !p.exact)) continue; const back = backIn(o, p.key), t = whoIs(o, p.key); if (!back && near(p.lat, p.lon) < 380) continue; put(boss(t, { id: p.key, lat: p.lat, lon: p.lon, exact: p.exact, back, lair: p.key })); }
     }
     /* the one that sits on every Stairwell */
-    if (d.boss && d.stairwells && wide <= D.smallFrom && (stars || c.shows.includes('bosses')) && !S.beaten[d.number]) for (const p of squaresIn('stairwell', d.stairwells.everyMetres, b, S.floor.seed)) { if (had.has('b:' + p.key) || !inBox(c.box, p.lat, p.lon) || (!stars && !p.exact) || near(p.lat, p.lon) < 600) continue; put(boss(d.boss, { id: 'b:' + p.key, lat: p.lat + 13 / LATM, lon: p.lon, exact: p.exact })); }
+    if (d.boss && d.stairwells && wide <= D.smallFrom && (stars || c.shows.includes('bosses')) && !S.beaten[d.number]) for (const p of squaresIn('stairwell', d.stairwells.everyMetres, b, S.floor.seed)) { if (had.has('b:' + p.key) || !stairsMayStand(p) || !inBox(c.box, p.lat, p.lon) || (!stars && !p.exact) || near(p.lat, p.lon) < 600) continue; put(boss(d.boss, { id: 'b:' + p.key, lat: p.lat + 13 / LATM, lon: p.lon, exact: p.exact })); }
   }
   return out;
 }

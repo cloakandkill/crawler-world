@@ -63,6 +63,7 @@ export default {
     wobblePixels: 14,           // a finger that moves less than this is still a tap
     tapSeconds: .7,             // and it must lift again within this time
     fingerPixels: 34,           // a tap this close to a small monster means the monster. Bigger things count their own size
+    labelPixels: 6,             // a tap this close beside a name tag still means the tag
     farMetres: 400,             // a tap on the sky or far away walks this far that way
   },
 
