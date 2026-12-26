@@ -27,7 +27,7 @@ Tabs, sorting, quick slots and selling prices are in **`content/bag.js`**; the w
   change one; **Fill for me** goes back to that.
 
 ## Add something
-**A tab:** a line in `tabs`. `show` can be `gear`, `new`, `loved`, `junk`, `snacks`, `weapon`, `head`, `body`, `back`, `hands`, `legs` or `extra`.
+**A tab:** a line in `tabs`. `show` can be `gear`, `new`, `loved`, `junk`, `snacks`, `odd` (junk from Fan Boxes, [FAN-BOXES.md](FAN-BOXES.md)), `weapon`, `head`, `body`, `back`, `hands`, `legs` or `extra`.
 ```js
 { id: 'hats', name: 'Hats', show: 'head' },
 ```

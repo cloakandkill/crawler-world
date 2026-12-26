@@ -35,6 +35,7 @@ export default {
     { id: 'legs', name: 'Legs', show: 'legs' },
     { id: 'extra', name: 'Extras', show: 'extra' },
     { id: 'snacks', name: 'Snacks', show: 'snacks' },
+    { id: 'odd', name: 'Odd things', show: 'odd', hideEmpty: true },
     { id: 'loved', name: 'Favorites', show: 'loved', hideEmpty: true },
     { id: 'junk', name: 'Worthless garbage', show: 'junk', hideEmpty: true },
   ],

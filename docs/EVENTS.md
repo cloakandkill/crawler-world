@@ -42,7 +42,8 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `level.up` | `level` |
 | `achievement.earned` | `id`, `name` |
 | `loot.earned` | `box`, `tier`, `why` |
-| `loot.opened` | `box`, `tier`, `items` (how many) |
+| `loot.opened` | `box`, `tier`, `items` (how many), and for a Fan Box `mood`: why it won, `need`, `troll` or `whim` |
+| `oddment.gained`, `oddment.used`, `oddment.sold` | `id`, `item` (its name) · the same · the same and `gold` ([FAN-BOXES.md](FAN-BOXES.md)) |
 | `gear.equipped` | `item`, `id`, `tier`, `slot`, `magic` (`rolled`, `you`, `ours`, `books` or empty), `cursed`, `catches` (how many drawbacks you wear now) |
 | `magic.found` | an enchanted thing came out of a box: `item`, `id`, `tier`, `kind` (`rolled`, `you`, `ours` or `books`), `wild`, `catches` ([MAGIC-GEAR.md](MAGIC-GEAR.md)) |
 | `curse.lifted`, `gear.dust` | `item`, `id` (a keeper took a curse off · a piece that doesn't survive being taken off) |

@@ -77,7 +77,7 @@ export function publish(force = false) {
   const m = H()?.me(); if (!F.on || !m || now() - cardFail < 6e4) return;
   const s = store(), name = clean(m.name, 14) || 'Crawler', g = F.guild && F.guild.ids.includes(F.UID) ? F.guild : null;
   const c = { name, nl: name.toLowerCase(), code: String(m.code), level: clamp(num(m.level, 1), 1, 999), floor: clamp(num(m.floor), 0, 18), views: Math.max(0, num(m.viewers)),
-    look: m.look || null, fav: s.fav.filter((u) => u !== F.UID).slice(0, D.favorites.each), gid: g ? F.guildId : '', gn: g ? g.name : '', cls: clean(m.cls || '', 30), vote: num(s.vote?.end ? Math.floor(s.vote.end / 6e4) : 0), v: 1 };
+    look: m.look || null, fav: s.fav.filter((u) => u !== F.UID).slice(0, D.favorites.each), gid: g ? F.guildId : '', gn: g ? g.name : '', cls: clean(m.cls || '', 30), vote: 0, v: 1 };   // vote: Fan Boxes have no votes by friends any more, but older copies of the game still look here
   if (!/^[A-Z0-9]{6}$/.test(c.code)) return;
   const quiet = { ...c, views: 0 }, key = JSON.stringify(quiet), beat = D.friends.heartbeatMinutes * 6e4 - 5e3;
   if (key === lastCard && !(force && now() - lastCardAt > beat)) return;

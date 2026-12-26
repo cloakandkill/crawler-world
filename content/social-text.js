@@ -13,7 +13,7 @@ export const TEXT = {
   "seen.now": "Playing now", "seen.hour": "Here in the last hour", "seen.today": "Here today", "seen.week": "Here this week", "seen.long": "Not seen lately",
   "needsAccount.title": "Off air", "needsAccount.text": "Friends, parties and guilds need an account. Sign in from Menu, then come back.",
 
-  /* joining the game: account, name, gold, Fan Boxes, Safe Rooms */
+  /* joining the game: account, name, gold, Safe Rooms */
   "account": "Account", "account.none": "Sign in for friends and guilds", "account.guest": "Guest. Add Google or an email to keep it", "account.in": "Signed in with {how}", "account.offline": "Offline right now",
   "name": "Your crawler name", "name.ask": "What do we call you?", "name.note": "The audience needs something to chant. Friends see this name.", "name.hint": "2 to 14 letters", "name.yes": "Put it in lights", "name.short": "Two letters at least.", "name.saved": "You're {name} now.",
   "title.fine": "Walking uses your location. Other players see you only if you say so. Look up while you play.",
@@ -21,7 +21,7 @@ export const TEXT = {
   "connecting": "Finding your seat…", "offline.start": "Couldn't reach the online part. You're playing on this phone for now.",
   "cloud.about": "level {level}, floor {floor}", "cloud.new": "a brand new game", "cloud.loaded": "Your online game is here.",
   "gold.got": "+{n} gold", "gold.about": "gold, for food, guilds and trades", "perk.xp": "+{n} XP from your party and guild",
-  "fan.open": "A Fan Box! Your friends are voting on it.", "fan.nobody": "There's a Fan Box waiting. It needs a friend to vote. Tap Social.",
+ 
   "room.guild": "Hall, vault and gear chest. It's behind the spare door in every Safe Room", "room.door": "Guild hall", "room.none": "The guild desk", "room.noneNote": "Buy a charter, or find a guild to join",
 
   /* tabs */
@@ -110,6 +110,4 @@ export const TEXT = {
   "duel.end.win": "{name} would like a rematch", "duel.end.left": "{name} gave up", "duel.end.lose": "{name} is already bowing", "duel.end.draw": "You and {name} fell over together", "duel.end.quit": "{name} takes this one", "duel.end.gone": "{name}'s phone went quiet. It doesn't count", "duel.got": "Duel: {got}", "duel.glory": "No more prizes today. That one was for the glory.", "duel.record": "Duels: you won {won}, they won {lost}",
   "raid.call": "{name} is fighting {boss}", "raid.level": "Level {n}. Join in from where you are.", "raid.join": "Join", "raid.no": "Not now", "raid.over": "That fight is over.", "raid.joined": "{name} joins in! It got tougher too", "raid.with": "With {names}", "raid.open": "Your party can join in", "raid.down": "{name} is out of the fight.", "raid.fell": "You're out, but your party can still finish it.", "raid.finished": "Your party beat {boss}. Your share: {got}",
 
-  /* Fan Box votes */
-  "vote.title": "Fan Box vote", "vote.for": "{name} needs your vote", "vote.left": "{time} left", "vote.mine": "Your fans are choosing", "vote.votes": "{n} votes", "vote.note": "When time is up, the box waits for you in a Safe Room. A tie, or no votes, and the show picks.", "vote.sealed": "Your {box} is ready. Open it in a Safe Room.", "vote.asks": "{name} needs your vote on a Fan Box.", "vote.thanks": "Vote counted.", "vote.closed": "That vote has closed.", "vote.choose": "Vote",
 };

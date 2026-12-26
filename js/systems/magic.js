@@ -73,11 +73,11 @@ const canSit = (id, slot, d) => { const e = EFFECTS[id], only = ROLLS.onlyFor[id
 const clash = (id, have) => have.includes(id) || ROLLS.notTogether.some((l) => l.includes(id) && l.some((x) => have.includes(x)));
 const word = (id, k) => (k === 1 || EFFECTS[id].catch ? id : `${id}:${Math.round(k * 20) / 20}`);
 /* the enchantments for one piece: { fx, wild } or null. Pure: the checker calls it thousands of times */
-export function rollFx({ item, tier, boss = false, wants = null, always = false, strength = 1 }, rnd = Math.random) {
+export function rollFx({ item, tier, boss = false, wants = null, catches: withCatch = null, always = false, strength = 1 }, rnd = Math.random) {
   const T = ROLLS.tiers[tier], d = defOf({ item }), slot = ITEMS.weapons[item] ? 'weapon' : d.slot; if (!T || d.unique || (!always && rnd() > T.magic * (boss ? ROLLS.boss.magic : 1))) return null;
   const wild = rnd() < ROLLS.wild.chance, ids = Object.keys(EFFECTS).filter((id) => canSit(id, slot, d)), have = [...(d.effects || []).map((w) => w.split(':')[0])]; let n = 1, q = rnd(); for (const p of T.powers) { if (q < p) break; q -= p; n++; } n = Math.min(n, T.powers.length) + (wild ? 1 : 0); let nCatch = (rnd() < T.catch ? 1 : 0) + (wild ? 1 : 0);
   const pw = [], ct = []; const add = (list, from) => { const l = from.filter((id) => !clash(id, have)); if (!l.length) return false; const id = pickOne(l, rnd); have.push(id); list.push(id); return true; };
-  if (wants) add(pw, wants.filter((id) => EFFECTS[id] && !EFFECTS[id].only)); while (pw.length < n && add(pw, ids.filter((id) => !EFFECTS[id].catch))); while (nCatch-- > 0 && add(ct, ids.filter((id) => EFFECTS[id].catch)));
+  if (wants) add(pw, wants.filter((id) => EFFECTS[id] && !EFFECTS[id].only)); if (withCatch && add(ct, withCatch.filter((id) => EFFECTS[id]?.catch))) nCatch = wild ? 1 : 0; while (pw.length < n && add(pw, ids.filter((id) => !EFFECTS[id].catch))); while (nCatch-- > 0 && add(ct, ids.filter((id) => EFFECTS[id].catch)));
   const pays = 1 + ct.reduce((a, id) => a + EFFECTS[id].catch, 0) * ROLLS.catchPays, base = pays * strength * (boss ? ROLLS.boss.strength : 1) * (wild ? ROLLS.wild.strength : 1);
   const fx = [...pw.map((id) => word(id, Math.min(ROLLS.most, base * (T.strength[0] + rnd() * (T.strength[1] - T.strength[0]))))), ...ct]; return fx.length ? { fx, wild } : null;
 }

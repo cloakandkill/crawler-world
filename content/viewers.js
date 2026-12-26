@@ -21,6 +21,7 @@ export default {
     'boss.near':     { base: 40 },
     'achievement.earned': { base: 150 },
     'loot.opened':   { base: 25 },
+    'oddment.used':  { base: 5 },
     'gear.tossed':   { base: 35 },
     'floor.cleared': { base: 1200 },
     'wall.crossed':  { base: 15 },

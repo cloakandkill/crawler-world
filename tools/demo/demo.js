@@ -25,7 +25,6 @@ window.HOST = {
   showItem: show, give: (r) => { const n = (v) => (Array.isArray(v) ? v[0] : v); if (r.gold) g.gold += n(r.gold); if (r.xp) g.xp += n(r.xp); save(); return [r.gold && n(r.gold) + ' gold', r.xp && n(r.xp) + ' experience', r.heal && 'full health', r.box && `${r.tier} ${r.box} box`].filter(Boolean).join(', '); },
   inSafeRoom: () => window.HOST.room, store: () => g.social, save, busy: () => false, toast: say, emit: (e, f) => ev.push([e, f]), badge: (n) => { document.getElementById('n').textContent = n || ''; },
   avatar: (look, size) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}"><rect width="40" height="40" fill="hsl(${+look?.c || 0} 70% 45%)"/><circle cx="20" cy="17" r="8" fill="#fff2d2" stroke="#0c080d" stroke-width="2.5"/><path d="M6 41c0-19 28-19 28 0z" fill="#0c080d"/></svg>`,
-  fanBox: (things, win) => things[win]?.k || 'Fan Box',
 };
 SOC.init(window.HOST); document.getElementById('nav').onclick = () => SOC.open(); window.SOC = SOC; window.GAME = g;
 if (Q.get('off') === null) {

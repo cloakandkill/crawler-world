@@ -28,7 +28,7 @@ const fill = {
   'trade.mostItems': whole(S.trade.mostItems, 'trade.mostItems', 1, 3),
   'duel.staleSeconds': whole(S.duel.staleSeconds, 'duel.staleSeconds', 45, 600),
   'raid.staleSeconds': whole(S.raid.staleSeconds, 'raid.staleSeconds', 45, 600),
-  'votes.options': whole(S.votes.options, 'votes.options', 2, 5),
+  'votes.options': '3',   // friends don't vote on Fan Boxes any more (content/fan-box.js). The rule for it is still published, does no harm, and stays the same until somebody takes it out of template.rules
   'guild.nameLeast': whole(G.nameLetters[0], 'guild nameLetters', 1, 10),
   'guild.nameMost': whole(G.nameLetters[1], 'guild nameLetters', 5, 40),
   'guild.mottoLetters': whole(G.mottoLetters, 'mottoLetters', 0, 200),

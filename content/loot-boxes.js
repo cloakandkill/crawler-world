@@ -72,8 +72,8 @@ export default {
         gold:   { items: 3, from: { weapon: 5, armour: 5, snack: 2 }, better: .1 },
       },
     },
-    fan: {                              // earned in content/fan-box.js. Your friends vote on what's in it, so this list is only for one that comes without a vote
-      name: 'Fan Box', about: 'Your friends voted. You can’t blame us.', luckyAfter: 99,
+    fan: {                              // what it holds, how often and why: content/fan-box.js. The lines here only say which tiers there are
+      name: 'Fan Box', about: 'The universe voted. You can’t blame us.', luckyAfter: 99,
       tiers: {
         bronze:    { items: 1, from: { weapon: 1, armour: 1 }, better: 0 },
         silver:    { items: 1, from: { weapon: 1, armour: 1 }, better: 0 },

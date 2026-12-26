@@ -1,0 +1,43 @@
+/* =====================================================================
+   ODD THINGS                                      guide: docs/FAN-BOXES.md
+   Junk. It comes out of Fan Boxes, sits in its own tab of the Bag, and does
+   nothing at all, proudly. A Safe Room keeper buys it.
+
+   name, about   about is one line, under 110 letters
+   icon, colour  a name from js/ui/icons.js, and what it's drawn in
+   use           what happens when you press Use: one of these lines, never the
+                 same twice running. Nothing real ever happens
+   verb          the word on that button, if it isn't "Use"
+   gold          what a keeper pays for one. Mostly 1 to 5
+   rare: true    about five times rarer than the others
+   Never rename or delete an id: somebody may own one.
+   ===================================================================== */
+export default {
+  left_sock:       { name: 'One Sock, Left', icon: 'foot', colour: '#a467ff', gold: 1, about: 'Still warm. Nobody has asked for it back, which is worse.', use: ['You put it on over the other sock. You are now slightly taller on one side.', 'It’s a right sock. The label lied.'] },
+  wet_leaf:        { name: 'A Wet Leaf', icon: 'drop', colour: '#3dbf6a', gold: 1, about: 'Finalist, Leaf of the Year. It came fourth.', use: ['You hold it up. The leaf holds up well.', 'It drips. You both look away.'] },
+  loyalty_card:    { name: 'Loyalty Card, Nine Stamps', icon: 'tape', colour: '#23e5e8', gold: 2, about: 'One stamp from a free coffee. The shop went flat with everything else.', use: ['You show it to a wall. The wall says the offer’s over.', 'Nine stamps. You count them again. Nine.'] },
+  smooth_pebble:   { name: 'A Perfectly Ordinary Pebble', icon: 'ball', colour: '#c9d6e8', gold: 1, about: 'It’s been checked. Twice. It’s a pebble.', use: ['Nothing. That’s how you know it’s real.', 'You warm it in your hand. It doesn’t say thank you.'] },
+  bent_fork:       { name: 'A Fork, Mostly', icon: 'poker', colour: '#c4d0e0', gold: 2, about: 'Three prongs point at dinner. The fourth has other plans.', use: ['You bend it back. It bends back back.', 'You stab the air. The air was asking for it.'] },
+  spare_key:       { name: 'Key to a Door That’s Gone', icon: 'key', colour: '#ffc42e', gold: 3, about: 'Opens 14 Marlow Crescent. There is no 14. There is no Crescent.', use: ['You turn it in the air. Somewhere, a very flat lock clicks.', 'It doesn’t open anything here. It doesn’t open anything anywhere.'] },
+  whistle:         { name: 'Whistle, Do Not Blow', icon: 'bell', colour: '#ff2b84', gold: 3, verb: 'Blow it', about: 'It says so on the side. In four alphabets.', use: ['You blow it. Far away, something blows one back.', 'It makes no sound. Every dog in the galaxy sits up.', 'Peep. That was all of it.'] },
+  apology_note:    { name: 'Somebody’s Apology', icon: 'heart', colour: '#ff6aa0', gold: 1, verb: 'Read it', about: 'It isn’t to you. You feel better anyway.', use: ['“Dear Keith.” It gets worse from there.', 'The last line is just the word “sorry”, eleven times, and then a drawing of a boat.'] },
+  half_magazine:   { name: 'Half a Magazine', icon: 'tape', colour: '#e8a23c', gold: 1, verb: 'Read it', about: 'The interview ends at “and that’s when I found out who”.', use: ['You find out nothing about who.', 'You do the quiz. You’re “Mostly C”. The answers are in the other half.'] },
+  single_glove:    { name: 'Glove Found on a Railing', icon: 'mitts', colour: '#23a5b8', gold: 1, about: 'It’s waving. Wave back. It’s only polite.', use: ['You put it back on a railing. It’s in your bag again. It likes you.', 'You wave with it. A glove waves back from a window. There’s no window.'] },
+  participation:   { name: 'Medal for Turning Up', icon: 'star', colour: '#ffcb3d', gold: 4, about: 'Four billion people got one. Yours has a spelling mistake.', use: ['You bite it. It’s chocolate. It’s old chocolate.', '“Congradulations.” You’re quite moved.'] },
+  broken_umbrella: { name: 'Umbrella, Inside Out', icon: 'cape', colour: '#5a6ae0', gold: 2, verb: 'Open it', about: 'Now it collects the rain. For later.', use: ['It opens inwards. There’s a smaller umbrella in it.', 'You open it indoors. The luck people make a note.'] },
+  soggy_biscuit:   { name: 'Biscuit From a Cup of Tea', icon: 'biscuit', colour: '#b5854a', gold: 1, verb: 'Look at it', about: 'Not food any more. Not not food.', use: ['It bends. Biscuits shouldn’t bend.', 'A bit falls off. You decide not to follow it.'] },
+  remote:          { name: 'A Remote Control', icon: 'bolt', colour: '#8c93b8', gold: 3, verb: 'Press a button', about: 'For what, it doesn’t say. One of the buttons is warm.', use: ['Three streets away, a garage opens.', 'The sky flickers to a cooking show, then back. You put the thing down.', 'Volume up. On what? You listen. On you.'] },
+  tiny_chair:      { name: 'A Very Small Chair', icon: 'sofa', colour: '#ff8a3d', gold: 4, verb: 'Offer a seat', about: 'Handmade. For whom, nobody will say.', use: ['You put it down. After a while it’s been sat in.', 'Somebody has left a very small newspaper on it.'] },
+  jar_of_air:      { name: 'Jar of Air From Upstairs', icon: 'jug', colour: '#8ff0e0', gold: 5, verb: 'Sniff it', about: 'Genuine surface air, from when there was one. Slightly cabbage.', use: ['It smells of buses. You didn’t know you missed buses.', 'You close it quickly. There isn’t much left.'] },
+  cat_poster:      { name: 'MISSING: Cat', icon: 'cat', colour: '#ffb71a', gold: 1, verb: 'Read it', about: 'The cat in the picture is holding a poster of you.', use: ['There’s a number to ring. It’s yours.', '“Answers to: nothing.” That’s all cats.'] },
+  ship_bottle:     { name: 'Ship in a Bottle', icon: 'anchor', colour: '#23e5e8', gold: 6, verb: 'Look inside', about: 'The crew would like a word.', use: ['Somebody very small runs up a very small flag. It isn’t a nice flag.', 'They’ve changed course. They’re heading for the cork.'] },
+  beige_paint:     { name: 'Paint Sample, “Quiet Beige”', icon: 'bag', colour: '#d8c8a8', gold: 1, verb: 'Try it on a wall', about: 'The other finalists were “Loud Beige” and “Beige, Again”.', use: ['The wall looks better. You hate that.', 'You watch it dry. Viewers go up. You don’t want to think about why.'] },
+  rubber_duck:     { name: 'A Duck Who Knows', icon: 'bird', colour: '#ffd21a', gold: 5, verb: 'Ask it', about: 'It’s rubber. It saw everything.', use: ['Squeak. That’s a yes.', 'It says nothing. It says it very loudly.', 'It looks at your boots. Then at you. Squeak.'] },
+  traffic_light:   { name: 'Button From a Crossing', icon: 'tap', colour: '#ff3434', gold: 3, verb: 'Press it', about: 'WAIT, it says. So you do.', use: ['WAIT.', 'WAIT. You press it eleven more times. That does help. It’s never helped.', 'The little man goes green. He walks off. That was your little man.'] },
+  door_handle:     { name: 'Door Handle, Loose', icon: 'door', colour: '#d08a4a', gold: 2, verb: 'Turn it', about: 'Somewhere there’s somebody stuck in a bathroom.', use: ['You turn it. Somebody shouts “occupied”.', 'It turns the other way by itself. You let go.'] },
+  instruction_9:   { name: 'Instructions, Page 9', icon: 'help', colour: '#fff2d2', gold: 1, verb: 'Read it', about: 'Step 31: “Now remove the part you should never have fitted.”', use: ['Step 34: “There should be no screws left.” There’s a screw taped to the page.', 'The drawing shows a smiling man with an extra arm. He’s holding page 10.'] },
+  thumbs_up:       { name: 'A Foam Hand', icon: 'fist', colour: '#ecff2e', gold: 4, verb: 'Wave it', about: 'NUMBER 1, it says. It’s got six fingers.', use: ['The crowd goes wild. The crowd was already wild. It’s that sort of crowd.', 'You point it at a pigeon. The pigeon has never been number one before.'] },
+  concrete_cake:   { name: 'Slice of Wedding Cake, Boxed', icon: 'box', colour: '#ffffff', gold: 2, verb: 'Open the box', about: 'From 1987. Harder than anything you’re wearing.', use: ['A tiny groom looks up at you. He’s been in there since 1987.', 'You close the box. The box is grateful.'] },
+  lottery_ticket:  { name: 'Yesterday’s Lottery Ticket', icon: 'coin', colour: '#ffc42e', gold: 120, rare: true, verb: 'Check the numbers', about: 'Probably nothing. Everybody says so. A keeper might look at it for you.', use: ['Seven. Nineteen. Twenty-two. That’s. Hang on. Ask a keeper.'] },
+  moon_deed:       { name: 'Deed to the Moon', icon: 'map', colour: '#c9d6e8', gold: 60, rare: true, verb: 'Read it', about: 'It’s all signed. It’s yours. There’s a gas bill.', use: ['Page two is about parking.', 'The previous owner “accepts no responsibility for the hum”.'] },
+};

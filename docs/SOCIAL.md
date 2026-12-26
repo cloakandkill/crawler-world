@@ -11,7 +11,6 @@ Everything social in Crawler World, how to change it, and how it plugs into the 
 | Any word on a social screen | `content/social-text.js` |
 | Chat stickers | `content/stickers.js` |
 | How gold is earned | `content/gold.js` |
-| What earns a Fan Box, and its tiers | `content/fan-box.js` |
 | Duels: length, fairness, speed, prizes | `content/social.js`, `duel` |
 | Party bosses: how much tougher per helper, their XP | `content/social.js`, `raid` |
 | Achievements and Showrunner lines about friends | `content/social-show.js` |
@@ -29,7 +28,7 @@ After any change, run `node tools/check_social.mjs`. It lists misspelled rewards
 ## What players get
 
 - **Fist bump:** a link with your code. Whoever opens it is asked if they want to be friends with you. You can also search by name or code. Friends must accept.
-- **Friendship levels:** chatting, trading, packages, votes, winning in the same party and meeting up earn points for the pair. Higher levels lower the trade fee and open stickers.
+- **Friendship levels:** chatting, trading, packages, winning in the same party and meeting up earn points for the pair. Higher levels lower the trade fee and open stickers.
 - **Care packages:** one a day to each friend.
 - **Favorites:** three to give. Everyone who picked you adds to your lowest Viewer Count.
 - **Chat:** with friends, your party and your guild. Text, emotes and stickers. Links can't be tapped.
@@ -38,7 +37,6 @@ After any change, run `node tools/check_social.mjs`. It lists misspelled rewards
 - **Trades:** offer, answer, yes. Up to three things and gold on each side, at any distance.
 - **Duel:** on a friend's page. Both pick a move at the same moment, then dodge each other's. At any distance; nobody loses health, stamina or gear.
 - **Party boss:** when somebody in a party fights a boss, the others on that floor get a Join button for a minute, wherever they are. The boss's health is shared and grows with each one who joins, and everybody still standing gets the full loot.
-- **Fan Box vote:** friends pick one of three prizes for an hour. Then the box is sealed and waits with your other boxes, to be opened in a Safe Room. A tie, or no votes, and the show picks. About one in 40 lets you choose yourself (`youPick` in `content/fan-box.js`).
 - **Top Ten:** players this week, your friends, guilds, and deepest floor. The Top Ten get a Patron Box on their next visit after the week ends.
 - **Other players on the map:** everyone close by who said yes to being seen, as a hero with a pink name tag. Tap the tag to see them, bump fists or block.
 - **Gold:** from fights, achievements and floors. It pays for guilds and trades, and shows in the Bag.
@@ -111,7 +109,6 @@ The last line of `js/game.js` loads `js/social/start.js`. That reads `firebase-c
 | `js/social/start.js` | adds everything above, and passes the game's events on |
 | `js/social/host.js` | what the game offers the social part (the table below) |
 | `js/social/onmap.js` | draws other players and their name tags |
-| `js/social/fans.js` | Fan Boxes |
 | `js/social/duel.js` | duels: `duels/{pair}` holds both sides' last blow, and each phone only decides what happens to its own hero |
 | `js/social/raid.js` | party bosses: wraps the game's own fight around one shared health bar, `raids/{party}` |
 | `js/social/call.js` | the small card with two buttons that both use: `call(id, { text, note, until, yes, no, late })` |
@@ -148,7 +145,6 @@ SOC.here({ lat, lon }, playing);      // every second: where the hero is, and wh
 SOC.perks();                          // { xp: .1, gold: .03, heal: .15, viewers: 75 }
 SOC.mapPeople();                      // who to draw on the map
 SOC.open('party');                    // people, party, guild, chats, trade, top
-SOC.fanVote([{ name, sub, tier, raw }, …]);
 await SOC.stop();                     // before signing out
 ```
 **The host** is what the game offers in return:
@@ -168,12 +164,11 @@ await SOC.stop();                     // before signing out
 | `store()`, `save()` | an object inside the save for the social part, and saving it |
 | `toast(text)`, `badge(n)`, `emit(event, facts)` | a notice, the number on the Social button, an event for the Showrunner |
 | `avatar(look, size, uid)` | a portrait as HTML |
-| `fanBox(things, winner, votes)` | puts a sealed Fan Box with the others and gives back its name. `things` are the three `raw`s, `winner` which one won |
 | `opened(bool)`, `ready()` | the social screen opened or closed · false while an invite link should wait (title, opening) |
 
-**Events it sends to the game:** `friend.added`, `friend.level`, `favorite.given`, `favorite.got`, `gift.sent`, `gift.opened`, `party.started`, `party.joined`, `party.cut`, `guild.founded`, `guild.joined`, `guild.level`, `guild.gave`, `hall.upgraded`, `chest.put`, `contract.done`, `trade.done`, `topten.placed`, `vote.opened`, `vote.cast`, `vote.decided`. Use them in achievements and Showrunner lines like any other event.
+**Events it sends to the game:** `friend.added`, `friend.level`, `favorite.given`, `favorite.got`, `gift.sent`, `gift.opened`, `party.started`, `party.joined`, `party.cut`, `guild.founded`, `guild.joined`, `guild.level`, `guild.gave`, `hall.upgraded`, `chest.put`, `contract.done`, `trade.done`, `topten.placed`. Use them in achievements and Showrunner lines like any other event.
 
 ## Where the ideas came from
 
-EPIC gave the friends, chat, gifts, trades and boards. How the rest works is loosely based on the Dungeon Crawler Carl books: bumping fists before you can chat, a leader who hands out titles, sharing experience, a guild charter bought with gold, one common hall with upgrades everyone shares, favorites, fan votes and a top ten. The words, names and drawings here are our own.
+EPIC gave the friends, chat, gifts, trades and boards. How the rest works is loosely based on the Dungeon Crawler Carl books: bumping fists before you can chat, a leader who hands out titles, sharing experience, a guild charter bought with gold, one common hall with upgrades everyone shares, favorites and a top ten. The words, names and drawings here are our own.
 Read on December 25, 2026: dccdatabase.com (Party, Guilds, Chat, Ratings, Safehome Yolanda), chapter-summaries.com (books 3 and 5), manatoastmedia.com (book 3), crawlerscookbook.com (glossary), dungeoncrawlercarlwiki.com (floor rules), tvtropes.org, cinemablend.com (fan votes).

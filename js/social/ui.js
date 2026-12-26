@@ -12,7 +12,6 @@ import * as TR from './trade.js';
 import * as PT from './party.js';
 import * as GD from './guild.js';
 import * as BD from './boards.js';
-import * as VT from './votes.js';
 import * as DU from './duel.js';
 import { icon, crest, sticker } from './art.js';
 
@@ -33,8 +32,8 @@ const back = () => { CH.close(); GD.watchChest(false); const t = trail.pop(); F.
 /* ---------- numbers on the tabs and the game's Social button ---------- */
 function counts() {
   if (!F.on) return {};
-  const inv = Object.values(F.invites), chats = CH.list().reduce((n, c) => n + c.un, 0), won = VT.mine()?.closed ? 1 : 0;
-  return { people: FR.incoming().length + FR.friends().filter(FR.giftFrom).length + VT.open().length + won, party: inv.filter((v) => v.k === 'p').length, guild: inv.filter((v) => v.k === 'g').length + (GD.can('invite') ? Object.keys(F.asks).length : 0) + (F.guild && GD.contractClaim() ? 1 : 0), chats, trade: TR.waiting().length, top: H()?.store()?.prizes?.show ? 1 : 0 };
+  const inv = Object.values(F.invites), chats = CH.list().reduce((n, c) => n + c.un, 0);
+  return { people: FR.incoming().length + FR.friends().filter(FR.giftFrom).length, party: inv.filter((v) => v.k === 'p').length, guild: inv.filter((v) => v.k === 'g').length + (GD.can('invite') ? Object.keys(F.asks).length : 0) + (F.guild && GD.contractClaim() ? 1 : 0), chats, trade: TR.waiting().length, top: H()?.store()?.prizes?.show ? 1 : 0 };
 }
 export const count = () => Object.values(counts()).reduce((a, b) => a + b, 0);
 export const badge = () => H()?.badge?.(count());
@@ -53,11 +52,10 @@ const tierTag = (t) => (t ? `<span class="tag" style="background:var(--tier-${es
 /* ---------- friends ---------- */
 const SCREENS = {
   people() {
-    const m = H().me(), inc = FR.incoming(), out = FR.outgoing(), near = NR.people().filter((p) => !p.friend), sw = NR.switches(), v = VT.mine();
+    const m = H().me(), inc = FR.incoming(), out = FR.outgoing(), near = NR.people().filter((p) => !p.friend), sw = NR.switches();
     const fr = FR.friends().sort((a, b) => !!FR.giftFrom(b) - !!FR.giftFrom(a) || isOnline(b) - isOnline(a) || FR.pointsOf(b) - FR.pointsOf(a) || nameOf(a).localeCompare(nameOf(b)));
     return `<div class="hero">${av(F.UID, 72)}<div class="in"><div class="q">${T('people.code')}</div><div class="code">${esc(m.code)}</div>${F.favs ? `<span class="tag pink">${T('fav.count', { n: F.favs })}</span>` : ''}</div></div>
       ${btn('bump', icon('people') + T('people.share'), 'go wide')}<p class="q" style="margin-top:8px">${T('people.shareNote')}</p>
-      ${v ? voteMine(v) : ''}${VT.open().map(voteFor).join('')}
       ${inc.length ? `<h3>${T('people.requests')}</h3>${inc.map((u) => person(u, btn('accept:' + u, T('friend.accept'), 'go sm') + btn('drop:' + u, T('friend.decline'), 'sm'))).join('')}` : ''}
       <h3>${T('people.title')} <small>${T('people.gifts', { n: FR.giftsLeft() })}</small></h3>
       ${fr.length ? fr.map((u) => person(u, FR.giftFrom(u) ? btn('open:' + u, icon('gift') + T('gift.open'), 'on sm') : `<button class="sq" data-do="chat:f:${esc(u)}" aria-label="${T('person.chat')}">${icon('chats')}</button>${dot(FR.unread(u))}`)).join('') : `<p class="q">${T('people.none')}</p>`}
@@ -172,8 +170,6 @@ const SCREENS = {
 const comeSwitch = () => `<div class="row"><div class="in"><div class="nm">${T('come.switch')}</div><div class="sub">${T(MT.on() ? 'come.on' : 'come.off')}</div></div><button class="sw hit ${MT.on() ? 'on' : ''}" role="switch" aria-checked="${MT.on()}" aria-label="${T('come.switch')}" data-do="come"></button></div><p class="q">${T('come.explain')}</p>`;
 const person = (u, side = '') => { const c = card(u), lv = FR.isFriend(u) ? FR.level(u) : null; return `<div class="row"><button style="display:flex;gap:11px;align-items:center;flex:1;min-width:0;text-align:left" data-do="person:${esc(u)}">${av(u)}<span class="in" style="flex:1;min-width:0"><span class="nm">${esc(nameOf(u))}${FR.isFavorite(u) ? `<span style="color:var(--ink-pink)">${icon('star', 15)}</span>` : ''}${NR.isNear(u) ? `<span class="tag green">${T('near.badge')}</span>` : ''}</span><span class="sub one" style="display:block">${c ? `${T('person.level', { n: num(c.level, 1) })} · ${lv ? esc(lv.name) : esc(c.code || '')}` : ''}</span></span></button><span class="side">${side}</span></div>`; };
 const invites = (k) => { const l = Object.entries(F.invites).filter(([, v]) => v.k === k); return l.length ? `<h3>${T('invite.title')}</h3>${l.map(([id, v]) => `<div class="row"><div class="in"><div class="nm">${esc(clean(v.n, 24))}</div><div class="sub">${TH('invite.kind' + k, { name: nameOf(v.by) })}</div></div>${btn('join:' + id, T('invite.join'), 'go sm')}${btn('refuse:' + id, T('invite.no'), 'sm')}</div>`).join('')}` : ''; };
-const voteFor = (v) => `<h3>${TH('vote.for', { name: nameOf(v.uid) })} <small>${T('vote.left', { time: left(v.end) })}</small></h3>${v.options.map((o, i) => `<div class="row"><div class="in"><div class="nm">${esc(clean(o.n, 40))}${tierTag(clean(o.t, 12))}</div><div class="sub">${esc(clean(o.s, 60))}</div></div>${btn(`vote:${v.uid}:${i}`, T('vote.choose'), 'go sm')}</div>`).join('')}`;
-const voteMine = (v) => { const n = VT.tally(); return `<h3>${T('vote.mine')} <small>${T('vote.left', { time: left(v.end) })}</small></h3><p class="q">${T('vote.note')}</p>${v.options.map((o, i) => `<div class="row"><div class="in"><div class="nm">${esc(o.name)}${tierTag(o.tier)}</div><div class="sub">${T('vote.votes', { n: n[i] || 0 })}</div></div></div>`).join('')}`; };
 const face = () => { const C = G.crests, c = form.crest; return `<div class="hero">${crest(c, 92)}<div class="in"><label for="sxName" style="margin-top:0">${T('guild.nameLabel')}</label><input id="sxName" maxlength="${G.nameLetters[1]}" value="${esc(form.name)}" autocomplete="off"><label for="sxMotto">${T('guild.mottoLabel')}</label><input id="sxMotto" maxlength="${G.mottoLetters}" value="${esc(form.motto)}" autocomplete="off"></div></div><label>${T('guild.crest')}</label><div class="crests">${C.icons.map((i) => `<button type="button" class="${c.i === i ? 'sel' : ''}" data-do="crest:i:${i}" aria-label="${i}">${crest({ ...c, i }, 40)}</button>`).join('')}</div>${['a', 'b'].map((k) => `<div class="cols" style="margin-top:12px">${C.colours.map((x) => `<button type="button" class="${c[k] === x ? 'sel' : ''}" style="background:${x}" data-do="crest:${k}:${x}" aria-label="${x}"></button>`).join('')}</div>`).join('')}`; };
 const TITLES = { person: () => '', where: () => T('near.title'), found: () => T('guild.found'), gset: () => T('guild.settings'), members: () => T('guild.members'), hall: () => T('guild.hall'), chest: () => T('guild.chest'), chat: () => CH.titleOf(F.chat?.k, F.chat?.id), pickFriend: () => T('trade.with'), compose: () => nameOf(draft?.u) };
 
@@ -226,7 +222,7 @@ const DO = {
   trade: (u) => { draft = { u, ids: [], gold: '' }; go('compose'); }, answer: (id) => { draft = { id, u: F.trades[id].from, ids: [], gold: '' }; go('compose'); },
   lift: (iid) => { const d = draft; if (d.ids.includes(iid)) d.ids = d.ids.filter((x) => x !== iid); else if (d.ids.length < D.trade.mostItems) d.ids.push(iid); draw(); },
   sendTrade: async () => { const d = draft; if (await (d.id ? TR.answer(d.id, d.ids, d.gold) : TR.offer(d.u, d.ids, d.gold))) { draft = null; DO.tab('trade'); } }, yes: TR.yes, callOff: TR.callOff,
-  board: (k) => { board.what = k; loadBoard(); }, prize: () => { const got = BD.claimPrize(); if (got) H().toast?.(got); }, vote: (u, i) => VT.cast(u, +i),
+  board: (k) => { board.what = k; loadBoard(); }, prize: () => { const got = BD.claimPrize(); if (got) H().toast?.(got); },
 };
 const run = async (name, args) => { try { await DO[name]?.(...args); } catch (e) { console.error('[social]', name, e); toast('err.now'); } };
 function clicked(e) { const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; e.preventDefault(); const [name, ...args] = b.dataset.do.split(':'); run(name, args); }

@@ -16,6 +16,7 @@ reload the game.
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |
 | add a weapon, armour, a snack or a Loot Box | `content/items.js`, `content/loot-boxes.js` | [Add loot](ADD-LOOT.md) |
 | change how rare each tier is, see which item is which tier | `content/loot-boxes.js`, `content/fan-box.js` | [Loot odds](LOOT-ODDS.md) |
+| change what fans vote into Fan Boxes, add junk | `content/fan-box.js`, `content/oddments.js` | [Fan Boxes](FAN-BOXES.md) |
 | change the five stats, points, stamina, resting, mana | `content/stats.js` | [Stats and stamina](STATS.md) |
 | change the fight screen: Run, Magic and Bag, sizes, words | `content/fight-screen.js` | [Fight screen](FIGHT-SCREEN.md) |
 | add a spell | `content/spells.js` | [Stats and stamina](STATS.md#mana-and-spells) |
@@ -60,6 +61,7 @@ At the top of `content/settings.js`, one line each:
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`backstage.html`](../backstage.html): the Backstage screen with made-up party members, and the corridor
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
+- [`fan.html`](../fan.html): open Fan Boxes as somebody nearly dead, starving or stuffed, and see all the junk
 - [`magic.html`](../magic.html): every enchantment, drawback and one of a kind piece, on a walking hero, with the Bag beside it
 - [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth

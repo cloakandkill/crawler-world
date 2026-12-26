@@ -3,7 +3,7 @@
    quick slots. No drawing here (that's js/ui/bag.js). Data: content/bag.js
    ===================================================================== */
 import BAG from '../../content/bag.js'; import LOOT from '../../content/loot-boxes.js'; import ITEMS from '../../content/items.js'; import SPELLS from '../../content/spells.js';
-import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as LT from './loot.js'; import { addGold } from './gold.js'; import * as MG from './magic.js';
+import { S, save } from '../core/save.js'; import { emit } from '../core/events.js'; import * as ST from '../core/stats.js'; import * as LT from './loot.js'; import { addGold } from './gold.js'; import * as MG from './magic.js'; import { count as oddCount } from './oddments.js';
 const TIERS = Object.keys(LOOT.tiers);
 export const worn = (it) => Object.values(S.worn).includes(it.id);
 /* ---------- what's in a tab ---------- */
@@ -11,7 +11,7 @@ const IN = { gear: (it) => !it.junk, new: (it) => it.isNew, loved: (it) => it.lo
 /* a thing this version of the game doesn't know stays in the save, and just isn't shown */
 export const inTab = (show) => S.bag.filter((it) => ST.defOf(it) && (IN[show] || ((x) => !x.junk && LT.slotOf(x) === show))(it));
 export const snackCount = () => Object.entries(S.snacks).reduce((n, [k, v]) => n + (ITEMS.snacks[k] ? v : 0), 0);
-export const count = (show) => (show === 'snacks' ? snackCount() : inTab(show).length);
+export const count = (show) => (show === 'snacks' ? snackCount() : show === 'odd' ? oddCount() : inTab(show).length);
 export const tabs = () => BAG.tabs.map((t) => ({ ...t, n: count(t.show) })).filter((t) => t.n || !t.hideEmpty);
 /* ---------- sorting. Each gives a number or a word for a thing, or null when it doesn't have that (those go last, whichever way round) ---------- */
 const inSlots = () => Object.fromEntries(Object.entries(S.worn).map(([k, id]) => [k, id ? ST.byId(id) : null]));   // looked up once, not for every thing
