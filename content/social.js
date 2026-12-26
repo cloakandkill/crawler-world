@@ -128,6 +128,37 @@ export const SOCIAL = {
     names: ["The Backup Plan", "Bin-Lid Brigade", "Four Bad Ideas", "Stairs? What Stairs?", "Moderately Doomed", "The Understudies"],
   },
 
+  /* ---------- duels: a friendly fight with a friend, at any distance ----------
+     Both pick a move at the same moment, then dodge each other's. Nobody loses
+     health, gear or gold by it. No snacks allowed. */
+  duel: {
+    askSeconds: 45,               // how long a challenge waits for an answer
+    health: 2.2,                  // both fight with this many times their normal health
+    even: 0.7,                    // evens out levels and gear: 0 = everything counts, 1 = nobody has an advantage
+    chooseSeconds: 20,            // then the first move is picked for you
+    patienceSeconds: 35,          // no sign of the other one for this long ends the duel without a winner
+    staleSeconds: 90,             // RULES (45 to 600): an abandoned duel can be replaced after this
+    windUp: 1.15, gap: 0.6,       // seconds you get to dodge the first strike, and each one after it
+    faster: 0.04, fastest: 0.6,   // every round the strikes come this much faster, down to this share of the time
+    perfectFakes: true,           // a Perfect hit makes the other one's dodge ring fake
+    stunned: 0.5,                 // after a stunning move, their next hit does this share of its damage
+    reward: { win: { gold: [15, 25], xp: [15, 25] }, lose: { gold: 5, xp: 8 }, draw: { gold: 10, xp: 12 } },
+    rewardsPerDay: 5,             // after this many a day, duels are for the glory
+  },
+
+  /* ---------- party bosses: whenever somebody in a party fights a boss, the rest can join in ----------
+     The boss's health is shared. Everybody still in it when it falls gets the whole reward. */
+  raid: {
+    on: true,
+    healthPerHelper: 0.65,        // each one who joins adds this share of the boss's health
+    helperXp: 0.75,               // share of the boss's XP for the ones who joined
+    sameFloor: true,              // only members on the same floor can join
+    joinSeconds: 60,              // how long the Join button stays up
+    staleSeconds: 60,             // RULES (45 to 600): nobody heard from for this long, and a new fight can start
+    fallen: { gold: 20, xp: 20 }, // for a member who was knocked out before the others finished it
+    helpersShown: 3,              // how many of the others stand on the stage with you
+  },
+
   /* ---------- weekly boards ----------
      A week starts on Monday at startHourUTC, the same moment for everyone. */
   boards: {

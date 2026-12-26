@@ -19,6 +19,8 @@ rules_version = '2';
 //   trades/{id}              an offer, an answer and a yes
 //   votes/{uid}              a Fan Box vote
 //   scores/{uid}             weekly boards
+//   duels/{a_b}              a duel between two friends, blow by blow (only those two)
+//   raids/{party}            the boss a party is fighting together (members only)
 //   saves/{uid}              your online save (only you)
 //
 // A game in a browser trusts the browser with its own save. These rules protect everybody else:
@@ -476,6 +478,67 @@ service cloud.firestore {
           && nd().o is list && nd().o.size() == {{votes.options}} && nd().o.join('').size() <= 1200
           && nd().end is timestamp && nd().end > now() && nd().end <= now() + duration.value(1, 'd');
       }
+    }
+
+    /* ---------- duels: one at a time per pair of friends ----------
+       by asks (ask), the other says yes (on), and it ends (over). p = one entry each: numbers, the last
+       blow (a) and what the last blow against them did (h). Nobody can write in the other one's entry. */
+    match /duels/{pair} {
+      function mineOnly() { return nd().p.diff(od().p).affectedKeys().hasOnly([me()]) && okFighter(nd().p[me()]); }
+      function okFighter(f) {
+        return f.keys().hasOnly(['n', 'lv', 'look', 'gear', 'pw', 'ar', 'hp', 'a', 'h', 'out'])
+          && str(f.n, 1, 14) && f.lv is int && f.lv >= 1 && f.lv <= 999 && str(f.gear, 0, 700)
+          && (f.look == null || (f.look is map && f.look.size() <= 80))
+          && f.pw is number && f.ar is number && f.hp is number && f.hp > 0 && f.hp <= 1000000
+          && (f.get('a', null) == null || (f.a is map && f.a.size() <= 6 && str(f.a.get('mv', ''), 0, 40) && f.a.get('d', []).size() <= 12))
+          && (f.get('h', null) == null || (f.h is map && f.h.size() <= 4 && f.h.get('took', []).size() <= 12));
+      }
+      allow get: if signedIn() && (resource == null || me() in od().users);
+      allow list: if signedIn() && me() in od().users;
+      allow create: if signedIn() && asks();
+      allow update: if signedIn() && me() in od().users && (
+        ((od().st == 'over' || now() > od().beat + secs({{duel.staleSeconds}})) && asks())
+        || (nd().beat == now() && (
+          (changed().hasOnly(['p', 'beat']) && od().st == 'on' && mineOnly())
+          || (changed().hasOnly(['p', 'st', 'beat']) && od().st == 'ask' && me() != od().by && nd().st == 'on' && mineOnly())
+          || (changed().hasOnly(['st', 'beat']) && nd().st == 'over'))));
+      allow delete: if signedIn() && me() in od().users;
+      function asks() {
+        return nd().keys().hasOnly(['users', 'by', 'st', 'at', 'beat', 'p'])
+          && nd().users is list && nd().users.size() == 2 && nd().users[0] < nd().users[1]
+          && pair == nd().users[0] + '_' + nd().users[1] && me() in nd().users
+          && nd().by == me() && nd().st == 'ask' && nd().at == now() && nd().beat == now()
+          && nd().p.keys().hasOnly([me()]) && okFighter(nd().p[me()])
+          && areFriends(nd().users[0], nd().users[1]);
+      }
+    }
+
+    /* ---------- a boss fought by a whole party: one at a time ----------
+       hp and max are shared. who = one entry each: d the damage done, on whether they're still in it. */
+    match /raids/{id} {
+      function inParty() { return signedIn() && me() in party(id).ids; }
+      function mineOnly() { return nd().who.diff(od().who).affectedKeys().hasOnly([me()]) && nd().who[me()].keys().hasOnly(['d', 'on']) && nd().who[me()].on is bool; }
+      allow read: if inParty();
+      allow create: if inParty() && begins();
+      allow update: if inParty() && ((begins() && (od().hp <= 0 || now() > od().beat + secs({{raid.staleSeconds}})))
+        || (nd().beat == now() && changed().hasOnly(['hp', 'max', 'who', 'beat']) && (changed().hasOnly(['beat']) || (mineOnly() && (hits() || joins() || leaves())))));
+      function begins() {
+        return nd().keys().hasOnly(['by', 'foe', 'lv', 'fl', 'base', 'max', 'hp', 'at', 'beat', 'who'])
+          && nd().by == me() && str(nd().foe, 1, 40) && nd().lv is int && nd().fl is int && nd().at == now() && nd().beat == now()
+          && nd().base is int && nd().base > 0 && nd().base <= 1000000 && nd().max == nd().base && nd().hp == nd().base
+          && nd().who.keys().hasOnly([me()]) && nd().who[me()] == {'d': 0, 'on': true};
+      }
+      // what the boss loses is exactly what you dealt, and at most its starting health in one go
+      function hits() {
+        let d = nd().who[me()].d - od().who[me()].d;
+        return me() in od().who && nd().max == od().max && d > 0 && d <= od().base && nd().hp == od().hp - d && od().hp > 0;
+      }
+      function joins() {
+        let more = nd().max - od().max;
+        return !(me() in od().who) && nd().who[me()] == {'d': 0, 'on': true} && od().hp > 0
+          && more >= 0 && more <= od().base && nd().hp == od().hp + more;
+      }
+      function leaves() { return me() in od().who && nd().max == od().max && nd().hp == od().hp && nd().who[me()].d == od().who[me()].d; }
     }
 
     /* ---------- weekly boards ----------

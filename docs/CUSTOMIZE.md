@@ -3,6 +3,9 @@
 Everything on the Customize screen is a list in **`content/customize/`** or in **`content/heroes.js`**. Change a line, reload, look.
 You don't need to know code for anything on this page except "a completely new shape", at the end.
 
+In the game the screen opens twice: once at the very start, and after that only from the lockers in a Safe Room (`customize()` in
+`js/game.js` says no anywhere else).
+
 **Try it without playing:** open [`customize.html`](../customize.html). Everything is unlocked there, nothing is saved, and the
 **That's me** button gives you the look as text, ready to paste into `content/heroes.js`.
 
@@ -67,7 +70,7 @@ import { makeHero, setLook, dropHero } from './view/hero.js';         // a hero 
 Events: `look.changed` when somebody presses Done, `wardrobe.gained { id, name, slot }` when something new can be worn.
 
 ## A completely new shape
-Shapes are made by small recipes in `tools/hero/`: `garments.py` (clothes), `hair.py`, `hats.py`, `extras.py` (the rest). Copy the
+Shapes are made by small recipes in `tools/hero/`: `garments.py` (clothes), `hair.py`, `hats.py` and `hats2.py`, `beards.py`, `extras.py` (the rest). Copy the
 recipe closest to yours, give it a new name, and run
 ```
 python3 tools/hero/make_hero.py hat_top          makes models/hero/hat_top.cwm
@@ -85,11 +88,11 @@ Uni-mons is the yardstick for this screen. The rule: **at least as many shapes i
 | Category | Uni-mons, things (shapes) | Here now, things (shapes) |
 |---|---|---|
 | Hair | 54 (54) | 47 (47) |
-| Beards | 9 (9) | 10 (10), and 8 kinds of stubble |
+| Beards | 9 (9) | 14 (14), and 8 kinds of stubble |
 | Tops and jackets | 61 (21) | 39 (14) |
 | Legs | 29 (5) | 17 (6) |
 | Shoes | 34 (9) | 11 (4) |
-| Hats | 80 (40) | 23 (19) |
+| Hats | 80 (40) | 63 (55) |
 | Glasses and masks | 20 (13) | 11 (8) |
 | Neck | 22 (7) | 9 (7) |
 | Hands | none | 7 (6) |

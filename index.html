@@ -11,5 +11,14 @@
 </head>
 <body><canvas id="world"></canvas><div id="ui"></div>
 <noscript>Crawler World needs JavaScript.</noscript>
+<script>
+/* An update can still be arriving: old files next to new ones don't run together. Then get the newest and try again by itself (see sw.js) */
+addEventListener('error', function (e) {
+  if (window.crawler || window.cwAgain || (e.target !== window && e.target.tagName !== 'SCRIPT')) return; window.cwAgain = 1;
+  var n = 0; try { n = +(sessionStorage.getItem('crawler-world-again') || 0); sessionStorage.setItem('crawler-world-again', n + 1); } catch (x) { n = 9; }
+  document.getElementById('ui').innerHTML = '<div style="position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px;padding:30px;font:700 19px sans-serif;color:#f6ead6">' + (n < 3 ? 'Getting the newest version…' : 'The newest version is still arriving. Try again in a few minutes.<button onclick="sessionStorage.removeItem(\'crawler-world-again\');location.reload()" style="padding:14px 22px;background:#ffb52e;color:#0c080d;border-radius:4px">Try again</button>') + '</div>';
+  if (n < 3) { var go = function () { setTimeout(function () { location.reload(); }, 1500 + n * 4000); }; if (navigator.serviceWorker && isSecureContext) navigator.serviceWorker.register('sw.js?n=' + Date.now()).then(function () { return navigator.serviceWorker.ready; }).then(go, go); else go(); }
+}, true);
+</script>
 <script type="module" src="js/game.js"></script>
 </body></html>
