@@ -20,7 +20,7 @@ Everything social in Crawler World, how to change it, and how it plugs into the 
 | Colours and lettering | `content/theme.js` (shared with the whole game) |
 | Sizes and spacing | `css/social.css` |
 
-After any change, run `node tools/check_social.mjs`. It lists misspelled rewards, missing words and rules that are out of date.
+After any change, run `node tools/check_social.mjs`. It lists misspelled rewards, missing words and rules that are out of date. For online saves, `node tools/cloud_test.mjs` plays two pretend phones and checks that nobody is asked about their own save.
 
 **Lines marked RULES** are also built into the Firebase rules. After changing one:
 1. `node tools/make_rules.mjs`
