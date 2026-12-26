@@ -162,7 +162,7 @@ def capeform(o, K, hem=lambda u: 0., src='main', mat='cloth', th=.012, fold=.02,
         G.append(row)
     def W(V):
         M = np.zeros((len(V), len(BONES))); y = V[:, 1]; a = ss(y, 1.78, 1.5); b = ss(y, 1.3, .95); put(M, 'chest', 1 - ss(y, 1.95, 1.72)); q = ss(y, 1.95, 1.72); put(M, 'cape', q * (1 - a)); put(M, 'cape2', q * a * (1 - b)); put(M, 'cape3', q * a * b); return M
-    o.add(sheet(np.array(G), th), src, 0, mat, W, ao=.6, paint=paint); return o
+    o.add(sheet(np.array(G), th), src, 0, mat, W, ao=.6, paint=paint, region='robe'); return o
 @piece
 def back_cape():
     o = Thing('back_cape', 'back', 9, 'back', bone='back'); capeform(o, [(1.985, .15, .115), (1.9, .27, .165), (1.6, .3, .215), (1.1, .34, .27), (.55, .4, .34)], paint=[(lambda P: P[:, 1] - .6, 'trim')]); c = Clay(.012); n = 22; [c.ball((math.sin(a) * .15, 1.99 - .025 * math.cos(a), -.022 + math.cos(a) * .148), .024) for a in np.linspace(0, tau, n, endpoint=False)]; lump(o, c, 'main', 500, .0105, W=lambda V: weights(V, np.zeros(len(V))), shade=-.08); turn(o, [(0, .014), (.02, .012), (.026, 0)], (0, 1.965, .148), 'detail', 14, rx(pi / 2), 'metal', W='chest'); return o

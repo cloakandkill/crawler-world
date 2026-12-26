@@ -61,6 +61,7 @@ At the top of `content/settings.js`, one line each:
 - [`magic.html`](../magic.html): every enchantment, drawback and one of a kind piece, on a walking hero, with the Bag beside it
 - [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth
+- [`gear.html`](../gear.html): every piece of armour on a hero, in every tier, moving.
 - [`customize.html`](../customize.html): the Customize screen with everything unlocked. It saves nothing. `customize.html?first` shows it as new players see it
 - [`days.html`](../days.html): every day of every floor, and the question at the Stairwell
 - [`models.html`](../models.html): every monster, item and prop, turning

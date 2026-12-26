@@ -41,7 +41,10 @@ float pattern(float id, vec2 p) {
   if (id < 14.5) { float v = abs(uN(p * 6.) - .5); return smoothstep(.05, .02, v); }                                 // 14 marble cracks
   if (id < 15.5) return smoothstep(1.75, 1.05, p.y);                                                                // 15 fade
   if (id < 16.5) { vec2 q = p * 13.; vec2 c = floor(q); return step(.78, uH(c)) * step(length(fract(q) - .5), .34); }  // 16 splatter
-  vec2 q = p * 5.; q.x += .5 * mod(floor(q.y), 2.); vec2 g = abs(fract(q) - .5); return smoothstep(.02, -.01, g.x + g.y - .2) ;                             // 17 diamonds
+  if (id < 17.5) { vec2 q = p * 5.; q.x += .5 * mod(floor(q.y), 2.); vec2 g = abs(fract(q) - .5); return smoothstep(.02, -.01, g.x + g.y - .2); }      // 17 diamonds
+  if (id < 18.5) { vec2 q = p * vec2(15., 17.); float r = 0.; for (int i = 0; i < 2; i++) { vec2 a = q + vec2(0., float(i)); a.x += .5 * mod(floor(a.y), 2.); vec2 g = vec2(fract(a.x) - .5, fract(a.y) + float(1 - i) * 1. - float(i) * 0.); g.y = fract(a.y) + (i == 0 ? 0. : -1.) + .15; float d = length(g * vec2(1., .82)), e = fwidth(q.y) + .02; if (i == 1 && d > .62) continue; if (i == 1 || r == 0.) r = max(r, smoothstep(.5 - e, .56, d) * smoothstep(.62 + e, .58, d)); } return r; }   // 18 scales
+  if (id < 19.5) { vec2 q = p * 34.; q.x += .5 * mod(floor(q.y), 2.); vec2 g = fract(q) - .5; float d = length(g * vec2(1., 1.25)), e = fwidth(q.y) * .7; float near = smoothstep(.9, .35, e); return mix(.42, smoothstep(.3 - e, .24, d) + smoothstep(.44, .5 + e, d) * .8, near); }             // 19 chain mail
+  vec2 q = p * vec2(9., 7.); q = vec2(q.x + q.y, q.x - q.y); vec2 g = abs(fract(q) - .5); float e = fwidth(q.x) + .01; return smoothstep(.44 - e, .47, max(g.x, g.y)) * .9;                                              // 20 quilting
 }
 `;
 let RAMP = null;
@@ -79,11 +82,12 @@ export function heroMat() {
  outgoingLight += (diffuseColor.rgb * .8 + .16) * ${lin(L.hot[0])} * edge * sideL * ${f(L.hot[1])}; outgoingLight += (diffuseColor.rgb * .7 + .14) * ${lin(L.cold[0])} * edge * sideR * ${f(L.cold[1])};
  vec3 uHv = normalize(uV + normalize(vec3(-.35, .8, .5))); float uS = pow(clamp(dot(normal, uHv), 0., 1.), 60.); float uG = (uM > 6.5 && uM < 7.5) || (uM > 19.5 && uM < 21.5) ? 1. : (uM > 5.5 && uM < 6.5) ? .8 : (uM > 15.5 && uM < 16.5) ? .42 : (uM > 21.5 && uM < 22.5) ? .3 : (uM > 10.5 && uM < 11.5) ? .25 : human ? .03 : 0.; outgoingLight += smoothstep(.35, .6, uS) * uG * .75;
  if (uM > 5.5 && uM < 6.5) outgoingLight *= .8 + .45 * smoothstep(.1, .9, uN(vec2(normal.y * 4. + normal.x * 2., 3.)));
+ if (uM > 5.5 && uM < 6.5) { vec3 uR = reflect(-uV, normal); float sky = smoothstep(.3, .36, uR.y), low = smoothstep(-.42, -.24, uR.y) - smoothstep(.0, .14, uR.y); outgoingLight = outgoingLight * (1. - .5 * low - .18 * smoothstep(-.3, -.5, uR.y)) + vec3(.1, .12, .16) * sky; }
  if (uM > 18.5 && uM < 19.5) outgoingLight = diffuseColor.rgb * (1.15 + .5 * nv);
  if (uM > 11.5 && uM < 12.5) { vec3 uT = normalize(uUp - normal * dot(uUp, normal) + 1e-4), uHh = normalize(uV + normalize(uUp * 1.15 + uV * .55)); float uTH = dot(uT, uHh) + uDetail(12.) * .55, uB = pow(sqrt(max(0., 1. - uTH * uTH)), 26.); outgoingLight += (diffuseColor.rgb * 1.1 + .018) * smoothstep(.45, .8, uB) * clamp(nv * 1.6 - .25, 0., 1.) * uAO * .5; } }
  #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'cw-hero-1'; return m;
+  m.customProgramCacheKey = () => 'cw-hero-2'; return m;
 }
 let INK = null;
 export function heroOutline() {

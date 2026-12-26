@@ -41,6 +41,10 @@ LEGX = lambda y: np.interp(y, [.125, .655, 1.19], [.182, .165, .125]); LEGZ = la
 TRUNK = [(1.0, .235, .165, -.006), (1.2, .236, .166, -.008), (1.42, .222, .156, 0), (1.62, .25, .172, 0), (1.76, .262, .176, .004), (1.86, .24, .142, -.006), (1.95, .13, .1, -.02), (2.02, .1, .095, -.02)]
 def grow(K, w=0., d=None): d = w if d is None else d; return [(k[0], k[1] + w, k[2] + d, *k[3:]) for k in K]
 
+class Both:
+    """two layers of cloth as one surface, for whatever is sewn on top"""
+    def __init__(b, x, y): b.x, b.y, b.skirt = x, y, max(x.skirt, y.skirt)
+    def __call__(b, P): return np.minimum(b.x(P), b.y(P))
 class Cloth:
     def __init__(g, slot, layer=3, off=.014, k=.025, folds=1., seed=1):
         g.slot, g.layer, g.off, g.k, g.f, g.seed = slot, layer, off, k, folds, seed; g.K = None; g.arm = None; g.legs = None; g.cuts = []; g.adds = []; g.lo = g.hi = None; g.covers = []; g.open = None; g.hemy = None; g.skirt = 0.; g.y1 = 2.045; g.side = None; g.hole = .12
@@ -132,10 +136,13 @@ class Cloth:
                 if not g.arm[2] or g.arm[2] == s: C.append({'r': r, 'v': [-9, round(g.arm[0], 3)]})
         if g.legs: C += [{'r': r, 'v': [round(g.legs[0], 3), 1.6]} for r in (4, 5)]; C.append({'r': 1, 'v': [.9, 1.33]})
         return C
-    def sew(g, name, src='main', res=.0125, tris=3600, mat='cloth', paint=(), shade=0., inside=True, W=None, sharp=2, dark=-.55):
-        o = Out(name, g.slot); lo, hi = g.bounds(); VF = mesh(g, res, tris, lo, hi, sharp=sharp); P = list(paint)
+    def sew(g, name, src='main', res=.0125, tris=3600, mat='cloth', paint=(), shade=0., inside=True, W=None, sharp=2, dark=-.55, o=None, keep=None, pat=True):
+        """o: sew onto a garment that is there already (a breastplate over a padded shirt). keep(points): leave out what nobody sees. pat: patterns show on it"""
+        more, o = o is not None, o or Out(name, g.slot); lo, hi = g.bounds(); VF = mesh(g, res, tris, lo, hi, keep, sharp=sharp); P = list(paint)
         if inside: P.append((g.cap, src, dark, mat))          # looking into a sleeve or up a hem: dark
-        o.add(VF, src, shade, mat, W or (lambda V: weights(V, np.zeros(len(V)), g.skirt)), paint=P, field=g, ao=.9, region='robe' if g.skirt else None); o.info = {'slot': g.slot, 'layer': g.layer, 'covers': g.cover()}; o.g = g; g.bulk(o); return o
+        o.add(VF, src, shade, mat, W or (lambda V: weights(V, np.zeros(len(V)), g.skirt)), paint=P, field=g, ao=.9, region='robe' if g.skirt else None, pat=pat)
+        if more: b = o.info.get('bulk'); o.g = Both(o.g, g); g.bulk(o); o.info['bulk'] = [max(x, y) for x, y in zip(b or [0] * 4, o.info.get('bulk') or [0] * 4)]; return o
+        o.info = {'slot': g.slot, 'layer': g.layer, 'covers': g.cover()}; o.g = g; g.bulk(o); return o
     def bulk(g, o):
         """how far the cloth stands off the body: [front, back, sides at the waist, shoulders]. Bags, belts and scarves worn over it move out that much"""
         if not g.K: return
