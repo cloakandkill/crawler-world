@@ -1,0 +1,2 @@
+/* reads a floor's list of Stairwells (content/stairwells/01.js ...), one line each: state | town | place | latitude, longitude */
+export function parse(text, n) { return text.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [state, town, name, at] = l.split('|').map((x) => x.trim()), [lat, lon] = (at || '').split(',').map(Number); return { key: `s${n}:${lat.toFixed(5)},${lon.toFixed(5)}`, kind: 'stairwell', state, town, name, lat, lon }; }); }

@@ -86,7 +86,6 @@ export default {
   'floor.cleared': { chance: 1, lines: [{ say: 'Down they go! I love this part. It’s all downhill. That’s the format.' }] },
   'floor.timeout': { chance: 1, lines: [{ say: 'Time! The floor is resetting. Keep your things, you’ll want them. Same hole, fresh rats.' }] },
   'walk.tooFast': { chance: 1, lines: [{ say: 'You appear to be in a vehicle. The show is paused. If you’re the one driving, put me away.' }] },
-  'saferoom.moved': { chance: 0, lines: [{ say: '' }] },
   idle: { chance: .7, lines: [
     { say: 'Nothing is happening. It’s happening beautifully.' }, { say: 'We’ve cut to adverts. Take your time. They’re very long adverts.' }, { say: 'A viewer asks: do your knees always do that?' }, { say: 'The rats have formed a queue. They’re more organised than the council was.' }, { say: 'I’m told your street used to have a bakery. I’m told I sat on it.' }, { say: 'If you’re lost, follow the arrow. If you’re not lost, act lost. It tests well.' },
   ] },

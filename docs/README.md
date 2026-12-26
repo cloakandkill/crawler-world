@@ -20,6 +20,8 @@ reload the game.
 | change the Bag: tabs, sorting, quick slots, selling | `content/bag.js` | [The Bag](BAG.md) |
 | change how big things on the map are, or how much room they need | `content/map-things.js` | [Things on the map](MAP-THINGS.md) |
 | change how walking and tapping feel | `content/settings.js` | [Walking](WALKING.md) |
+| add, move or remove a Stairwell, or one Safe Room | `content/stairwells/` | [Stairwells and fixed places](STAIRWELLS.md) |
+| change how many monsters are about, and how long they stay | `content/settings.js`, `crowd` | [Stairwells and fixed places](STAIRWELLS.md#monsters) |
 | add or change a Safe Room | `content/safe-rooms.js` | [Add a Safe Room](ADD-A-SAFE-ROOM.md) |
 | change what the keepers sell, prices, daily specials, what they say | `content/food.js` | [Food and drink](ADD-FOOD.md) |
 | add an achievement, change the Viewer Count | `content/achievements.js`, `content/viewers.js` | [Add an achievement](ADD-AN-ACHIEVEMENT.md) |
@@ -60,6 +62,7 @@ At the top of `content/settings.js`, one line each:
 - [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth
 - [`customize.html`](../customize.html): the Customize screen with everything unlocked. It saves nothing. `customize.html?first` shows it as new players see it
+- [`stairwells.html`](../stairwells.html): every Stairwell in America on one map, floor by floor. Search a town, tap a dot
 - [`days.html`](../days.html): every day of every floor, and the question at the Stairwell
 - [`models.html`](../models.html): every monster, item and prop, turning
 - Replay the opening any time: Menu > Replay the opening. It changes nothing in your save.
@@ -74,6 +77,8 @@ At the top of `content/settings.js`, one line each:
 reach and events that never happen, opens each Loot Box 10,000 times and plays test fights.
 
 `node tools/tap_test.mjs` measures how smooth tap to walk is ([Walking](WALKING.md)).
+
+`node tools/same_world_test.mjs` plays two different players and checks that they find the same Stairwells, Safe Rooms, bosses and monsters.
 
 `node tools/walk_test.mjs` plays ten-minute walks and counts how often you're chased (`--walks 6` for a quick look).
 
@@ -92,6 +97,7 @@ game's files, and new fields get their starting value.
 | `js/floor.js` | a floor at work: timer, monsters, rooms, Stairwells, the to-do line |
 | `js/rules/` | rule blocks: what makes a floor different (`maze`, `scene`, `bosses`) |
 | `js/rooms.js` | what happens inside a Safe Room |
+| `js/map/fixed.js` | where Stairwells and Safe Rooms are, the same for everybody |
 | `js/map/fit.js` | finds open ground for Safe Rooms, Stairwells and bosses |
 | `js/lessons.js` | plays the guide's lessons |
 | `js/fight.js` | the rules of a fight, with no pictures in it |

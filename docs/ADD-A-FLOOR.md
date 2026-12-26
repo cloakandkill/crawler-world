@@ -16,10 +16,8 @@
 | `spawns` | how many at once, how far away, how often a far too strong one (`dareChance`) |
 | `fights` | optional: `speed`, `window`, `fakes` make every fight on this floor harder or easier to dodge (1 = normal) |
 | `boss` | stands at every Stairwell. For bosses on street corners or on the move, see rules |
-| `stairwells`, `safeRooms` | `everyMetres`: about how far apart |
-| `stairwells.firstMetres` | how far the nearest Stairwell must be from the floor's first Safe Room, in a straight line. 600 now, and the first one usually ends up 600 to 900 m away. The boss on it moves along. 0 = it may be anywhere. One somebody has already found stays where it is until they start a floor again |
-| `stairwells.foundMetres` | a Stairwell counts as found this close (the achievement, the line, the skill) |
-| `stairwells.openBesideAfterMetres` | if there's none anywhere nearby, one opens next to you after this much walking |
+| `stairwells` | present = this floor has ways down. Where they are is a list for each floor, already written for all 18: [Stairwells](STAIRWELLS.md). `foundMetres`: how close counts as found |
+| `safeRooms` | `everyMetres`: about how far apart. Same doors for everybody, and every floor gets its own by itself |
 | `goals` | the to-do line at the top. `done` is an event from [EVENTS.md](EVENTS.md) |
 | `comingSoon` | the floor has no way down yet. This text shows once its goals are done (at once if it has none), with a way back up |
 
@@ -68,4 +66,4 @@ export default {
 ## Safety, on every floor
 These live in `content/settings.js` and `js/walk.js`, and no floor can switch them off: the map
 pauses above walking speed, walls are only drawings, rooms and Stairwells sit on safe public
-spots you can touch from 40 m, every one can be moved, and no timer counts down the last minutes.
+spots you can touch from 40 m, and no timer counts down the last minutes.

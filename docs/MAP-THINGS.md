@@ -11,7 +11,7 @@ road or path, or in water, and with nothing in front of the door. How much room 
 4. The door must be visible from the street. Only when that can't be done anywhere does it use a closed courtyard.
 5. Trees, lamps, parked cars and maze walls make way for it.
 
-Everyone gets the same Safe Rooms, on every visit. Older saves are moved to the nearest spot with room.
+Everyone gets the same Safe Rooms and Stairwells, on every visit: [Stairwells and fixed places](STAIRWELLS.md).
 
 ## Change how big something is
 ```js
