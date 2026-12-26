@@ -48,6 +48,7 @@ export async function join(game) {
   const ask = (title, text, buttons) => C.ask({ title, text, buttons: buttons.map((b) => ({ ...b, cls: { gold: 'good', danger: 'bad' }[b.cls] || b.cls })) }), begun = () => S.sceneDone || S.hero.level > 1 || S.bag.length > 0;
   SOC.init(makeHost(game, { toast, badge, opened: (v) => { g.covered = v; if (v) ME.route = null; }, ready: () => S.sceneDone && !!S.hero.look && !atTitle() && game.view() === 'map' && !document.querySelector('#floorcard') }));
   AUTH.init(null, { toast, modal: ask, hasSave: begun, offline: () => offline, beforeSignOut: async () => { await SOC.stop(); await CLOUD.stop(); } });
+  SOC.useFights(game, () => !atTitle() && !g.fighting && !UI.cutting() && ['map', 'room'].includes(game.view()) && !document.querySelector('#floorcard, #sxAsk, #authScreen, #fast'));
   const summary = (t) => { try { const s = JSON.parse(t); return s.sceneDone ? T('cloud.about', { level: s.hero.level, floor: s.floor.number }) : T('cloud.new'); } catch (e) { return '?'; } };
   const reload = () => { try { sessionStorage.setItem('crawler-world-loaded', '1'); } catch (e) { } location.reload(); };
   async function goLive(u) {
