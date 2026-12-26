@@ -154,3 +154,14 @@
 .sheet .row>.pic{color:var(--loud);min-width:36px}
 #sx .slot small{font:600 11px/1.1 var(--font-text);opacity:.75}#sx .slot img{margin:-4px 0}#sx .thing img{width:42px;height:42px;margin:-3px 0}#sx .thing small{display:block;font:500 12.5px/1.2 var(--font-text);color:var(--ink-ash)}
 #sx .row+p.q{margin:9px 2px 18px}
+
+/* the small card that asks for a duel or a hand with a boss (js/social/call.js) */
+#sxCall{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 160px);max-width:430px;margin:0 auto;z-index:70;display:flex;align-items:center;gap:10px;padding:11px 12px 14px;background:var(--ink-black);color:var(--ink-bone);border:var(--line) solid var(--loud);border-radius:var(--corner);box-shadow:4px 4px 0 var(--ink-plum);font:500 14px/1.25 var(--font-text);animation:sxCall .25s ease-out;overflow:hidden}
+#sxCall>i{color:var(--loud);flex:none;display:grid}#sxCall .in{flex:1;min-width:0}#sxCall b{display:block;font:400 17px/1.15 var(--font-head);overflow-wrap:anywhere}#sxCall small{display:block;margin-top:3px;font-size:13.5px;color:var(--ink-ash)}
+#sxCall .bs{display:flex;flex-direction:column;gap:7px;flex:none}#sxCall button{min-height:44px;min-width:92px;padding:6px 12px;border:0;border-radius:var(--corner);background:var(--ink-plum);color:var(--ink-bone);font:400 16px/1 var(--font-head);cursor:pointer;touch-action:manipulation}#sxCall button.go{background:var(--loud);color:var(--ink-black)}#sxCall button:focus-visible{outline:3px solid var(--ink-cyan);outline-offset:2px}
+#sxCall>u{position:absolute;left:0;bottom:0;height:4px;background:var(--ink-pink);transition:width .25s linear}
+@keyframes sxCall{from{transform:translateY(-14px);opacity:0}}
+/* fights with others: no snacks in a duel, blue numbers for what the others deal */
+#fight.duel .qs[aria-label$=" left"],#fight.duel .two>div:first-child{display:none}#fight.duel .two{grid-template-columns:1fr}.float.ally{color:var(--ink-cyan)}.float.stun{font-size:22px}
+#raidWith{font:700 13px/1.2 var(--font-label);color:var(--ink-cyan);margin-top:6px}
+#fight.duel .act.does-bag{display:none}   /* a duel costs nothing, snacks included */

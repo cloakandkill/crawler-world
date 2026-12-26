@@ -57,7 +57,7 @@ node tools/hero/shot.mjs --gear railing_spear+cone_helm,duvet_cape
 | `body.py` | the body, head and hands |
 | `tailor.py`, `garments.py` | cloth that lies on the body: sleeves, seams, pockets · the clothes |
 | `hair.py` | the hairstyles |
-| `bits.py`, `hats.py`, `extras.py` | helpers (lumps, turned things, straps, plates) · hats · beards, glasses, bags, belts |
+| `bits.py`, `hats.py`, `hats2.py`, `beards.py`, `extras.py` | helpers (lumps, turned things, straps, plates) · hats · beards · glasses, bags, belts |
 | `make_hero.py` | builds them: all, or just the names you give it |
 | `gear.mjs` | gear and magic looks on a hero, drawn without a graphics card |
 | `pics.mjs`, `shot.mjs` | the little pictures for the screen · pictures for you |

@@ -89,9 +89,10 @@ class Out:
             for lim in (.05, .022):          # more points where a border runs, so that it stays crisp
                 d = np.min([np.abs(p[0](V)) for p in paint], 0); L = lambda E_: np.linalg.norm(V[E_[:, 0]] - V[E_[:, 1]], axis=1); V2, F = split_edges(V, F, lambda E_: (L(E_) > lim) & (np.minimum(d[E_[:, 0]], d[E_[:, 1]]) < L(E_) * .8)); old = len(V); V = V2
                 if field is not None and len(V) > old: q = V[old:]; V[old:] = q - grad(field, q, .003) * np.clip(field(q), -.012, .012)[:, None]
-            n = len(V); Al = np.full(n, a); B, E = Al.copy(), np.full(n, 1.); N = None
+            n = len(V); Al = np.full(n, a); B, E = Al.copy(), np.full(n, 1.); N = N if callable(N) else None
             for p in paint:
                 s = o.slot(p[1], p[2] if len(p) > 2 else 0., p[3] if len(p) > 3 else mat); d = p[0](V); near = np.abs(d) < E; B = np.where(near, np.where(d < 0, Al, s), B); Al = np.where(d < 0, s, Al); E = np.minimum(E, np.abs(d))
+        if callable(N): N = N(V)
         if N is None: N = grad(field, V, .004) if field is not None else smooth_n(V, F)
         lit = lambda P: np.minimum(field(P), body_field(P)) if field is not None else body_field(P)
         O = ao_min + (1 - ao_min) * light(V, N, lit, ao) if ao else np.ones(n)

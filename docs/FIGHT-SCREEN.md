@@ -36,6 +36,6 @@ very tall monster, it zooms out a little first. `camera.gap` and `camera.widest`
 | `js/systems/fight-picks.js` | `picks(f)`: what both lists hold, in order, and why something is off |
 | `js/ui/fight-ui.js` | draws it, and tells the stage how much screen is free (`arena.room`) |
 | `js/view/arena.js`, `fit` | the camera |
-| `css/fight.css` | how it looks. Don't give a button the class `low`: that's the whole bottom part |
+| `css/fight.css` | how it looks. The classes `low` and `two` are taken: the whole bottom part, and the stamina and mana bars |
 
 A new kind of button: add a line to `buttons` with a new `does`, and handle that word in `fight-ui.js` next to `'run'`.

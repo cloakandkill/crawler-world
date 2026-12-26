@@ -16,14 +16,19 @@ import * as PT from './party.js';
 import * as GD from './guild.js';
 import * as BD from './boards.js';
 import * as VT from './votes.js';
+import * as DU from './duel.js';
+import * as RD from './raid.js';
+import * as CA from './call.js';
 import * as UI from './ui.js';
 
 const F = C.F;
 export function init(host) { F.H = host; UI.init(); FR.hooks.cut = (u) => TR.callOffWith(u); }
+/* duels and party bosses need the game's fight stage. mayAsk() says when a small card may show */
+export function useFights(game, mayAsk) { if (D.duel.on === false) return; DU.setGame(game); RD.setGame(game); DU.start.game = true; CA.setup(mayAsk); }
 /* once somebody is signed in: db from js/net.js, their id */
 export async function start(db, uid) {
   if (!D.on || F.on || !db || !uid) return; F.DB = db; F.UID = uid; await C.syncClock(); F.on = true;
-  FR.start(); PT.startInvites(); PT.start(); if (G.on) GD.start(); TR.start(); BD.start(); VT.start(); NR.start();
+  FR.start(); PT.startInvites(); PT.start(); if (G.on) GD.start(); TR.start(); BD.start(); VT.start(); NR.start(); if (DU.start.game) { DU.start(); C.every(1, RD.tick); }
   C.every(D.friends.heartbeatMinutes * 60, () => C.publish(true)); C.publish(true);
   C.every(20, () => { GD.autoJoin(); UI.badge(); }); const link = () => { if (!F.on) return; if (F.H.ready && !F.H.ready()) return setTimeout(link, 2000); FR.openedByLink(); GD.autoJoin(); }; setTimeout(link, 3500);
   if (!start.once) { start.once = true; document.addEventListener('visibilitychange', () => { if (!F.on) return; if (document.hidden) { NR.here(null, false); MT.here(null, false); return; } C.publish(true); CH.read(); TR.resume(); }); }
@@ -33,7 +38,7 @@ export async function stop() {
   if (!F.on) return; await Promise.race([Promise.allSettled([NR.stopAll(), MT.stopAll(), BD.flush(), GD.earnFlush()]), new Promise((r) => setTimeout(r, 2500))]);
   F.on = false; CH.close(); F.subs.forEach((s) => { try { s.stop(); } catch (e) { } }); F.timers.forEach(clearInterval);
   Object.assign(F, { subs: [], timers: [], cards: {}, cardAt: {}, pairs: {}, blocks: [], blockedBy: [], invites: {}, party: null, partyId: null, guild: null, guildId: null, gchat: null, chestDocs: {}, asks: {}, trades: {}, favs: 0 });
-  FR.reset(); TR.reset(); BD.forget(); C.forgetCard(); UI.badge();
+  FR.reset(); TR.reset(); DU.reset(); RD.reset(); BD.forget(); C.forgetCard(); UI.badge();
 }
 /* the game's events ("fight.won" and so on, with their facts). facts.label = the name to show, like the boss's */
 export function event(name, facts = {}) {
