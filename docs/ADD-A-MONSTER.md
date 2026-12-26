@@ -31,8 +31,9 @@ A fair monster: a hero of the same level wins nearly always and keeps 55 to 85% 
 boss: two levels below it you win about half the time, at its own level about 9 in 10.
 
 ## How hard dodging is
-The starting point for everyone is `fights.dodge` in `content/settings.js`: how exact a tap must be, how
-much still gets through on a sloppy one, how much faster each level swings, and from which level
+How exact a tap must be is the same for attacks and dodges: [the rings](TIMING.md). `window` in a monster's
+`dodge` makes the target thicker or thinner, so players see it. `fights.dodge` in `content/settings.js` has the
+rest: how much still gets through on a sloppy tap, how much faster each level swings, and from which level
 monsters fake. The first three fights anyone has are gentle. A floor can turn it all up or down with
 `fights: { speed: 1.1, window: .9, fakes: 1.5 }`. Taps are corrected for the delay of a phone's
 screen (`tapDelay`), and Menu > Easy timing does the taps for you.

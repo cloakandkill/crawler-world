@@ -5,6 +5,8 @@
 #fight.short .moves.paired { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
 #fight .moves.paired .move { min-width: 0; } #fight.short .moves.paired .move { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
 #fight.short .moves.paired .move .head { font-size: 18px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #fight.short .moves.paired .move small { flex: none; text-align: left; font-size: 12px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the rings: thickness comes from js/timing.js. Green = a tap now is Perfect. After a tap: what it was worth */
+#ring.done .move { stroke: var(--ink-red); } #ring.done.g-perfect .move { stroke: var(--ink-green); } #ring.done.g-good .move { stroke: var(--ink-bone); } #ring.done.g-ok .move { stroke: var(--ink-amber); }
 /* the small row */
 #fight .acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 9px; }
 #fight .act { height: var(--f-button, 46px); min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; background: var(--ink-black); color: var(--ink-bone); border-radius: var(--corner); box-shadow: 0 0 0 2px #6a4d80, 3px 4px 0 2px rgba(12, 8, 13, .6); font: 400 17px/1 var(--font-head); }
