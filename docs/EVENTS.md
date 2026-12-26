@@ -19,7 +19,7 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `fight.started` | `monster`, `level`, `levelGap`, `boss`, `easy`, `opening` (`ambush`, `pounce` or empty) |
 | `fight.charmed` | `monster` (it liked you and missed its first turn) |
 | `spell.cast` | `spell` |
-| `hit.landed` | a move of yours: `swing` (`punch`, `overhead`, `thrust`, `throw`, or a class move's own), `grade` (`perfect`, `good`, `miss`), `boom` (it goes off), `monster`, `levelGap`, `easy` |
+| `hit.landed` | a move of yours: `swing` (`punch`, `overhead`, `thrust`, `throw`, or a class move's own), `grade` (`perfect`, `good`, `ok`, `miss`: [the rings](TIMING.md)), `boom` (it goes off), `monster`, `levelGap`, `easy` |
 | `hit.dodged`, `hit.taken` | `grade`, `monster`, `levelGap`, `easy` · `share` (percent of your health), the same |
 | `skill.learned`, `skill.up`, `skill.gift` | `skill`, `name`, `to` (its new level) · the same · and `gift` ([SKILLS.md](SKILLS.md)) |
 | `fight.won`, `fight.lost`, `fight.fled` | `monster`, `levelGap`, `turns`, `hitsTaken`, `perfects`, `weapon`, `ownsWeapon`, `boss`, `easy`, `myHealth`, `spells` (how many you cast), `tired` (no stamina left) |

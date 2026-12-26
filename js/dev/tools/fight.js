@@ -1,5 +1,5 @@
 /* DEVMODE TOOLS: fights. The ones marked inFight are also on the DEV button during a fight. How to write a tool: docs/DEVMODE.md */
-import { monsters } from './spawn.js';
+import { monsters } from './spawn.js'; import { pretend } from '../../timing.js';
 const cheat = (id, k, name, short, about) => ({ id, tab: 'fight', name, short, about, cheat: true, inFight: true, on: (D) => D.CH[k], set: (D, v) => { D.CH[k] = v; } });
 export default [
   { id: 'end_fight', tab: 'fight', name: 'Finish the fight', words: 'win lose leave run', about: 'During a fight, tap DEV: these are there too.', cheat: true, inFight: true, closes: true, buttons: [['Win', 'won'], ['Lose', 'lost'], ['Leave', 'fled']].map(([n, r]) => [n, (D) => (D.endFight(r) ? undefined : 'You’re not in a fight')]) },
@@ -12,7 +12,7 @@ export default [
 /* somebody who gets about 7 taps out of 10, as in tools/check.mjs. Your save is put back after */
 async function odds(D, type, level) {
   const { fight } = await import('../../fight.js'), F = D.C.SET.fights, { S } = D, keep = JSON.stringify([S.hero, S.stats, S.snacks, S.lastBeat ?? null, S.counts, S.viewers]), hold = S.stats.won, act = async (n, hit) => { for (let i = 0; i < n; i++) hit(i); };
-  const stage = new Proxy({ heroStrike: (s, n, hit) => act(n, hit), cast: (sp, hit) => act(sp.hits || 1, hit), foeStrike: act }, { get: (o, k) => o[k] || (async () => { }) }), ui = new Proxy({ choose: async (f) => { const m = f.moves.filter((x) => !f.rest[x.id]); return { move: m[Math.floor(Math.random() * m.length)] }; }, ring: async ({ kind, good }) => { const r = Math.random(); return kind === 'dodge' ? (r < .35 ? 0 : r < .7 ? -good * .9 : null) : r < .25 ? F.perfect / 2 : r < .7 ? F.good * .8 : 1; } }, { get: (o, k) => o[k] || (async () => { }) });
+  const TAP = pretend(), stage = new Proxy({ heroStrike: (s, n, hit) => act(n, hit), cast: (sp, hit) => act(sp.hits || 1, hit), foeStrike: act }, { get: (o, k) => o[k] || (async () => { }) }), ui = new Proxy({ choose: async (f) => { const m = f.moves.filter((x) => !f.rest[x.id]); return { move: m[Math.floor(Math.random() * m.length)] }; }, ring: async (o) => TAP(o) }, { get: (o, k) => o[k] || (async () => { }) });
   let won = 0, turns = 0, left = 0; const N = 200;
   try { for (let i = 0; i < N; i++) { S.hero.health = S.hero.stamina = S.hero.mana = null; S.stats.won = Math.max(9, hold); const r = await fight({ foe: type, level, stage, ui, floor: D.FL.def?.fights }); won += r.result === 'won'; turns += r.turns; left += r.result === 'won' ? D.ST.healthShare() : 0; if (i % 20 === 19) await new Promise((ok) => setTimeout(ok)); } }
   finally { const [h, st, sn, lb, c, v] = JSON.parse(keep); Object.assign(S.hero, h); Object.assign(S, { stats: st, snacks: sn, counts: c, viewers: v }); if (lb == null) delete S.lastBeat; else S.lastBeat = lb; }
