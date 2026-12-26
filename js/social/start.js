@@ -21,7 +21,7 @@ async function readConfig() {
 export async function join(game) {
   const { g } = game; let perks = {}, SOC = null; S.viewers.fans = 0; startGold({ more: () => perks.gold || 0, said: (n) => SOC && toast(T('gold.got', { n })) });
   const cfg = await readConfig(); if (!cfg) return; ACH.push(...SHOW.achievements); Object.assign(LINES, SHOW.lines); Object.assign(VIEW.excitement, SHOW.excitement); setState('signin'); (g.has ||= {}).players = true; document.head.append(el('link', { rel: 'stylesheet', href: 'css/social.css' }));
-  let user = null, net = null, offline = false; const [soc, AUTH, CLOUD, { connect }, { makeHost, store, lookIn }, C, { icon, crest }, { startMap, shown }, { startFans }] = await Promise.all(['./index.js', '../auth.js', '../cloud.js', '../net.js', './host.js', './core.js', './art.js', './onmap.js', './fans.js'].map((f) => import(f))); SOC = soc;
+  let user = null, net = null, offline = false; const [soc, AUTH, CLOUD, { connect }, { makeHost, store, lookIn, wornIn }, C, { icon, crest }, { startMap, shown }, { startFans }] = await Promise.all(['./index.js', '../auth.js', '../cloud.js', '../net.js', './host.js', './core.js', './art.js', './onmap.js', './fans.js'].map((f) => import(f))); SOC = soc;
 
   /* ---------- notes: over the social screen when it's open, later when a fight is on ---------- */
   const line = [], atTitle = () => !!document.getElementById('start'), over = () => !!document.querySelector('#sx:not(.off), #sxAsk, #authScreen'); let note = null, nextNote = 0;
@@ -38,7 +38,7 @@ export async function join(game) {
   ROOM_PANELS.push({ id: 'guild', draw: () => { const G = C.F.guild; return el('button.row', { onclick: () => open('guild') }, el('i.pic', { html: G ? crest(G.crest, 44) : icon('guild', 34) }), el('div.g', {}, el('div.head', {}, G ? C.clean(G.name, 20) : T('room.none')), el('small', {}, T(G ? 'room.guild' : 'room.noneNote')))); } });
   ROOM_DOORS.push({ id: 'guild', label: T('room.door'), act: () => open('guild') });
   /* Backstage: party members to visit (js/ui/backstage.js) */
-  Object.assign(LINK, { party: () => SOC.inParty(), list: () => SOC.mates(), door: (u) => SOC.mateDoor(u), welcome: (u) => (SOC.online() ? SOC.welcome(u) : null), open: () => open('party'), look: lookIn });
+  Object.assign(LINK, { party: () => SOC.inParty(), list: () => SOC.mates(), door: (u) => SOC.mateDoor(u), welcome: (u) => (SOC.online() ? SOC.welcome(u) : null), open: () => open('party'), look: lookIn, worn: wornIn });
   function account() {
     const box = el('div', { id: 'cwAccount' }), field = el('input', { maxLength: 14, value: S.hero.name || '', placeholder: T('name.hint'), autocomplete: 'off', 'aria-label': T('name') }), body = el('div.rows', { style: 'gap:16px' }, el('div', {}, el('div.label.dim', { style: 'margin-bottom:8px' }, T('name')), el('div.cwName', {}, field, el('button.btn', { onclick: () => { const n = C.clean(field.value, 14); if (n.length < 2) return UI.toast(T('name.short')); S.hero.name = n; save(true); SOC.publish(); UI.toast(T('name.saved', { name: n })); } }, T('save')))), box);
     box.innerHTML = AUTH.menuHtml(); AUTH.wireMenu(box); UI.sheet({ title: T('account'), body });

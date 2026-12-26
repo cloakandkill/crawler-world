@@ -21,7 +21,7 @@ export default {
   colours: ['#ffffff', '#f1ead8', '#f1e2c0', '#c8b890', '#8a7a54', '#6a4426', '#3a2418', '#c8d0dc', '#8a929e', '#5a5a68', '#2a2832', '#120e14', '#ff9ab8', '#e8508a', '#ff2b84', '#b0202e', '#d8433c', '#ff6a1a', '#ff9a2a', '#ffc21a', '#ffe27a', '#ecff2e', '#9ad82a', '#2a7a4a', '#1e4e38', '#3dff8a', '#2ad0c0', '#23b5c8', '#8ac8f0', '#4a6a94', '#2a4a8a', '#2a3048', '#7a5cff', '#a467ff', '#7a4a94', '#4a2a5a'],
   tattooInks: ['#1c2438', '#120e14', '#1e4e38', '#7a1f2a', '#2a4a8a', '#5a2a7a', '#8a4a1e', '#f1ead8'],
   /* the numbers are the patterns in js/view/hero-mat.js */
-  patterns: [[0, 'Plain'], [1, 'Stripes'], [2, 'Upright stripes'], [3, 'Pinstripe'], [4, 'Plaid'], [5, 'Checks'], [6, 'Dots'], [7, 'Camouflage'], [8, 'Leopard'], [9, 'Tie-dye'], [10, 'Argyle'], [11, 'Confetti'], [12, 'Zigzag'], [13, 'Flowers'], [14, 'Cracks'], [15, 'Fade'], [16, 'Splatter'], [17, 'Diamonds']],
+  patterns: [[0, 'Plain'], [1, 'Stripes'], [2, 'Upright stripes'], [3, 'Pinstripe'], [4, 'Plaid'], [5, 'Checks'], [6, 'Dots'], [7, 'Camouflage'], [8, 'Leopard'], [9, 'Tie-dye'], [10, 'Argyle'], [11, 'Confetti'], [12, 'Zigzag'], [13, 'Flowers'], [14, 'Cracks'], [15, 'Fade'], [16, 'Splatter'], [17, 'Diamonds'], [18, 'Scales'], [19, 'Chain mail'], [20, 'Quilted']],
   words: {
     title: 'Your look', first: 'Who were you?', firstLine: 'Pick who was standing there when it happened. Or build your own.', go: 'That’s me', done: 'Done', edit: 'Change everything',
     earned: { achievement: 'Comes with an achievement: ', box: 'Can turn up in Loot Boxes: ', boxLine: ' or better' }, found: 'New to wear', saved: 'Saved', empty: 'Save this look', gone: 'Look deleted',

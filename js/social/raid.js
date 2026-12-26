@@ -7,7 +7,7 @@
    ===================================================================== */
 import MONSTERS from '../../content/monsters.js'; import SET from '../../content/settings.js'; import { ink } from '../../content/theme.js'; import { SOCIAL } from '../../content/social.js';
 import { S, save } from '../core/save.js'; import * as ST from '../core/stats.js'; import { fight } from '../fight.js'; import { FL, remove } from '../floor.js'; import { ME } from '../walk.js'; import { makeHero, playAnim } from '../view/hero.js'; import { wait } from '../util.js';
-import { F, H, T, toast, oops, again, listen, drop, nameOf, card, now, emit, isBlocked, warn, loadCards } from './core.js'; import { call, hangUp } from './call.js'; import { lookIn } from './host.js';
+import { F, H, T, toast, oops, again, listen, drop, nameOf, card, now, emit, isBlocked, warn, loadCards } from './core.js'; import { call, hangUp } from './call.js'; import { lookIn, wornIn } from './host.js';
 const D = SOCIAL.raid, path = () => 'raids/' + F.partyId; let G = null, R = null, hearing = null, mine = null, joining = false, told = 0, fallen = 0, left = null;
 const SPOTS = [[-1.6, .3, .92], [1.75, 1.7, .92], [-2.3, -2.1, .9], [2.6, .2, .9], [-3, 1.6, .9]];
 export const setGame = (game) => { G = game; game.g.fight = (a) => (may(a) ? shared(a) : fight(a)); };
@@ -48,7 +48,7 @@ async function shared(a) {
   const strip = () => { const n = document.querySelector('#fight .foe'); if (!n) return; let s = document.getElementById('raidWith'); const names = on().filter((u) => u !== me).map(nameOf); if (!s) n.append(s = Object.assign(document.createElement('div'), { id: 'raidWith' })); s.textContent = names.length ? T('raid.with', { names: names.join(', ') }) : helper ? '' : T('raid.open'); };
   function stand() {   // the others, on the stage with you
     if (over || !G.arena.hero) return; const here = on().filter((u) => u !== me && !isBlocked(u)).slice(0, D.helpersShown); for (const [u, o] of allies) if (!here.includes(u)) { G.arena.scene.remove(o); allies.delete(u); }
-    for (const u of here) if (!allies.has(u)) { const used = [...allies.values()].map((o) => o.spot), i = SPOTS.findIndex((_, j) => !used.includes(j)), [x, z, k] = SPOTS[i]; let o; try { o = makeHero(lookIn(card(u)?.look)); } catch (e) { o = makeHero(lookIn(null)); } o.spot = i; o.position.set(x, 0, z); o.scale.setScalar(k); o.rotation.y = Math.atan2(1.05 - x, -1.8 - z); G.arena.scene.add(o); allies.set(u, o); }
+    for (const u of here) if (!allies.has(u)) { const used = [...allies.values()].map((o) => o.spot), i = SPOTS.findIndex((_, j) => !used.includes(j)), [x, z, k] = SPOTS[i]; let o; try { o = makeHero(lookIn(card(u)?.look), wornIn(card(u)?.look)); } catch (e) { o = makeHero(lookIn(null)); } o.spot = i; o.position.set(x, 0, z); o.scale.setScalar(k); o.rotation.y = Math.atan2(1.05 - x, -1.8 - z); G.arena.scene.add(o); allies.set(u, o); }
   }
   mine = { heard(was) {
     if (!R || over) return; if (R.at && last && Math.abs(R.at - last) > 6e4) { over = true; return; } last = R.at;

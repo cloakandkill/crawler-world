@@ -65,6 +65,7 @@ squeakers: { name: 'The Squeakers', slot: 'legs', from: 'ours', tier: 'gold', ef
 | `fleeting: true` | turns to dust when taken off |
 | `bone`, `wear` | where it hangs and how it sits: `[[x, y, z], [turn, turn, turn], size]`. Look: `node tools/hero/gear.mjs --gear squeakers` ([HEROES.md](HEROES.md)) |
 | `garment` | `boots`, `plate`, `crown` … what it replaces on the hero |
+| `look` | which clothes it turns into, with colours: [Gear as clothes](HEROES.md#gear-as-clothes). `wear` and `bone` only count for things without a shape there |
 
 You never find a second one of a piece you own.
 
