@@ -10,8 +10,12 @@
      it throws something other than itself (a slingshot's pebble). boom: true
      makes that land with a bang.
      hold: [[x, y, z], [turn x, y, z], size] in the hand, if it sits badly.
-   armour: `slot` is head, body, back or hands; `armour` works like power.
-     wear: the same three numbers as hold, for where it sits.
+   armour: `slot` is head, body, back, hands, legs or feet; `armour` works like power.
+     garment: what it looks like when worn, in place of the player's own shirt,
+     trousers, shoes, gloves or cape: garment: 'gear_mail', or with colours (the
+     list: content/customize/gear.js). Left out, it gets one that suits its slot.
+     wear: only for a head, back or shield with a `model`: the same three
+     numbers as hold, for where it sits.
      arm: 'L' = one arm only (a shield).
      (hold is measured from the middle of the right fist, wear from the head,
      breastbone, shoulder blades, wrist or forearm. What happens without them
@@ -225,21 +229,21 @@ export default {
   },
   armour: {
     cone_helm:   { name: 'Traffic Cone Helm', slot: 'head', armour: 3, stats: { constitution: 1 }, model: 'cone_helm', main: '#ff7a2a', icon: 'helm', about: 'Visible from space, where most of your viewers are.' },
-    stop_plate:  { name: 'Stop Sign Breastplate', slot: 'body', armour: 5, stats: { constitution: 1 }, model: 'stop_plate', main: '#d8323c', icon: 'plate', about: 'A clear message. Monsters mostly cannot read.' },
-    duvet_cape:  { name: 'Duvet Cape', slot: 'back', armour: 3, stats: { constitution: 1 }, model: 'duvet_cape', main: '#7a8fe0', icon: 'cape', about: 'Four and a half tog of raw power.' },
-    oven_mitts:  { name: 'Battle Oven Mitts', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'oven_mitt', main: '#e0566a', icon: 'mitts', about: 'Rated to 220 degrees and one Lampjaw.' },
+    stop_plate:  { name: 'Stop Sign Breastplate', slot: 'body', armour: 5, stats: { constitution: 1 }, model: 'stop_plate', garment: 'gear_stopplate', main: '#d8323c', icon: 'plate', about: 'A clear message. Monsters mostly cannot read.' },
+    duvet_cape:  { name: 'Duvet Cape', slot: 'back', armour: 3, stats: { constitution: 1 }, model: 'duvet_cape', garment: 'gear_duvet', main: '#7a8fe0', icon: 'cape', about: 'Four and a half tog of raw power.' },
+    oven_mitts:  { name: 'Battle Oven Mitts', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'oven_mitt', garment: 'gear_mitts', main: '#e0566a', icon: 'mitts', about: 'Rated to 220 degrees and one Lampjaw.' },
     colander_helm: { name: 'Colander Helm', slot: 'head', armour: 3, stats: { intelligence: 1 }, model: 'colander_helm', main: '#c9d6e8', icon: 'helm', about: 'Full of holes, like most plans. Comes with spaghetti.' },
     pigeon_hat:  { name: 'Occupied Hat', slot: 'head', armour: 3.5, stats: { charisma: 1 }, model: 'pigeon_hat', main: '#8c93b8', icon: 'bird', about: 'The pigeon came with it. The pigeon outranks you.' },
     knight_helm: { name: 'Tuskling Knight’s Helm', slot: 'head', armour: 4.5, stats: { strength: 1 }, model: 'knight_helm', main: '#aab4cc', icon: 'helm', tier: 'silver', about: 'Made for a pig. Roomy round the nose.' },
     lampshade_crown: { name: 'Lampshade Crown', slot: 'head', armour: 4, stats: { charisma: 2 }, model: 'lampshade_crown', main: '#ff6a3a', icon: 'crown', tier: 'gold', about: 'Goblin royalty. Uses a screw-in bulb.' },
-    trollskin_shirt: { name: 'Trollskin Shirt of Pummeling', slot: 'body', armour: 7, stats: { strength: 2 }, model: 'trollskin_shirt', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
-    duct_tape_vest: { name: 'Duct Tape Vest', slot: 'body', armour: 4.5, stats: { dexterity: 1 }, model: 'duct_tape_vest', main: '#aab4c8', icon: 'tape', about: 'Holds you together. Holds everything together.' },
-    llama_gilet: { name: 'Bad Llama Gilet', slot: 'body', armour: 5.5, stats: { charisma: 1 }, model: 'llama_gilet', main: '#fff2dc', icon: 'plate', tier: 'silver', about: 'Still warm. Still judging you.' },
-    nightgaunt_cloak: { name: 'Nightgaunt Cloak of Stoutness', slot: 'back', armour: 5, stats: { constitution: 2 }, model: 'nightgaunt_cloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
-    bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', armour: 2.5, stats: { charisma: 1 }, model: 'bin_bag_cape', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
+    trollskin_shirt: { name: 'Trollskin Shirt of Pummeling', slot: 'body', armour: 7, stats: { strength: 2 }, model: 'trollskin_shirt', garment: 'gear_hide', main: '#5f9a4a', icon: 'plate', tier: 'gold', about: 'Mends its own holes. Itches in a way you can hear.' },
+    duct_tape_vest: { name: 'Duct Tape Vest', slot: 'body', armour: 4.5, stats: { dexterity: 1 }, model: 'duct_tape_vest', garment: 'gear_tape', main: '#aab4c8', icon: 'tape', about: 'Holds you together. Holds everything together.' },
+    llama_gilet: { name: 'Bad Llama Gilet', slot: 'body', armour: 5.5, stats: { charisma: 1 }, model: 'llama_gilet', garment: 'gear_fleece', main: '#fff2dc', icon: 'plate', tier: 'silver', about: 'Still warm. Still judging you.' },
+    nightgaunt_cloak: { name: 'Nightgaunt Cloak of Stoutness', slot: 'back', armour: 5, stats: { constitution: 2 }, model: 'nightgaunt_cloak', garment: 'gear_nightcloak', main: '#2c2350', icon: 'cape', tier: 'gold', about: 'You feel sturdier in it. It feels something too.' },
+    bin_bag_cape: { name: 'Bin Bag Cape', slot: 'back', armour: 2.5, stats: { charisma: 1 }, model: 'bin_bag_cape', garment: 'gear_binbag', main: '#2a2638', icon: 'cape', about: 'Ninety litres of drama, with a drawstring.' },
     dish_back:   { name: 'Satellite Dish of Warding', slot: 'back', armour: 4, stats: { intelligence: 1 }, model: 'dish_back', main: '#e6ecf6', icon: 'dish', tier: 'silver', about: 'Blocks arrows. Picks up a cooking show from Neptune.' },
-    fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', armour: 2.5, stats: { dexterity: 1 }, model: 'fingerless_gloves', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
-    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', main: '#ffd21a', icon: 'mitts', tier: 'silver', about: 'Elbow length, for elbow jobs.' },
+    fingerless_gloves: { name: 'Fingerless Gloves', slot: 'hands', armour: 2.5, stats: { dexterity: 1 }, model: 'fingerless_gloves', garment: 'gear_studded', main: '#3a3048', icon: 'mitts', about: 'For lockpicking, or typing angrily in the cold.' },
+    washing_gloves: { name: 'Washing-Up Gloves of Might', slot: 'hands', armour: 2, stats: { strength: 1 }, model: 'washing_gloves', garment: 'gear_rubbers', main: '#ffd21a', icon: 'mitts', tier: 'silver', about: 'Elbow length, for elbow jobs.' },
     gnoll_shield: { name: 'Shade Gnoll Crowd Control Shield', slot: 'hands', arm: 'L', armour: 5, stats: { constitution: 1 }, model: 'gnoll_shield', main: '#4a3a78', icon: 'shield', tier: 'platinum', wear: [[.1, -.16, .03], [0, 1.25, .35], .6], about: 'For keeping crowds back. You’re the one with the shield now.' },
   },
   snacks: {
