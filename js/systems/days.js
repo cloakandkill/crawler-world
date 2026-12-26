@@ -18,6 +18,7 @@ export const floorNow = () => { const d = FLOORS.find((f) => f.number === S.floo
    S.floor.playDays: the days that count, as dates: '2026-12-25', and '2026-12-25#2' after sleeping.
    Today is one more than those until it counts itself (a few minutes of play or a fight). */
 const dateOf = (ms) => { const d = new Date(ms - DAYS.startsAtHour * HOUR); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+export const later = (a, b) => order(a) > order(b);
 const order = (k) => { const [y, m, d, s = 1] = k.split(/[-#]/).map(Number); return (y * 372 + m * 31 + d) * 100 + s; };
 export function keyNow(now = Date.now()) {
   const F = S.floor, last = F.playDays[F.playDays.length - 1]; if (F.key && now >= F.seen - HOUR && now - F.seen < DAYS.breakMinutes * 6e4) return F.key;
@@ -64,7 +65,9 @@ export const ruleOn = (r) => !r.fromDay || (dayOf() || 1) >= r.fromDay;
 const lift = (box, tier, k, rnd) => { const up = TIERS[TIERS.indexOf(tier) + 1]; return LOOT.boxes[box].tiers[up] && rnd() < DAYS.boxLift * k ? up : tier; };
 export const oddsOn = (n) => LOOT.dropped[Math.max(...Object.keys(LOOT.dropped).map(Number).filter((k) => k <= n))] || { silver: 0, gold: 0 };
 export const dropTier = (rnd = Math.random) => { const { silver, gold } = oddsOn(S.floor.number), r = rnd(); return lift('adventurer', r < gold ? 'gold' : r < gold + silver ? 'silver' : 'bronze', today().better, rnd); };
-export const dropChance = (level) => (SET.fights.boxChance + today().drops) * ST.worthIt(level);
+/* others can make them rarer: DROP_TIMES.push(() => .5) (js/systems/pace.js does) */
+export const DROP_TIMES = [];
+export const dropChance = (level) => DROP_TIMES.reduce((n, f) => n * f(), (SET.fights.boxChance + today().drops) * ST.worthIt(level));
 export const bossBox = ([box, tier], rnd = Math.random) => [box, lift(box, tier, today().bossBetter, rnd)];
 
 /* ---------- Crowd Requests: one a day, open until you leave, each pays once ever ---------- */

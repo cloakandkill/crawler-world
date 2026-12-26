@@ -9,6 +9,8 @@ reload the game.
 | change the opening, its lines or timing | `content/scenes/collapse.js` | [Change the opening](CHANGE-THE-OPENING.md) |
 | add a floor, or recolour one | `content/floors/`, `content/looks.js` | [Add a floor](ADD-A-FLOOR.md) |
 | change what each day on a floor brings, Crowd Requests, how it pays to stay | `content/days.js` | [The days of a floor](DAYS.md) |
+| change how fast you level | `content/pace.js` | [Leveling pace](PACE.md) |
+| change how followers come and what they bring | `content/viewers.js` | [Followers](FOLLOWERS.md) |
 | add or tune a monster or boss | `content/monsters.js` | [Add a monster](ADD-A-MONSTER.md) |
 | change who chases you, sneaking, running away | `content/tempers.js`, `content/stealth.js` | [Tempers and sneaking](TEMPERS.md) |
 | see which creatures, bosses and gear belong on which floor | | [Creatures by floor](CREATURES.md) |

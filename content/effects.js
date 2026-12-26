@@ -99,7 +99,7 @@ export default {
   prism:     { only: true, name: 'Prism Sight', icon: 'eye', about: 'Nothing fakes you out, and spells hit {spellDamage} harder.', does: { noFakes: true, spellDamage: 1.08 } },
   talon:     { only: true, name: 'Talon Strike', icon: 'claws', about: 'Teaches a move: Talon Strike.', does: { move: { id: 'talon_strike', name: 'Talon Strike', swing: 'thrust', hurts: 1.7, ring: .84, rest: 3, crit: .25, about: 'Straight down, claws first. Often hits twice as hard' } } },
   stipend:   { only: true, name: 'Town Stipend', icon: 'coin', about: 'Somewhere a town pays you taxes: {gold} more gold.', does: { gold: 1.35 } },
-  worshipped:{ only: true, name: 'Followers', icon: 'eye', about: 'You see names from {sees} further, and {daydream} of monsters lose a turn admiring you.', does: { sees: 1.5, daydream: .05 } },
+  worshipped:{ only: true, name: 'Worshippers', icon: 'eye', about: 'You see names from {sees} further, and {daydream} of monsters lose a turn admiring you.', does: { sees: 1.5, daydream: .05 } },
   shatter:   { only: true, name: 'Shatter', icon: 'shield', about: '{freeze} chance each turn that it drops what it’s holding and loses its next one.', does: { freeze: .06 } },
   buffet:    { only: true, name: 'Buffet', icon: 'bolt', about: 'Never runs out of bolts: {echo} chance that your move lands once more.', does: { echo: .2 } },
   slippers:  { only: true, name: 'Not a Sound', icon: 'foot', about: 'Monsters hear you {heard} less, and catching one unaware hurts it {ambush} more.', does: { heard: .4, ambush: 1.25 } },

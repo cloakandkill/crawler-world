@@ -1,6 +1,6 @@
 /* The days of a floor on screen: the list behind the "Day 3 of 7" chip, and the question at the Stairwell.
    Words and numbers: content/days.js. What they mean: js/systems/days.js. Guide: docs/DAYS.md */
-import { el, icon, sheet } from './ui.js'; import DAYS from '../../content/days.js'; import LOOT from '../../content/loot-boxes.js'; import * as DAY from '../systems/days.js'; import { S } from '../core/save.js'; import { boxPic, into } from '../view/snap.js'; import { fmt } from '../util.js'; import { choice } from './screens.js';
+import { el, icon, sheet } from './ui.js'; import DAYS from '../../content/days.js'; import LOOT from '../../content/loot-boxes.js'; import * as DAY from '../systems/days.js'; import * as PACE from '../systems/pace.js'; import P from '../../content/pace.js'; import { S } from '../core/save.js'; import { boxPic, into } from '../view/snap.js'; import { fmt } from '../util.js'; import { choice } from './screens.js';
 const W = DAYS.words, tierName = (t) => LOOT.tiers[t].name, times = (n) => `×${n}`, plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`, colour = (t) => `color:${LOOT.tiers[t].colour}`;
 export const fillIn = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
 const skulls = (n) => el('span.skulls', { 'aria-label': `Danger ${n} of 5` }, [1, 2, 3, 4, 5].map((i) => el('i' + (i <= n ? '.on' : ''), {}, icon('skull'))));
@@ -15,14 +15,18 @@ export function daysScreen() {
   return sheet({ title: last ? 'Last day' : `Day ${n}`, body: el('div.rows', { style: 'gap:14px' },
     el('div.panel.today', {}, el('div.sec', {}, el('div.head', { style: 'font-size:26px' }, c.name), skulls(c.danger)), c.say || c.tease ? el('p', {}, c.say || c.tease) : null, brings(c, d)),
     last ? el('div.panel.warn', {}, icon('clock'), el('div', {}, S.beaten[d.number] || !d.boss ? W.lastDay : W.lastShut)) : null,
+    paceRow(),
     open.length ? [el('div.label.dim', {}, open.length === 1 ? W.request : W.request + 's'), ...open.map(ask)] : null,
     el('div.label.dim', {}, `The ${all.length} days of ${d.name}`), el('div.rows', { style: 'gap:6px' }, all.map(line)), el('p.dim', {}, W.counts)) });
 }
 /* at an open Stairwell */
+/* today's level (content/pace.js), for this screen and the Stats screen */
+export const paceRow = () => { const p = PACE.say(); return p ? el('div.panel.pace', {}, el('span.lv', {}, String(p.n)), el('div', {}, el('div.head', {}, p.name), el('small', {}, p.about))) : null; };
 export function leaveScreen({ next, pic, go }) {
   const L = DAY.leaving(), what = `Floor ${next.number}: ${next.name}. Your gear comes with you. This floor doesn’t.`; if (!L) return choice({ title: 'Going down', pic, text: [what], yes: 'Go down', onYes: go });
   const row = (ic, head, small, c) => el('div.row', {}, el('span.lead', { style: c || '' }, icon(ic)), el('div.g', {}, el('div.head', {}, head), small ? el('small', {}, small) : null)), over = !L.left, rows = [];
-  if (L.left) rows.push(row('eye', `${plural(L.left, 'more day')}, up to ${times(L.best)} the viewers`, `It’s ${times(L.now)} today`, 'color:var(--ink-pink)'));
+  if (L.left && P.on && P.skipped) rows.push(row('star', `Levels: ${Math.round(L.left * P.skipped * 10) / 10} behind, for good`, 'Every day you skip slows your leveling a little', 'color:var(--ink-acid)'));
+  if (L.left) rows.unshift(row('eye', `${plural(L.left, 'more day')}, up to ${times(L.best)} the viewers`, `It’s ${times(L.now)} today`, 'color:var(--ink-pink)'));
   if (L.boxes) rows.push(row('box', plural(L.boxes, 'Crowd Request box', 'Crowd Request boxes'), L.tiers.map(([t, n]) => `${n} ${tierName(t)}`).join(', ') + (L.open.length ? `. ${L.open.length === 1 ? 'One is' : `${L.open.length} are`} open now` : ''), 'color:var(--ink-amber)'));
   if (L.patrons.length) rows.push(row('star', plural(L.patrons.length, 'Patron Box', 'Patron Boxes'), L.patrons.map(([n, t]) => `${tierName(t)} at ${fmt(n)} viewers`).join(', '), 'color:var(--ink-violet)'));
   for (const b of L.bosses) rows.push(row('crown', b.name, L.day >= b.day ? 'Out there right now, and not beaten yet' : `A boss that only comes out on Day ${b.day}`, 'color:var(--ink-red)'));

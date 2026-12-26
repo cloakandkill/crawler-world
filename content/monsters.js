@@ -602,7 +602,7 @@ export default {
     dodge: { fake: .3, gap: .55 },
     name: 'Last Orders Len', title: 'Neighbourhood boss, closing up', model: 'last_orders', boss: true, tier: 'neighbourhood', scale: 1.05,
     colours: { body_c: '#a8705a', belly: '#e0b094', accent: '#ffc23a', extra: '#2a6a5a', eye: '#3a2418' }, glow: '#ffc23a',
-    health: 226, power: 24, armour: 6, growth: .115, xp: 330, level: 13,
+    health: 226, power: 24, armour: 6, growth: .115, xp: 330, level: 11,
     box: ['boss', 'bronze'],
     about: 'A walrus with a pub and no pub. He’s been calling time since the ceiling came down.',
     moves: [
@@ -616,7 +616,7 @@ export default {
     dodge: { fake: .35 },
     name: 'Careful & Sons', title: 'Neighbourhood boss, house clearances', model: 'removal_bear', boss: true, tier: 'neighbourhood', scale: 1.04,
     colours: { body_c: '#5a4a78', belly: '#a898c8', accent: '#ffb71a', extra: '#35c8a0', eye: '#ffe04a' }, glow: '#ffb71a',
-    health: 250, power: 28, armour: 8, growth: .11, xp: 420, level: 18,
+    health: 250, power: 28, armour: 8, growth: .11, xp: 420, level: 15,
     box: ['boss', 'bronze'],
     about: 'There are no sons. There’s one bear, one wardrobe, and a list with your street on it.',
     moves: [

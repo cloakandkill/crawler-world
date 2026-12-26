@@ -42,7 +42,7 @@ Every boss here gives the box of its rank (`byRank` in `content/loot-boxes.js`).
 | The Personal Trainer | 9 | the gym boss, neighbourhood, 9 |
 | The Boar Ball | 15 | the rolling ball of tusklings, borough, 15 |
 | The Rent Collector | 7 | ours |
-| Last Orders Len | 13 | ours: a walrus with a bell. Walks Floor 1 from its Day 6 ([the days](DAYS.md)) |
+| Last Orders Len | 11 | ours: a walrus with a bell. Walks Floor 1 from its Day 6 ([the days](DAYS.md)) |
 
 Not made yet: Rat, Hobgoblin, Vine Creeper, Gnoll, Bugaboo, Blender Fiend, Thorn Cadaver (levels ?), Tuskling Dominatrix (8, skipped).
 
@@ -64,7 +64,7 @@ Most people arrive at level 6 or more, so the lowest kinds run a little higher t
 | The Dead End | 13 | ours: sits on the Stairwells |
 | The Upline | 10 | the many-armed seller of dubious drinks (one source: 9) |
 | Biscuit the Frenzied Gerbil | 11 | another very angry gerbil. It walks the streets |
-| Careful & Sons | 18 | ours: a removal bear with your wardrobe. Walks Floor 2 from its Day 7 ([the days](DAYS.md)) |
+| Careful & Sons | 15 | ours: a removal bear with your wardrobe. Walks Floor 2 from its Day 7 ([the days](DAYS.md)) |
 | Rage Elemental | 93 | itself: it wanders, and the lesson is to walk away |
 
 Not made yet: a Kobold Rider, on a dingo.

@@ -40,7 +40,7 @@ export function makeHost(game, { toast, badge, opened, ready }) {
     /* hands out a reward line from a content file and says what it was */
     give(r, why) {
       const out = [], names = { gift: 'A care package', party: 'From your party', contract: 'Guild contract', topten: 'The Top Ten', duel: 'A duel', raid: 'A party boss' };
-      if (r.gold) { const n = amount(r.gold); addGold(n); out.push(`${n} gold`); } if (r.xp) { const n = amount(r.xp); game.gainXp(n); out.push(`${n} XP`); } if (r.heal) { ST.setHealth(ST.maxHealth()); save(); out.push('Full health'); }
+      if (r.gold) { const n = amount(r.gold); addGold(n); out.push(`${n} gold`); } if (r.xp) { const n = amount(r.xp); out.push(`${game.gainXp(n)} XP`); } if (r.heal) { ST.setHealth(ST.maxHealth()); save(); out.push('Full health'); }
       if (r.box) { const b = boxOf(r.box, r.tier); if (b) { LT.giveBox(b, names[why] || ''); out.push(`${LOOT.tiers[b[1]].name} ${LOOT.boxes[b[0]].name}`); } } return out.join(', ');
     },
     fanBox(things, win, votes) { const ok = things.map((r) => (known(r) ? tidy(r) : null)); if (!ok[win]) return ''; const w = ok[win], l = ok.filter(Boolean), b = sealed(l, l.indexOf(w), votes); return b ? `${LOOT.tiers[b.tier].name} ${LOOT.boxes.fan.name}` : ''; },

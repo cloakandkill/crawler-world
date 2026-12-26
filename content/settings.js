@@ -85,7 +85,7 @@ export default {
   hero: {
     health: [60, 11],           // at level 1, and more per level
     power: [9, 2],
-    xpForLevel: (level) => Math.round(34 * level ** 1.45),   // XP to get from this level to the next
+    xpForLevel: (level) => Math.round(38 * level ** 1.5),   // XP to get from this level to the next. How fast levels come by day: content/pace.js
     maxLevel: 40,
     restPerMinute: .06,         // share of your health that comes back each minute while walking around
     afterDefeat: .5,            // health you wake up with

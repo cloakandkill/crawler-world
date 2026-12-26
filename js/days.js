@@ -4,11 +4,14 @@
    the days run out. Which day it is and what it does: js/systems/days.js.
    Everything you may want to change: content/days.js. Guide: docs/DAYS.md
    ===================================================================== */
-import DAYS from '../content/days.js'; import * as DAY from './systems/days.js'; import * as UI from './ui/ui.js'; import * as DUI from './ui/days.js'; import { ROOM_PANELS } from './ui/screens.js'; import { on } from './core/events.js'; import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { ME } from './walk.js'; import { sfx } from './audio.js'; import { propPic } from './view/snap.js'; import { pick, wait } from './util.js';
+import DAYS from '../content/days.js'; import { words as PACE_WORDS } from './systems/pace.js'; import { STATS_PANELS } from './ui/stats.js'; import * as DAY from './systems/days.js'; import * as UI from './ui/ui.js'; import * as DUI from './ui/days.js'; import { ROOM_PANELS } from './ui/screens.js'; import { on } from './core/events.js'; import { S, save } from './core/save.js'; import * as ST from './core/stats.js'; import { ME } from './walk.js'; import { sfx } from './audio.js'; import { propPic } from './view/snap.js'; import { pick, wait } from './util.js';
 let G = null, W = null, nextShake = 0; export const useGame = (g) => { G = g; W = g.world; };
 on('day.started', (f) => { if (f.day > 1) { const c = DAY.today(); UI.banner({ kick: f.last ? DAYS.words.last : `Day ${f.day} of ${f.days}`, name: c.name, say: c.say || c.tease }); } });
 on('request.step', (f) => UI.toast(`${f.ask}: ${f.n} of ${f.need}`, 2.6));
 on('request.done', (f) => UI.banner({ kick: `${DAYS.words.request} done!`, name: f.ask, say: f.left ? `${f.left} still open.` : 'The crowd is delighted. It won’t last.', box: f.box && [f.box, f.tier] }));
+on('pace.ahead', () => UI.toast(PACE_WORDS.toast, 3.6));
+on('followers.mark', (f) => UI.banner({ kick: 'Followers', name: f.mark === 1 ? 'You have a follower!' : `${f.followers} followers`, say: f.line }));
+STATS_PANELS.push(() => DUI.paceRow());
 ROOM_PANELS.unshift({ id: 'days', draw: (room, o) => DUI.boardRow(o) });
 /* once a second, wherever you are */
 export function second(g) {

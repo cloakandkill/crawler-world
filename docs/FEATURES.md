@@ -39,8 +39,8 @@ Crawlers left: under 13 million at the start, 1.29 million after Floor 1, about 
 ### How Crawler World compares now
 | | Books | Here | Do |
 |---|---|---|---|
-| Leaving Floor 1 | level 10, days in | level 8 or 9, about 45 wins before bosses and achievements | fine; bosses are the difference |
-| Leaving Floor 2 | 13 | 13, after about 80 wins | fine |
+| Leaving Floor 1 | level 10, days in | 10 on its last day ([Leveling pace](PACE.md)) | done |
+| Leaving Floor 2 | 13 | 13 on its last day | done |
 | Leaving Floor 3 | 27 | its monsters stop at 19, so XP runs thin past 20 | a **finale quest** worth 5 levels, instead of more hunting |
 | Highest level | 81 by Floor 9 | `maxLevel: 40` in `content/settings.js` | raise before Floor 5 opens |
 | Loot tier you usually see | bronze and silver on Floors 1 and 2, gold on 3, platinum on 4 [1] | nearly all Bronze, by Jaden's wish ([Loot odds](LOOT-ODDS.md)) | keep; add *kinds* of box, not more tiers |
@@ -129,6 +129,7 @@ You need materials (from monsters), a table, and a safe place [2]. A table's lev
 - **Here:** a door in some settlements. The casino plays with **chips you win, never with money** (ours).
 
 ### The show  ·  Floor 1, then 4 to 6
+- **Here already:** viewers and [followers](FOLLOWERS.md).
 - **Books:** views, followers, favorites, patrons [2]; interviews between floors [2]; three sponsor slots, one each on Floors 4, 5 and 6 [2]; a top ten with bounties from Floor 4 [2].
 - **Here:** viewers, Patron and Fan Boxes, boards. Add sponsors you choose, each with a taste ("no killing", "only fists") and a box.
 

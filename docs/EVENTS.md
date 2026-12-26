@@ -56,6 +56,8 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `snack.eaten` | `snack` |
 | `food.bought` | `item`, `id`, `n`, `gold` (what it cost), `room`, `here` (eaten at the counter), `special` ([ADD-FOOD.md](ADD-FOOD.md)) |
 | `viewers.changed`, `viewers.mark` | `by`, `viewers` · `viewers`, `mark` (a Patron Box is due) |
+| `followers.mark` | `mark`, `followers`, `line`, `box` ([FOLLOWERS.md](FOLLOWERS.md)) |
+| `pace.ahead` | `days`: you've just passed today's level, once a day ([PACE.md](PACE.md)) |
 | `look.changed` | `first` (true for a new crawler) |
 | `wardrobe.gained` | `id`, `name`, `slot`: something new to wear |
 | `saferoom.entered`, `saferoom.left`, `saferoom.moved` | `key`, `room` (which kind), `fresh` (first time in this kind) |

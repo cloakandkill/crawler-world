@@ -5,3 +5,6 @@
 .row.day { min-height: 50px; padding: 7px 12px 7px 8px; } .row.day .num { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--ink-plum); border-radius: 3px; font: 400 20px/1 var(--font-head); } .row.day .head { font-size: 17px; } .row.day .side { display: flex; gap: 8px; align-items: center; font: 800 15px/1 var(--font-label); color: var(--ink-ash); flex: none; } .row.day .side > .ic { color: var(--ink-green); }
 .row.day.past { opacity: .62; } .row.day.now { box-shadow: inset 0 0 0 3px var(--loud); } .row.day.now .num { background: var(--loud); color: var(--ink-black); transform: rotate(-5deg); } .row.day.now .side b { color: var(--loud); }
 .row .lead { font-size: 28px; width: 34px; text-align: center; flex: none; }
+
+/* today's level (content/pace.js) */
+.panel.pace { display: flex; gap: 12px; align-items: center; } .panel.pace .lv { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font: 400 25px/1 var(--font-head); background: var(--ink-acid); color: var(--ink-black); border-radius: 4px; } .panel.pace small { display: block; margin-top: 3px; }

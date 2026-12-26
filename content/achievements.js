@@ -37,6 +37,8 @@ export default [
     say: 'You turned the lights off and everything. There were no lights. You turned off a rat.' },
   { id: 'crowd_pleaser', name: 'Crowd Pleaser', about: 'Finish seven Crowd Requests.', when: 'request.done', count: 7, box: ['survivor', 'bronze'], icon: 'eye',
     say: 'Seven times they asked, seven times you did it. You’d make a wonderful vending machine.' },
+  { id: 'cult_following', name: 'Cult Following', about: 'Reach 5,000 followers.', when: 'followers.mark', if: { mark: '>=5000' }, icon: 'heart',
+    say: 'Five thousand strangers would follow you anywhere. You’re going down a hole. Do think about that.' },
   { id: 'after_hours', name: 'After Hours', about: 'Beat a boss that only comes out in a floor’s last days.', when: 'boss.beaten', if: { monster: ['last_orders', 'removal_bear'] }, box: ['survivor', 'bronze'], icon: 'crown',
     say: 'Everybody else went home. You stayed, and hit the staff.' },
   /* ---------- names and triggers after the books, lines ours (docs/CREATURES.md) ---------- */

@@ -2,7 +2,7 @@
    Data: content/viewers.js, content/achievements.js, content/showrunner.js */
 import VIEW from '../../content/viewers.js'; import ACH from '../../content/achievements.js'; import LINES from '../../content/showrunner.js'; import MONSTERS from '../../content/monsters.js'; import SET from '../../content/settings.js';
 import { S, save } from '../core/save.js'; import * as ST from '../core/stats.js'; import { on, emit } from '../core/events.js'; import { giveBox } from './loot.js'; import { fx } from './gifts.js'; import { today, patronGot } from './days.js'; import { allFit, pick, fmt } from '../util.js';
-export const steady = () => VIEW.start + VIEW.perLevel * (S.hero.level - 1) + VIEW.perAchievement * Object.keys(S.achievements).length + (S.viewers.fans || 0);   // fans: friends' favourites and the guild's studio, set by js/social
+export const steady = () => VIEW.start + VIEW.perLevel * (S.hero.level - 1) + VIEW.perAchievement * Object.keys(S.achievements).length + (S.viewers.fans || 0) + Math.min(VIEW.followers.watchingMost, followers() * VIEW.followers.watching);   // fans: friends' favourites and the guild's studio, set by js/social
 export const viewers = () => Math.max(3, Math.round(steady() + S.viewers.hype));
 /* excitement for one event */
 export function thrill(name, f) { const E = VIEW.excitement[name]; if (!E) return 0; let v = E.base || 0; if (name === 'fight.won') { if (f.myHealth <= 15) v += E.closeFight; if (f.levelGap >= 3) v += E.wayAboveLevel; if (f.weapon === 'bare_hands' && f.ownsWeapon) v += E.bareHanded; if (f.hitsTaken === 0 && f.turns >= 3) v += E.untouched; if (f.easy) v = 25; else v *= ST.worthIt(f.level + f.levelGap); } return v; }
@@ -15,7 +15,15 @@ export function startShow({ say, banner }) {
     remark(name, f, say);
   });
 }
-export function showTick(dt) { S.viewers.hype *= .5 ** (dt / 60 / VIEW.halfLifeMinutes); }
+/* ---------- followers: they stay. S.viewers.followers, with the part of the next one after the point ---------- */
+const FO = VIEW.followers;
+export function followers() { const V = S.viewers; if (V.followers == null) { V.followers = Math.round((S.stats?.won || 0) * FO.already.perWin + (V.best || 0) * FO.already.best); V.fmark = FO.marks.filter(([n]) => n <= V.followers).length; } return Math.floor(V.followers); }
+export const nextMark = () => FO.marks[S.viewers.fmark || 0] || null;
+export function follow(n) {
+  const was = followers(), V = S.viewers; V.followers = Math.max(0, V.followers + n); const now = followers(); if (now === was) return 0;
+  for (let m; (m = FO.marks[V.fmark || 0]) && now >= m[0];) { V.fmark = (V.fmark || 0) + 1; save(); emit('followers.mark', { mark: m[0], followers: fmt(m[0]), line: m[2], box: !!m[1] }); if (m[1]) giveBox(m[1], `${fmt(m[0])} followers`); } return now - was;
+}
+export function showTick(dt) { if (S.floor.number > 0 && S.viewers.hype > 0) follow(S.viewers.hype * FO.perMinute * dt / 60); S.viewers.hype *= .5 ** (dt / 60 / VIEW.halfLifeMinutes); }
 const last = {}; let quietUntil = 0;
 export const hush = (s) => { quietUntil = Math.max(quietUntil, performance.now() + s * 1000); };
 function remark(name, f, say) {
