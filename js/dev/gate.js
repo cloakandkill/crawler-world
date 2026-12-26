@@ -2,7 +2,7 @@
    until then, except on a phone where it's already open. Guide: docs/DEVMODE.md */
 import { DEV, setDev } from './flag.js'; import { el, sheet, toast } from '../ui/ui.js'; import { sfx } from '../audio.js';
 let G = null, holdMs = 3000, main = null;
-const open = async (how) => { main ||= import('./main.js'); (await main).start(G, how); };
+const open = async (how) => { if (!main && how.panel) toast('Opening…', 2); main ||= import('./main.js'); (await main).start(G, how); };
 export function gate(game) {
   G = game; const box = document.getElementById('live'); if (!box) return; let timer = null, bar = null, held = false, x = 0, y = 0;
   const stop = () => { clearTimeout(timer); timer = null; bar?.remove(); bar = null; };

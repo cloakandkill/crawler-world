@@ -43,6 +43,19 @@ export default {
     unread: '{n} new',            // on the Patch notes row
   },
 
+  /* ---------- a newer version is online ----------
+     The button gets a small mark, and the menu a row at the top that reloads. Nothing ever covers the game */
+  update: {
+    mark: 'New',                  // the mark on the button. Four letters at most
+    row: ['New version', 'Reload when it suits you. Your game is saved'],   // the row in the menu
+    button: 'Reload',             // on that row
+    note: 'A new version is ready. Tap System AI when it suits you',   // a short note on the map, only when nothing is going on. null = no note, just the mark
+    noteSeconds: 4,
+    calmSeconds: 5,               // it waits until nothing has happened for this long
+    againMinutes: 30,             // and comes back this often. 0 = once
+    lookMinutes: 3,               // how often the game looks for a new version
+  },
+
   /* ---------- the patch notes screen ---------- */
   notes: {
     title: 'Patch notes',

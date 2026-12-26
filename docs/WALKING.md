@@ -17,6 +17,7 @@ Everything is in **`content/settings.js`**.
 | `walk.gps` | How real steps are smoothed |
 | `touch.wobblePixels`, `touch.tapSeconds` | How much a thumb may wobble, and how long it may rest, and still count as a tap |
 | `touch.fingerPixels` | How close to a small monster a tap means the monster |
+| `touch.labelPixels` | How close beside a name tag a tap still means the tag. A tap on the tag itself always means its thing |
 | `touch.farMetres` | A tap on the sky or far away walks this far that way |
 | `camera.follow` | How closely the camera follows. Smaller = lazier |
 
