@@ -4,18 +4,20 @@
 
    tabs    in order. `show` picks what's in it:
              'gear' everything · 'new' · 'loved' favorites · 'junk'
-             a slot (weapon, head, body, back, hands) · 'snacks'
+             a slot (weapon, head, body, back, hands, legs, extra) · 'snacks'
            hideEmpty: the tab only appears when there's something in it
            sort: how this tab is sorted until the player picks something else
    sorts   the sort menu, in order. `by` is what it goes by:
              worth (power or armor) · upgrade (how much better than worn) ·
              newest · tier · level · damage · armor · value (gold) · type · name ·
+             magic (how many effects) ·
              stat:strength and so on, for any stat in content/stats.js
            words: what the button says, one way round and the other.
            Things that don't have it (a hat has no damage) always come last, and
            an order that fits nothing in the open tab isn't offered
    filters switches in the filter menu, above the tiers. `test`: better (than what
-           you wear) · level (at most `within` levels below yours, or above) · stats
+           you wear) · level (at most `within` levels below yours, or above) · stats ·
+           magic · unique · nocatch (no drawback)
    quick   how many quick slots there are. They come first in a fight's Magic and Bag lists
    page    how many things are drawn at once, before "Show more"
    sell    gold for gear, in a Safe Room: its power or armor × share × the
@@ -30,6 +32,8 @@ export default {
     { id: 'body', name: 'Body', show: 'body' },
     { id: 'back', name: 'Back', show: 'back' },
     { id: 'hands', name: 'Hands', show: 'hands' },
+    { id: 'legs', name: 'Legs', show: 'legs' },
+    { id: 'extra', name: 'Extras', show: 'extra' },
     { id: 'snacks', name: 'Snacks', show: 'snacks' },
     { id: 'loved', name: 'Favorites', show: 'loved', hideEmpty: true },
     { id: 'junk', name: 'Worthless garbage', show: 'junk', hideEmpty: true },
@@ -40,6 +44,7 @@ export default {
     { id: 'new', name: 'Newest', by: 'newest', words: ['Newest first', 'Oldest first'] },
     { id: 'tier', name: 'Rarity', by: 'tier', words: ['Rarest first', 'Commonest first'] },
     { id: 'level', name: 'Level', by: 'level', words: ['Highest level', 'Lowest level'] },
+    { id: 'magic', name: 'Magic', by: 'magic', words: ['Most magic', 'Least magic'] },
     { id: 'type', name: 'Type', by: 'type', words: ['By type', 'By type, reversed'] },
     { id: 'name', name: 'Name', by: 'name', words: ['A to Z', 'Z to A'] },
     { id: 'value', name: 'Sell value', by: 'value', words: ['Worth the most', 'Worth the least'] },
@@ -55,6 +60,9 @@ export default {
     { id: 'better', name: 'Better than worn', test: 'better' },
     { id: 'level', name: 'Near my level', test: 'level', within: 2 },
     { id: 'stats', name: 'Gives stats', test: 'stats' },
+    { id: 'magic', name: 'Magic', test: 'magic' },
+    { id: 'unique', name: 'One of a kind', test: 'unique' },
+    { id: 'nocatch', name: 'No catch', test: 'nocatch' },
   ],
   quick: 5,
   page: 60,

@@ -107,6 +107,15 @@ export const WM = {
 
   wallAt(x, z) { const p = this.cell(x, z), tx = Math.floor(p.x / WALK_N), ty = Math.floor(p.y / WALK_N), W = this.ready(tx, ty)?.data.walk; if (!W) return false; return W[Math.floor(p.y - ty * WALK_N) * WALK_N + Math.floor(p.x - tx * WALK_N)] === 0; },
 
+  /* the low stone walls of a maze floor, on the same chart: 1 = one stands here. They're known as soon as a square is drawn */
+  lowWalls(t, k, lows, redo) {
+    const N = WALK_N, f = N / t.data.tileM, put = (ch) => { for (const [x0, y0, ux, uy, h] of ch) for (const side of [-.45, .45]) { const n = Math.ceil(h * 2 * f / .3), x = x0 - uy * side, y = y0 + ux * side; let px = -1, py = -1; for (let i = 0; i <= n; i++) { const o = -h + 2 * h * i / n, cx = Math.floor((x + ux * o) * f), cy = Math.floor((y + uy * o) * f); if (cx < 0 || cy < 0 || cx >= N || cy >= N) { px = -1; continue; } t.low[cy * N + cx] = 1; if (px >= 0 && px !== cx && py !== cy) t.low[cy * N + px] = 1; /* no slipping through corners */ px = cx; py = cy; } } };
+    if (!t.low) t.low = new Uint8Array(N * N); else if (redo) { t.low.fill(0); for (const [q, ch] of t.chunks) if (q !== k && ch.lows) put(ch.lows); } put(lows); this.wallsAt++;
+  },
+  wallsAt: 0,
+  /* does anything solid stand here: a building or a low wall? */
+  solidAt(x, z) { const p = this.cell(x, z), tx = Math.floor(p.x / WALK_N), ty = Math.floor(p.y / WALK_N), t = this.ready(tx, ty); if (!t) return false; const i = Math.floor(p.y - ty * WALK_N) * WALK_N + Math.floor(p.x - tx * WALK_N); return t.data.walk[i] === 0 || !!t.low?.[i]; },
+
   attach(scene) { this.root = new THREE.Group(); this.root.name = 'map'; scene.add(this.root); },
 
   /* ---------- the look of a floor ---------- */
@@ -135,7 +144,7 @@ export const WM = {
     const most = this.hurry ? BUDGET.hurry : this.job && this.job.d < 60 && !this.job.t.chunks.has(this.job.k) ? BUDGET.here : Math.max(BUDGET.walking, Math.min(BUDGET.here, dt * 250));
     while (this.job || this.queue.length) {
       let q = this.job; const ok = (q) => q.t.state === 'ready' && this.tiles.has(q.t.key); if (q && !ok(q)) q = this.job = null; if (!q) { q = this.queue.shift(); if (!q) break; if (!ok(q)) continue; q.work = this.build(q.t, q.i, q.j, q.lod); this.job = q; }
-      const step = q.work.next(); if (step.done) { const old = q.t.chunks.get(q.k); if (old) this.dropChunk(q.t, q.k, old); if (!q.t.group) { q.t.group = new THREE.Group(); this.root.add(q.t.group); this.place(q.t); } q.t.group.add(step.value.group); step.value.group.updateMatrixWorld(true); q.t.chunks.set(q.k, step.value); if (q.fresh && step.value.deco.some((e) => this.hits(q.fresh, ...e))) { step.value.stale = true; this.last.at = -1; } this.counters.built++; this.job = null; } if (performance.now() - t0 > most) break;
+      const step = q.work.next(); if (step.done) { const old = q.t.chunks.get(q.k), had = old?.lows?.length; if (old) this.dropChunk(q.t, q.k, old); if (step.value.lod === 0 && this.maze) this.lowWalls(q.t, q.k, step.value.lows, had); if (!q.t.group) { q.t.group = new THREE.Group(); this.root.add(q.t.group); this.place(q.t); } q.t.group.add(step.value.group); step.value.group.updateMatrixWorld(true); q.t.chunks.set(q.k, step.value); if (q.fresh && step.value.deco.some((e) => this.hits(q.fresh, ...e))) { step.value.stale = true; this.last.at = -1; } this.counters.built++; this.job = null; } if (performance.now() - t0 > most) break;
     }
   },
   /* is the map around you drawn? 0 to 1 */
@@ -155,7 +164,7 @@ export const WM = {
     for (const t of [...this.tiles.values()].filter((t) => t.state === 'ready' && !t.wanted && !t.chunks.size).sort((a, b) => b.used - a.used).slice(8)) { this.dropTile(t); this.tiles.delete(t.key); }
   },
   dropChunk(t, k, ch) { ch.group.parent?.remove(ch.group); ch.group.traverse((o) => o.geometry?.dispose()); t.chunks.delete(k); },
-  dropTile(t) { for (const [k, ch] of [...t.chunks]) this.dropChunk(t, k, ch); if (t.group) { this.root.remove(t.group); t.group = null; } },
+  dropTile(t) { t.low = null; for (const [k, ch] of [...t.chunks]) this.dropChunk(t, k, ch); if (t.group) { this.root.remove(t.group); t.group = null; } },
 
   /* ---------- loading: memory, then the phone's cache, then the network ---------- */
   load(t) {
@@ -230,7 +239,7 @@ export const WM = {
   /* a list of small steps: every `yield` is a place where drawing may pause until the next frame */
   *build(t, ci, cj, lod) {
     const d = t.data, cw = d.tileM / CHUNKS, x0 = ci * cw, y0 = cj * cw, x1 = x0 + cw, y1 = y0 + cw, P = this.pal, maze = this.maze, X = (v) => (v - x0) * S, Z = (v) => (v - y0) * S;
-    const areas = new Ground(), kerbs = new Ground(), roads = new Ground(), solid = new Solid(), hubs = [], torches = [], deco = [], clears = this.clearsOf(t), stands = (ax, ay, bx, by, r) => { if (clears.length && this.hits(clears, ax, ay, bx, by, r)) return false; deco.push([ax, ay, bx, by, r]); return true; };
+    const areas = new Ground(), kerbs = new Ground(), roads = new Ground(), solid = new Solid(), hubs = [], torches = [], deco = [], lows = [], clears = this.clearsOf(t), stands = (ax, ay, bx, by, r) => { if (clears.length && this.hits(clears, ax, ay, bx, by, r)) return false; deco.push([ax, ay, bx, by, r]); return true; };
     { const o = .6; areas.pat = maze ? 0 : 2; areas.tri(X(x0 - o), Z(y0 - o), X(x1 + o), Z(y0 - o), X(x1 + o), Z(y1 + o), P.ground); areas.tri(X(x0 - o), Z(y0 - o), X(x1 + o), Z(y1 + o), X(x0 - o), Z(y1 + o), P.ground); }
     this.runs(t); yield; this.grid(t); yield;
     // areas, clipped to the square
@@ -271,12 +280,12 @@ export const WM = {
       }
     }
     const taken = (x, y, pad) => mine.some((f) => { const b = f * 4; return x > B.bb[b] - pad && x < B.bb[b + 2] + pad && y > B.bb[b + 1] - pad && y < B.bb[b + 3] + pad && (pad > 1.5 || pip(B, f, x, y)); });
-    if (lod === 0) { if (maze) yield* this.walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands); else yield* this.street(t, rr, solid, X, Z, taken, stands); if (woods.length) yield* this.plant(t, woods, x0, y0, x1, y1, taken, solid, X, Z, stands); }
+    if (lod === 0) { if (maze) yield* this.walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands, lows); else yield* this.street(t, rr, solid, X, Z, taken, stands); if (woods.length) yield* this.plant(t, woods, x0, y0, x1, y1, taken, solid, X, Z, stands); }
     yield;
     // assemble
     const g = new THREE.Group(), MT = materials(), add = (geo, mat, order, y) => { if (!geo) return; const m = new THREE.Mesh(geo, mat); m.renderOrder = order; m.position.y = y; m.matrixAutoUpdate = false; m.updateMatrix(); if (mat === MT.solid) { m.castShadow = lod === 0; m.customDepthMaterial = MT.depth; m.receiveShadow = true; } else m.receiveShadow = true; g.add(m); };
     g.position.set(x0 * S, 0, y0 * S); add(areas.geometry(), MT.flat, -8, -.02); yield; add(kerbs.geometry(), MT.flat, -7, -.02); yield; add(roads.geometry(), MT.flat, -6, -.02); yield; const solidTris = solid.tris; add(yield* solid.geometry(), MT.solid, 0, 0);
-    return { group: g, lod, hubs, torches, deco, tris: solidTris + areas.tris + kerbs.tris + roads.tris };
+    return { group: g, lod, hubs, torches, deco, lows, tris: solidTris + areas.tris + kerbs.tris + roads.tris };
   },
   /* call fn(x, y, ux, uy, n) every `every` metres along a line */
   walk(p, every, fn, start = every / 2) { let carry = start, n = 0; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], ay = p[i + 1], dx = p[i + 2] - ax, dy = p[i + 3] - ay, l = Math.hypot(dx, dy); if (l < 1e-3) continue; const ux = dx / l, uy = dy / l; while (carry < l) { fn(ax + ux * carry, ay + uy * carry, ux, uy, n++); carry += every; } carry -= l; } },
@@ -319,8 +328,8 @@ export const WM = {
       for (let gy = Math.floor(gy0 / step) * step; gy < gy1; gy += step) { yield; for (let gx = Math.floor(gx0 / step) * step; gx < gx1; gx += step) { if (n >= MAX_TREES) return; const hx = hash2(Math.round(gx * 10), Math.round(gy * 10), 7), hy = hash2(Math.round(gy * 10), Math.round(gx * 10), 13), x = gx + hx * step, y = gy + hy * step; if (x < x0 || x >= x1 || y < y0 || y >= y1 || !pip(A, f, x, y) || this.clear(t, x, y) < 2.2 || taken(x, y, 2) || this.inside(t, x, y).water || !stands(x, y, x, y, 3.6 * (.85 + hx * .6) + .6)) continue; this.tree(solid, X(x), Z(y), .85 + hx * .6, kind === 'wood' && hy > .4, hy); n++; } } }
   },
   /* Floor 1's stone: a wall down both sides of every corridor, and a labyrinth in the blocks between. Drawings only: anyone can walk through them */
-  *walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands) {
-    const P = this.pal, [lo, hi] = P.wallHeight, wallAt = (x, y, ux, uy, len, thick, h, seed) => { const w = P.wall[Math.floor(seed * 97) % P.wall.length], a = X(x), b = Z(y); solid.thing(a, b, 1 + seed, h); solid.box(a, b, ux, uy, len * S / 2, thick * S / 2, 0, h, w, P.wallTop, 6, 7, x + y); solid.box(a, b, ux, uy, len * S / 2 + .02, thick * S / 2 + .045, h, h + .13, tint(P.wallTop, .92), P.wallTop, 6, 7, x - y); };
+  *walls(t, rr, x0, y0, x1, y1, solid, X, Z, torches, taken, stands, lows) {
+    const P = this.pal, [lo, hi] = P.wallHeight, wallAt = (x, y, ux, uy, len, thick, h, seed) => { const w = P.wall[Math.floor(seed * 97) % P.wall.length], a = X(x), b = Z(y); solid.thing(a, b, seed, h); lows.push([x, y, ux, uy, len / 2]); solid.box(a, b, ux, uy, len * S / 2, thick * S / 2, 0, h, w, P.wallTop, 6, 7, x + y); solid.box(a, b, ux, uy, len * S / 2 + .02, thick * S / 2 + .045, h, h + .13, tint(P.wallTop, .92), P.wallTop, 6, 7, x - y); };
     for (const r of rr) { if (r.bridge) continue; yield; const h = this.half(r.k), step = 7; this.walk(r.p, step, (x, y, ux, uy, n) => { for (const s of [1, -1]) {
       const nx = -uy * s, ny = ux * s, cx = x + nx * (h + 1.5), cy = y + ny * (h + 1.5), sd = hash2(cx * 3, cy * 3, 2); if (cx < 2 || cy < 2 || cx > t.data.tileM - 2 || cy > t.data.tileM - 2) continue;
       if (this.clear(t, cx, cy) < .75 || this.clear(t, cx + ux * step * .5, cy + uy * step * .5) < .55 || this.clear(t, cx - ux * step * .5, cy - uy * step * .5) < .55 || taken(cx, cy, .4)) continue;

@@ -1,5 +1,5 @@
 /* Solid blocks (the buildings): anyone can walk through one, it just costs a little health and some dignity.
-   The low walls between them are only drawings, and stepping over those is free. */
+   The low walls between them never hurt. Tapping goes round both; real steps (GPS) can lead anywhere. */
 import { WM } from '../map/worldmap.js'; import { ME } from '../walk.js'; import * as ST from '../core/stats.js'; import { emit } from '../core/events.js'; import { fx } from '../systems/gifts.js';
 export default {
   start(g, o) { o.was = null; o.next = 0; },

@@ -186,4 +186,145 @@ def gnoll_shield(p):
     """for crowd control. You are the crowd now"""
     c, me, gr = cols(p); a = c('main', 0, 'gloss', '#4a3a78'); R = lambda k: [(-.36 * k, .5 * k), (.36 * k, .5 * k), (.4 * k, 0), (.32 * k, -.5 * k), (0, -.62 * k), (-.32 * k, -.5 * k), (-.4 * k, 0)]; p.m.mesh(pillow(R(1.08), .05, .09, bend=curve_back(.7)), me, 'root', (0, 0, .2)); p.m.mesh(pillow(R(.98), .07, .09, bend=curve_back(.7)), a, 'root', (0, 0, .2)); p.m.mesh(pillow([(-.24, -.055), (.24, -.055), (.24, .055), (-.24, .055)], .03, .07, bend=curve_back(.7)), c('#cfeeff', 0, 'gloss'), 'root', (0, .27, .275))
     y = c('#ffd21a', 0, 'gloss'); [p.m.mesh(pillow([(-.27, -.04), (-.13, .04), (-.13, .13), (-.27, .05)] if s < 0 else [(.13, .04), (.27, -.04), (.27, .05), (.13, .13)], .02, .06, bend=curve_back(.7)), y, 'root', (0, q, .28)) for s in (1, -1) for q in (-.02, -.2)]; [p.ball((s * .06, .02, .29), (.04, .055, .02), y) for s in (1, -1)]; bow(p, [(-.1, -.12, .285), (-.05, -.16, .29), (0, -.12, .29), (.05, -.16, .29), (.1, -.12, .285)], .018, y, 5, 14)
+# ================================================================ magic gear (content/uniques.js and the legs and extras in content/items.js)
+# ---- legs: one boot, worn on both feet. (0, 0, 0) is the shin, the sole is at y -.27, toes at +z
+def foot(p, slot, w=.15, y=-.18, l=.3, h=.1): p.m.mesh(grid_sphere(5, 3.), slot, 'root', (0, y, .1), None, A(w, h, l))
+def boot(p):
+    """keeps the water out, or in"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#3f9a4a'); foot(p, a, .165, -.165, .29, .12); p.spin([(.15, -.12), (.165, 0), (.185, .2), (.2, .26), (.165, .27)], a, (0, 0, -.02), n=20); p.ring((0, .25, -.02), .185, .03, me); p.box((0, -.255, .09), (.175, .035, .31), c('#2a2036', 0, 'cloth'), soft=5.); p.ball((0, -.14, .36), (.1, .07, .06), c('main', .2, 'gloss', '#3f9a4a')); bow(p, [(.0, .25, -.2), (0, .36, -.24), (0, .25, -.27)], .025, me)
+def slipper(p):
+    """fluffy at the front, sorry at the back"""
+    c, me, gr = cols(p); a = c('main', 0, 'fur', '#fff2dc'); foot(p, a, .18, -.17, .3, .11); p.ring((0, -.09, .02), .15, .06, c('#fff6ea', 0, 'fur')); p.box((0, -.255, .09), (.17, .03, .3), c('#5a3a4a', 0, 'cloth'), soft=5.); [p.ball((x, -.04 + z * .02, .24 + z), .07, c('#fff6ea', 0, 'fur')) for x, z in ((0, .02), (.07, -.02), (-.07, -.02))]; p.ball((0, .02, .24), .05, me)
+def kneepad(p):
+    """for kneeling on things"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#4a3a78'); p.ball((0, .16, .13), (.19, .21, .13), a, n=5); p.ring((0, .24, 0), .175, .035, gr); p.ring((0, .05, 0), .17, .035, gr); [p.m.mesh(spike(.17, .055, 7), me, 'root', (x, y, .22), frame(norm(A(x * 2.2, (y - .16) * 2., 1)))) for x, y in ((0, .17), (.1, .24), (-.1, .24), (.09, .08), (-.09, .08))]
+def dance_shoe(p):
+    """polished by somebody who counted out loud"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#1a1626'); w = c('#fff2dc', 0, 'gloss'); foot(p, a, .155, -.18, .31, .095); p.m.mesh(grid_sphere(4, 3.), w, 'root', (0, -.145, .19), rx(.2), A(.115, .07, .13)); p.spin([(.12, -.12), (.15, -.06), (.155, .0), (.12, .0)], a, (0, 0, -.03), n=18); p.box((0, -.255, .1), (.16, .02, .31), c('#6a4428', 0, 'wood'), soft=5.); p.box((0, -.25, -.13), (.12, .04, .08), c('#6a4428', 0, 'wood'), soft=5.); [bow(p, [(-.07, -.09 + i * .018, .17 - i * .06), (.07, -.085 + i * .018, .15 - i * .06)], .014, me, 6, 4) for i in range(3)]; p.ring((0, -.01, -.03), .15, .016, me)
+# ---- extras: hung on whichever bone the item says
+def toe_ring(p):
+    """goes on any finger, or not a finger"""
+    c, me, gr = cols(p); p.ring((0, 0, 0), .24, .06, me, n=26); a = c('main', 0, 'gloss', '#6a2a8a'); p.m.mesh(gem(.17, .26, 6), a, 'root', (0, .02, .27), rx(pi / 2), glow=False); p.ring((0, .02, .27), .15, .03, me, rx(pi / 2)); [p.ball((s * .13, .02, .24), .045, c('#fff06a'), glow=True, n=2) for s in (1, -1)]
+def anklet(p):
+    """charms on a chain"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#6a8a3a')
+    for i in range(16): t = tau * i / 16; p.ball((math.sin(t) * .32, .02 * math.sin(t * 3), math.cos(t) * .32), .042, me, n=2)
+    for i, t in enumerate((-.7, 0, .7)): p.m.mesh(pillow([(0, .12), (.07, .03), (.05, -.1), (0, -.15), (-.05, -.1), (-.07, .03)], .03, .06), a if i % 2 else c('#d89a4a', 0, 'gloss'), 'root', (math.sin(t) * .35, -.14, math.cos(t) * .35), ry(t))
+def belt(p):
+    """champion of something"""
+    c, me, gr = cols(p); a = c('main', 0, 'leather', '#6a4428'); p.m.mesh(tube([(math.sin(t) * .335, 0, math.cos(t) * .275) for t in np.linspace(0, tau, 17)[:-1]], .062, 8, 34, 1.5, closed=True), a, 'root'); plate(p, [(math.cos(t) * .22, math.sin(t) * .16) for t in np.linspace(0, tau, 17)[:-1]], .06, me, (0, 0, .3)); p.ring((0, 0, .335), .11, .02, c('main', .2, 'gloss', '#6a4428'), rx(pi / 2)); p.spin([(.09, 0), (.05, .03), (0, .03)], c('#ff3d7f', 0, 'gloss'), (0, 0, .335), rx(pi / 2), n=5); [p.ball((math.sin(t) * .37, 0, math.cos(t) * .31), .05, me, n=3) for t in (.95, 1.5, -.95, -1.5)]
+def necklace(p):
+    """hangs round the neck and the conversation"""
+    c, me, gr = cols(p); bow(p, [(-.2, .12, -.08), (-.23, .0, .1), (-.12, -.16, .24), (0, -.24, .28), (.12, -.16, .24), (.23, .0, .1), (.2, .12, -.08)], .026, me, 7, 26); a = c('main', 0, 'gloss', '#3a7ae0'); p.m.mesh(gem(.1, .17, 7), a, 'root', (0, -.33, .31), rx(pi / 2)); p.ring((0, -.33, .3), .105, .024, me, rx(pi / 2)); [p.ball((s * .1, -.19, .27), .035, a, n=3) for s in (1, -1)]
+def butterfly(p):
+    """made of roof tile"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#7a8fb8'); b = c('main', .25, 'gloss', '#7a8fb8')
+    for s in (1, -1): plate(p, [(s * x, y) for x, y in ((.03, .02), (.16, .3), (.4, .36), (.42, .12), (.22, -.02))], .035, a, (0, 0, .02), ry(-s * .4)); plate(p, [(s * x, y) for x, y in ((.03, .0), (.24, -.04), (.32, -.2), (.18, -.34), (.05, -.16))], .035, b, (0, 0, .02), ry(-s * .4)); p.ball((s * .27, .2, .15), .05, c('#fff06a'), glow=True); bow(p, [(0, .12, .06), (s * .06, .28, .1), (s * .12, .34, .12)], .012, me, 5, 8)
+    p.ball((0, -.02, .05), (.045, .2, .045), me); bow(p, [(-.25, .5, -.3), (0, .3, .0), (.25, .5, -.3)], .016, me, 6, 12)
+def boxers(p):
+    """there's a lot of love in there"""
+    c, me, gr = cols(p); a = c('main', 0, 'cloth', '#ff5a8a'); w = c('#fff2dc', 0, 'cloth'); p.m.mesh(tube([(math.sin(t) * .33, .06, math.cos(t) * .275) for t in np.linspace(0, tau, 17)[:-1]], .045, 8, 34, 1.4, closed=True), me, 'root'); p.spin([(.32, .06), (.36, -.06), (.36, -.12), (.2, -.17), (0, -.18)], a, (0, 0, 0), None, n=26)
+    for s in (1, -1): p.spin([(.15, .02), (.19, -.1), (.215, -.26), (.19, -.27), (.13, -.1)], a, (s * .15, -.04, 0), rz(s * .1), n=18); p.ring((s * .176, -.3, 0), .2, .018, w)
+    heart = [(0, -.07), (.075, .01), (.05, .06), (.0, .03), (-.05, .06), (-.075, .01)]; [p.m.mesh(pillow(heart, .02, .05), w, 'root', (math.sin(t) * .365 + (0 if abs(t) < 1.5 else 0), y, math.cos(t) * .365), ry(t)) for t, y in ((0, -.02), (.7, -.1), (-.7, -.09), (1.6, -.03), (-1.6, -.04), (2.6, -.08), (-2.6, -.03))]
+def tankard(p):
+    """never empty"""
+    c, me, gr = cols(p); a = c('main', 0, 'wood', '#d89a4a'); p.spin([(0, -.3), (.24, -.3), (.27, .0), (.25, .28), (.2, .28), (.2, .1), (0, .1)], a, n=20); [p.ring((0, y, 0), r, .03, me) for y, r in ((-.2, .255), (.18, .262))]; bow(p, [(.24, .16, 0), (.46, .14, 0), (.46, -.14, 0), (.25, -.18, 0)], .045, me); f = c('#fff6e0', 0, 'cloth'); [p.ball((math.sin(t) * .14, .3 + .03 * math.sin(t * 5), math.cos(t) * .14), .1, f) for t in np.linspace(0, tau, 7)[:-1]]; p.ball((0, .36, 0), .13, f); bow(p, [(.12, .3, .16), (.15, .1, .25), (.14, -.04, .28)], [.05, .04, .045], f, 7, 8); [p.ball((x, y, z), r, c('#bff4ff', 0, 'gloss'), n=2) for x, y, z, r in ((.1, .58, 0, .05), (-.08, .7, .05, .035), (.03, .84, 0, .025))]
+def purse(p):
+    """it would like a finger"""
+    c, me, gr = cols(p); a = c('main', 0, 'leather', '#8a2c3a'); p.ball((0, -.08, 0), (.33, .27, .19), a, n=6); p.m.mesh(tube([(-.28, .1, 0), (-.16, .19, 0), (0, .21, 0), (.16, .19, 0), (.28, .1, 0)], .045, 8, 16), me, 'root'); [p.ball((s * .05, .28, 0), .055, me) for s in (1, -1)]; bow(p, [(-.24, .06, .14), (0, -.0, .2), (.24, .06, .14)], .03, c('#2a0e18'), 6, 14); [p.m.mesh(spike(.09, .032, 5), c('#fff6e0', 0, 'gloss'), 'root', (x, .02 + .3 * x * x, .2 - .5 * x * x), rx(pi) if i % 2 else None) for i, x in enumerate(np.linspace(-.2, .2, 7))]; [p.ball((s * .13, .12, .13), .05, c('#ffe04a'), glow=True, n=3) for s in (1, -1)]
+def cat_collar(p):
+    """somebody else's"""
+    c, me, gr = cols(p); a = c('main', 0, 'leather', '#1a1626'); p.ring((0, .02, 0), .235, .045, a, n=28); [p.m.mesh(spike(.08, .03, 6), me, 'root', (math.sin(t) * .27, .02, math.cos(t) * .27), frame(A(math.sin(t), 0, math.cos(t)))) for t in (.7, 1.2, -.7, -1.2, 1.8, -1.8)]; p.ball((0, -.08, .27), .1, c('#ffc42e', 0, 'gloss')); p.box((0, -.11, .355), (.05, .014, .02), c('#2a1a10')); bow(p, [(.12, -.02, .25), (.17, -.1, .27)], .012, me, 5, 4)
+# ---- head
+def sepsis_crown(p):
+    """fits everybody. That should worry you"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#c81e3a'); d = c('#3a0a18', 0, 'gloss'); p.spin([(.6, -.06), (.62, .06), (.59, .16), (.55, .16), (.56, -.06)], me, n=32); p.ring((0, -.05, 0), .61, .04, a, n=34)
+    for i in range(9):
+        t = tau * i / 9; h = .52 if i % 3 == 0 else .3; q = lambda r, y, k=0: (math.sin(t + k) * r, y, math.cos(t + k) * r); bow(p, [q(.58, .1), q(.63, .1 + h * .5, .09), q(.56, .1 + h, -.04), q(.5, .16 + h * 1.12, .03)], [.075, .06, .04, .01], me if i % 3 == 0 else d); p.m.mesh(gem(.075, .13, 6), a, 'root', q(.635, .05), ry(t) @ rx(pi / 2))
+        if i % 3 == 0: bow(p, [q(.66, .0), q(.67, -.12), q(.665, -.2)], [.03, .024, .04], a, 6, 8)
+    p.ball((0, .1, .66), .1, c('#ff4a5a'), glow=True)
+def goggles(p):
+    """you can see what everybody had for lunch"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#23e5e8'); p.m.mesh(tube([(math.sin(t) * .6, .1, math.cos(t) * .56 - .32) for t in np.linspace(.42, tau - .42, 14)], .05, 7, 26, 1.6), c('#4a2c3a', 0, 'leather'), 'root')
+    for s in (1, -1): p.spin([(.17, -.05), (.23, -.03), (.23, .07), (.17, .09), (.16, .0)], me, (s * .235, .1, .22), rx(pi / 2) , n=20); p.ball((s * .235, .1, .23), (.18, .18, .07), a, n=5, glow=True); [p.ball((s * .235 + math.cos(k) * .2, .1 + math.sin(k) * .2, .29), .022, c('#2a1a20'), n=2) for k in (.8, 2.3, 3.9, 5.5)]; plate(p, [(-.03, .12), (.05, .12), (.0, -.1), (-.06, -.1)], .01, c('#ffffff'), (s * .235 - .03, .12, .3), None, glow=True)
+    p.box((0, .1, .25), (.06, .035, .03), me)
+def tiara(p):
+    """small, sharp and worshipped"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#b06aff'); P = lambda t, y, k=1.: (math.sin(t) * .59 * k, y, math.cos(t) * .59 * k); bow(p, [P(t, .05 - .05 * abs(t)) for t in np.linspace(-1.75, 1.75, 13)], .035, me, 7, 30); bow(p, [P(t, .16 + .24 * math.cos(t * 1.1) ** 2 if abs(t) < 1.4 else .0, 1.01) for t in np.linspace(-1.42, 1.42, 13)], .026, me, 7, 30)
+    for t in (-1.05, -.7, -.35, 0, .35, .7, 1.05): h = .2 + .34 * math.cos(t * 1.1) ** 2; bow(p, [P(t, .03), P(t, h * .6, 1.03), P(t, h, 1.02)], [.026, .024, .01], me, 6, 8); p.m.mesh(gem(.055 + .05 * math.cos(t), .1 + .09 * math.cos(t), 6), a, 'root', P(t, h * .62, 1.05), ry(t) @ rx(pi / 2)); p.ball(P(t, h + .02, 1.02), .035, c('#fff0ff'), glow=True, n=2)
+def rain_hat(p):
+    """brings its own"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#ffc42e'); p.spin([(.86, -.12), (.74, .0), (.6, .06), (.56, .24), (.46, .42), (.26, .52), (0, .54), (0, .5), (.5, .04), (.84, -.15)], a, n=32); p.ring((0, .08, 0), .595, .045, c('#2a3a7a', 0, 'cloth'), n=32); [p.m.mesh(tube([(math.sin(t) * .55, .24, math.cos(t) * .55), (math.sin(t) * .4, .47, math.cos(t) * .4), (0, .545, 0)], .018, 5, 9), c('main', -.15, 'gloss', '#ffc42e'), 'root') for t in np.linspace(0, tau, 7)[:-1]]; plate(p, [(.02, .2), (-.1, .0), (-.01, .01), (-.05, -.18), (.1, .06), (.01, .05), (.09, .2)], .04, c('#e8ff5a'), (0, .2, .58), rx(-.25), glow=True); p.ball((0, .55, 0), .06, me)
+def think_dome(p):
+    """bigger thoughts, bigger everything"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#8ff0e0'); p.ring((0, -.02, 0), .6, .07, me, n=34); p.spin([(.6, .0), (.62, .2), (.5, .46), (.28, .6), (0, .64), (0, .6), (.56, .1)], a, n=30); [p.ball((math.sin(t) * .63, -.02, math.cos(t) * .63), .05, c(('#ff3d7f', '#ffd21a', '#7ee23a')[i % 3]), glow=True, n=2) for i, t in enumerate(np.linspace(0, tau, 10)[:-1])]
+    br = c('#ff9ac0', 0, 'skin'); [bow(p, [(s * .05, .52, .38), (s * .2, .62, .3), (s * .1, .7, .1), (s * .26, .72, -.02), (s * .08, .72, -.2), (s * .2, .6, -.34)], .075, br, 7, 22) for s in (1, -1)]
+    for s in (1, -1): bow(p, [(s * .6, .05, 0), (s * .8, .16, 0), (s * .8, .5, 0)], .03, me); p.ball((s * .8, .58, 0), .075, c('#fff06a'), glow=True); p.ring((s * .8, .4, 0), .07, .016, me)
+def nap_cap(p):
+    """eight of them were lovely"""
+    c, me, gr = cols(p); a = c('main', 0, 'cloth', '#5a6ae0'); w = c('#fff6e0', 0, 'fur'); p.ring((0, -.01, 0), .59, .1, w, n=32); p.m.mesh(tube([(0, .0, 0), (0, .3, -.02), (.1, .56, -.12), (.4, .66, -.22), (.68, .42, -.26), (.76, .1, -.24)], [.58, .53, .38, .24, .14, .06], 16, 26), a, 'root'); p.ball((.78, -.02, -.24), .14, w, n=4); [p.m.mesh(pillow([(math.cos(k) * r, math.sin(k) * r) for k, r in zip(np.linspace(0, tau, 11)[:-1], [.09, .04] * 5)], .02, .05), c('#ffe04a'), 'root', q, frame(norm(A(q[0], .3, q[2]))) @ rx(pi / 2), glow=True) for q in ((.12, .26, .5), (-.3, .3, .38), (.44, .22, .3), (-.1, .46, .33), (-.5, .16, .16))]
+def party_hat(p):
+    """the elastic has decided to stay"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#ff2b84'); p.spin([(.42, .06), (.0, 1.02), (0, .98), (.38, .06)], a, (0, .04, 0), rz(-.12), n=26); R = rz(-.12); [p.ring(A(0, .04, 0) + R @ A(0, y, 0), .425 * (1 - (y - .06) / .96), .032, c(k, 0, 'gloss'), R) for y, k in ((.24, '#ffd21a'), (.46, '#23e5e8'), (.68, '#b8f01e'))]; p.ring((0, .1, 0), .42, .05, me)
+    for i in range(12): t = i * 2.4; e = .4 + .5 * ((i * 7) % 5) / 5; q = A(.13, 1.06, 0); p.m.mesh(tube([q, q + A(math.sin(t) * .15, .16 * e + .05, math.cos(t) * .15), q + A(math.sin(t) * .26, .12 * e - .02, math.cos(t) * .26)], [.02, .022, .012], 5, 8), c(('#ffd21a', '#23e5e8', '#fff2dc')[i % 3], 0, 'gloss'), 'root')
+    p.ball((0, .16, .42), .06, c('#fff06a'), glow=True); [bow(p, [(s * .41, .08, 0), (s * .56, -.3, .02), (s * .44, -.62, .1)], .012, c('#fff2dc'), 5, 10) for s in (1, -1)]
+# ---- body
+def mirror_vest(p):
+    """four hundred tiny mirrors"""
+    c, me, gr = cols(p); a = c('main', -.25, 'metal', '#e6ecff'); poly = [(-.36, .32), (-.1, .26), (.1, .26), (.36, .32), (.39, 0), (.34, -.34), (-.34, -.34), (-.39, 0)]; p.m.mesh(pillow(poly, .06, .07, bend=curve_back(.5)), a, 'root'); K = ('main', '#ffffff', '#8af0ff', '#ffb0e0', '#fff0a0')
+    for j in range(7):
+        for i in range(7): x = (i - 3) * .108; y = .25 - j * .09; p.box((x, y, .065 - .5 * x * x), (.045, .037, .02), c(K[(i * 3 + j * 5) % 5], 0, 'metal'), R=ry(x * .9), glow=(i * 5 + j * 3) % 9 == 0)
+    [p.ball((s * .33, .32, .0), .085, me, n=3) for s in (1, -1)]
+def balloon_plate(p):
+    """lighter than you'd like"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#ff5ac8'); p.box((0, -.02, .0), (.36, .32, .05), c('#4a3a78', 0, 'cloth'), soft=5.); K = ('main', '#ffd21a', '#23e5e8', '#b8f01e')
+    for i, (x, y, r) in enumerate(((-.17, .17, .17), (.17, .17, .17), (-.17, -.15, .16), (.17, -.15, .16), (0, .01, .15))): p.ball((x, y, .1 - .4 * x * x), (r, r * 1.1, .13), c(K[i % 4], 0, 'gloss', '#ff5ac8'), n=5); p.m.mesh(spike(.05, .03, 6), c(K[i % 4], -.1, 'gloss', '#ff5ac8'), 'root', (x, y - r * 1.16, .1), None); p.ball((x - .05, y + .07, .21), (.03, .04, .01), c('#ffffff'), glow=True, n=2)
+    [p.ball((s * .33, .26, .0), .07, me, n=3) for s in (1, -1)]
+def parcel(p):
+    """contents: you"""
+    c, me, gr = cols(p); a = c('main', 0, 'cloth', '#c89a5a'); d = c('main', -.18, 'cloth', '#c89a5a'); k = c('#d8323c'); p.box((0, -.04, -.4), (.5, .36, .48), a, soft=14., n=6); [p.m.mesh(pillow([(-.45, -.09), (.45, -.09), (.4, .09), (-.4, .09)], .02, .06), d, 'root', (0, .36, z), rx(r)) for z, r in ((.1, .9), (-.9, -.9 + pi))]; [p.m.mesh(pillow([(-.38, -.09), (.38, -.09), (.34, .09), (-.34, .09)], .02, .06), d, 'root', (s * .5, .33, -.33), ry(s * pi / 2) @ rx(.7)) for s in (1, -1)]; p.box((0, -.28, .075), (.46, .05, .01), c('#e8d8a8', 0, 'gloss'))
+    for x in (-.14, .1): plate(p, [(-.035, -.1), (.035, -.1), (.035, .03), (.08, .03), (0, .13), (-.08, .03), (-.035, .03)], .015, k, (x, .06, .08))
+    p.box((0, -.13, .078), (.2, .016, .008), k); [p.ball((s * .4, .2, .07), .04, me, n=3) for s in (1, -1)]
+# ---- back
+def feather_cloak(p):
+    """they picked you"""
+    c, me, gr = cols(p); a = c('main', 0, 'fur', '#fff2dc'); b = c('main', -.12, 'fur', '#fff2dc'); cape_sheet(p, .08, .15, .98, b, .03)
+    for j in range(6):
+        for i in range(7): x = (i - 3 + .5 * (j % 2)) * (.1 + .012 * j); y = .02 - j * .175; plate(p, [(0, .06), (.075, 0), (.06, -.17), (0, -.23), (-.06, -.17), (-.075, 0)], .03, a if (i + j) % 3 else c('#e8a04a', 0, 'fur'), (x, y, -.2 - .035 * j - .1 * math.cos(x * 3)), rx(.16) @ ry(pi))
+    [p.ball((math.sin(t) * .3, .1, math.cos(t) * .22 - .1), .085, a, n=3) for t in np.linspace(1.2, tau - 1.2, 9)]; p.ball((0, .22, -.32), .15, a, n=5); p.m.mesh(spike(.12, .045, 6), c('#ffb02a', 0, 'gloss'), 'root', (0, .21, -.45), rx(-pi / 2)); [p.ball((0, .35 + .02 * (i == 1), -.34 + .06 * (i - 1)), .05, c('#e02a3a', 0, 'gloss'), n=3) for i in range(3)]; [p.ball((s * .08, .25, -.43), .025, c('#120a12'), n=2) for s in (1, -1)]; [p.ball((s * .3, .1, .05), .06, me) for s in (1, -1)]
+def race_bib(p):
+    """number zero"""
+    c, me, gr = cols(p); a = c('main', 0, 'cloth', '#fff2dc'); p.m.mesh(pillow([(-.34, .26), (.34, .26), (.34, -.3), (-.34, -.3)], .03, .06), a, 'root', (0, -.12, -.16)); p.m.mesh(tube([(math.sin(t) * .12, -.12 + math.cos(t) * .17, -.2) for t in np.linspace(0, tau, 13)[:-1]], .036, 7, 24, closed=True), c('#1a1626'), 'root'); p.box((0, .09, -.195), (.3, .035, .008), c('#ff3d7f')); p.box((0, -.36, -.195), (.3, .02, .008), c('#23b8c8')); [p.ball((x, y, -.2), .024, me, n=2) for x in (-.3, .3) for y in (.1, -.38)]; [bow(p, [(s * .3, .14, -.16), (s * .32, .22, -.02), (s * .3, .1, .12)], .025, c('#ff3d7f', 0, 'cloth'), 6, 8) for s in (1, -1)]
+# ---- hands
+def buckler(p):
+    """springs out when you shake your wrist"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#cfe6ff'); R = rx(pi / 2); p.spin([(0, .1), (.3, .07), (.47, .0), (.47, -.03), (.0, .04)], a, (0, 0, .2), R, n=30); p.ring((0, 0, .2), .47, .045, me, R, n=36); p.spin([(.14, .06), (.1, .16), (0, .19)], me, (0, 0, .2), R, n=18); [p.ball((math.sin(t) * .33, math.cos(t) * .33, .265), .038, me, n=3) for t in np.linspace(0, tau, 9)[:-1]]; plate(p, [(-.03, .1), (.05, .14), (-.0, -.1), (-.09, -.12)], .01, c('#ffffff'), (-.24, .14, .28), rz(-.5), glow=True)
+# ---- weapons
+def crossbow(p):
+    """ran out of nothing, ever"""
+    c, me, gr = cols(p); a = c('main', 0, 'wood', '#7a4a8a'); p.rod((0, -.3, 0), (0, .7, 0), .07, a); p.box((0, -.42, -.02), (.06, .17, .1), a, soft=5.); grip(p, gr, -.14, .1, .075); bow(p, [(-.6, .34, .04), (-.4, .6, .04), (0, .7, .04), (.4, .6, .04), (.6, .34, .04)], [.025, .045, .06, .045, .025], me, 8, 20); [bow(p, [(s * .6, .34, .04), (0, .16, .06)], .012, c('#fff2dc'), 5, 3) for s in (1, -1)]; p.box((0, .3, .17), (.1, .2, .09), c('#3a2a4a', 0, 'leather'), soft=6.); [p.m.mesh(spike(.1, .03, 6), c('#c8ff3a'), 'root', (x, .52, .17), None, glow=True) for x in (-.05, .05)]; p.rod((0, .1, .07), (0, .9, .07), .02, c('#c9d6e8', 0, 'metal')); p.m.mesh(spike(.16, .05, 6), me, 'root', (0, .88, .07)); [p.ball((s * .6, .33, .04), .04, me, n=2) for s in (1, -1)]
+def bolt(p):
+    """one of forty"""
+    c, me, gr = cols(p); p.rod((0, -.35, 0), (0, .25, 0), .03, c('main', 0, 'wood', '#7a4a8a')); p.m.mesh(spike(.22, .07, 6), me, 'root', (0, .24, 0)); [plate(p, [(.02, 0), (.12, -.08), (.12, -.2), (.02, -.14)], .012, c('#c8ff3a', 0, 'cloth'), (0, -.18, 0), ry(t)) for t in (0, 2.1, 4.2)]
+def magnet_mace(p):
+    """word got around"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#d8323c'); p.rod((0, -.5, 0), (0, .5, 0), .055, c('#8a5a34', 0, 'wood')); grip(p, gr); p.ring((0, .5, 0), .085, .03, me); bow(p, [(-.27, 1.12, 0), (-.29, .8, 0), (-.17, .58, 0), (0, .52, 0), (.17, .58, 0), (.29, .8, 0), (.27, 1.12, 0)], .11, a, 10, 26); [p.rod((s * .27, 1.1, 0), (s * .262, 1.3, 0), .115, me) for s in (1, -1)]
+    st = c('#dfe8f4', 0, 'metal'); p.ball((-.26, 1.4, .06), (.07, .1, .025), st); p.rod((-.26, 1.32, .06), (-.4, 1.02, .14), .017, st); p.rod((.3, 1.36, .02), (.46, 1.08, .12), .017, st); [p.rod((.3 + x, 1.34, .02), (.27 + x, 1.5, .0), .012, st) for x in (-.035, 0, .035)]; p.ball((.0, .66, .13), (.045, .045, .02), c('#ffc42e', 0, 'gloss')); [bow(p, [(s * .1, 1.34, .0), (0, 1.42 + .1 * i, 0), (-s * .1, 1.34, 0)], .012, c('#8af0ff'), 5, 9) and None for i, s in enumerate((1, 1))]
+def megaphone(p):
+    """tells everybody"""
+    c, me, gr = cols(p); a = c('main', 0, 'gloss', '#ffb71a'); R = rx(pi / 2 - .1); p.spin([(.09, -.3), (.11, -.05), (.2, .25), (.38, .55), (.4, .6), (.34, .58), (.08, .0)], a, (0, .22, .1), R, n=26); q = A(0, .22, .1) + R @ A(0, .58, 0); p.ring(q, .39, .04, me, R, n=30); p.spin([(.12, -.3), (.13, -.4), (.0, -.4)], gr, (0, .22, .1), R, n=16); bow(p, [(0, .16, .0), (0, -.02, -.02), (0, -.14, .04)], .06, gr); p.ball((0, .3, .1), .045, c('#ff3d3d'), glow=True); [p.ring(A(0, .22, .1) + R @ A(0, y, 0), r, .02, c('#ff3d7f', 0, 'gloss'), R) for y, r in ((.02, .13), (.2, .19))]
+# ---- things that keep you company (js/view/oddities.js)
+def chicken(p):
+    """eats first"""
+    c, me, gr = cols(p); a = c('#fff2dc', 0, 'fur'); b = c('#e8c79a', 0, 'fur'); o = c('#ffa52a', 0, 'gloss'); r = c('#e02a3a', 0, 'gloss'); p.ball((0, .34, 0), (.2, .2, .26), a, n=5); p.ball((0, .56, .17), (.12, .15, .12), a, n=4); [p.ball((s * .19, .36, -.02), (.05, .12, .18), b, n=4) for s in (1, -1)]; [plate(p, leaf2(.07, .26), .03, a if i % 2 else b, (0, .44, -.2), ry((i - 1) * .4) @ rx(-.7)) for i in range(3)]; p.m.mesh(spike(.12, .045, 6), o, 'root', (0, .55, .27), rx(pi / 2)); [p.ball((0, .7 - .01 * i * i, .22 - .06 * i), .045, r, n=2) for i in range(3)]; p.ball((0, .46, .28), (.03, .05, .025), r, n=2); [p.ball((s * .085, .6, .24), .024, c('#120a12'), n=2) for s in (1, -1)]
+    for s in (1, -1): p.rod((s * .08, .2, .02), (s * .08, .02, .03), .018, o); [p.rod((s * .08, .02, .03), (s * .08 + x, .012, .12 - abs(x)), .014, o) for x in (-.05, 0, .05)]
+def black_cat(p):
+    """was here first"""
+    c, me, gr = cols(p); a = c('#241c34', 0, 'fur'); y = c('#e8ff5a'); p.ball((0, .3, -.04), (.15, .16, .29), a, n=5); p.ball((0, .5, .26), (.17, .15, .15), a, n=5); [p.m.mesh(spike(.15, .065, 5), a, 'root', (s * .1, .6, .25), rz(-s * .2)) for s in (1, -1)]; [p.rod((x, .24, z), (x, .02, z + .01), .042, a) for x in (-.09, .09) for z in (.14, -.22)]; bow(p, [(0, .36, -.3), (0, .5, -.46), (.05, .74, -.46), (.0, .88, -.36)], [.05, .045, .042, .03], a); [p.ball((s * .07, .52, .385), (.035, .042, .02), y, glow=True, n=3) for s in (1, -1)]; [p.ball((s * .07, .52, .405), (.009, .032, .01), c('#120a12'), n=2) for s in (1, -1)]; p.ball((0, .47, .41), .018, c('#ff8aa8'), n=2); p.ring((0, .41, .19), .115, .018, c('#ff3d7f'), rx(.7))
+def spoon(p):
+    """one of a set that no longer speaks"""
+    c, me, gr = cols(p); st = c('#dfe8f4', 0, 'metal'); p.ball((0, .2, 0), (.075, .11, .022), st); p.rod((0, .12, 0), (0, -.2, 0), .016, st); p.ball((0, -.22, 0), (.03, .045, .014), st, n=3)
+def cloud(p):
+    """yours"""
+    c, me, gr = cols(p); a = c('main', 0, 'cloth', '#6a7088'); b = c('main', -.15, 'cloth', '#6a7088'); [p.ball((x, y, z), r, a if y > .03 else b, n=5) for x, y, z, r in ((0, .1, 0, .34), (-.36, .02, .02, .25), (.37, .03, -.02, .27), (-.17, .2, .06, .25), (.2, .22, -.04, .24), (-.58, -.03, 0, .16), (.6, -.02, 0, .17), (0, -.02, .16, .24))]
 GEAR = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and v.__code__.co_varnames[:v.__code__.co_argcount] == ('p',) and k != 'cols'}

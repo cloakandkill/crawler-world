@@ -34,7 +34,7 @@ let hurt = 0;
 async function meet(def, type, level, boss) {
   const M = MON[type], was = ST.health(); EV.emit('fight.started', { monster: type, level, levelGap: level - S.hero.level, boss: !!boss, easy: false }); const r = await fight({ foe: type, level, floor: DAY.fightsNow(def), stage, ui }); hurt = Math.max(0, was - ST.health()) / ST.maxHealth(); spend(.35 + r.turns * .1); S.stats[r.result === 'won' ? 'won' : 'lost']++;
   EV.emit(r.result === 'won' ? 'fight.won' : 'fight.lost', { monster: type, levelGap: level - S.hero.level, turns: r.turns, hitsTaken: r.hitsTaken, perfects: r.perfects, weapon: r.weapon, ownsWeapon: true, boss: !!boss, easy: false, myHealth: ST.healthShare(), spells: 0 });
-  if (r.result === 'won') { xp(r.xp); if (boss) { EV.emit('boss.beaten', { monster: type, turns: r.turns, tier: M.tier }); if (M.box) LT.giveBox(DAY.bossBox(M.box), M.name); } else if (Math.random() < DAY.dropChance(level)) LT.giveBox(['adventurer', DAY.dropTier()], ''); } else ST.setHealth(ST.maxHealth() * .5); return r.result === 'won';
+  if (r.result === 'won') { xp(r.xp); if (boss) { EV.emit('boss.beaten', { monster: type, turns: r.turns, tier: M.tier }); if (M.box) LT.giveBox(DAY.bossBox(M.box), M.name, { from: type }); } else if (Math.random() < DAY.dropChance(level)) LT.giveBox(['adventurer', DAY.dropTier()], ''); } else ST.setHealth(ST.maxHealth() * .5); return r.result === 'won';
 }
 const strong = () => Math.round(ST.power() * ST.maxHealth() / 100);
 const have = () => ({ level: S.hero.level, strong: strong(), gear: Math.round(ST.worthOf(ST.weapon()) + ST.armour()), gold: GOLD.gold(), best: S.viewers.best, boxes: S.opened + S.boxes.length, won: S.stats.won });
