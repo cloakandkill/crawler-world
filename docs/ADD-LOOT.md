@@ -6,7 +6,7 @@
 | Word | Meaning |
 |---|---|
 | `hurts` | 1 = your power |
-| `ring` | seconds until the ring closes. Shorter is harder |
+| `ring` | seconds until the ring closes. Shorter is harder ([the rings](TIMING.md)) |
 | `rest` | turns before you can use it again. **One move must have `rest: 0`** |
 | `hits`, `crit`, `stun`, `guard`, `cost`, `heal` | optional: more strikes, chance of double, chance it loses a turn, share taken off the next hit, share of your health it costs or gives |
 
