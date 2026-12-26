@@ -37,15 +37,16 @@ An ordinary monster drops a box about 1 time in 12 (`fights.boxChance`), up to 1
 
 | | Before December 25 | December 25 | Now, December 26 |
 |---|---|---|---|
-| First 3 days, 30 minutes a day | | 47 boxes, one every 2 fights | 32 boxes, one every 3 fights |
-| gear in them, and how much was better than what you wore | | 66 pieces, 26 better | 42 pieces, 22 better |
-| boxes with something you'd put on | | 47% | 56% |
-| First 3 days, 2 hours a day | | 63 boxes, one every 6 fights, 41% good | 42 boxes, one every 8 fights, 50% good |
+| First 3 days, 30 minutes a day | | 49 boxes, one every 2 fights | 35 boxes, one every 2 or 3 fights |
+| gear in them, and how much was better than what you wore | | 68 pieces, 29 better | 46 pieces, 24 better |
+| boxes with something you'd put on | | 49% | 55% |
+| enchanted pieces, and one of a kind ones | | 15 and 1 | 10 and 1 |
+| First 3 days, 2 hours a day | | 66 boxes, one every 6 fights, 44% good | 46 boxes, one every 8 fights, 52% good |
 | Floor 1, 10 minutes a day, all seven days | 57: 28 Bronze, 16 Silver, 12 Gold | 49: 39 Bronze, 10 Silver, 1 Gold | 37: 29 Bronze, 7 Silver, 1 Gold |
 | Floor 1, 10 minutes a day, leaves early | 25: 15 Bronze, 6 Silver, 4 Gold | 22: 19 Bronze, 2 Silver | 14: 13 Bronze, 1 Silver |
 | Floor 1, 2 hours a day, all seven days | 93: 53 Bronze, 25 Silver, 15 Gold | 90: 70 Bronze, 18 Silver, 2 Gold | 67: 52 Bronze, 13 Silver, 2 Gold |
 
-The first three days, by source (30 minutes a day, two friends): achievements 11, bosses 7 or 8, monsters 5, Crowd Requests 3,
+The first three days, by source (30 minutes a day, two friends): achievements 14, bosses 7, monsters 5, Crowd Requests 3,
 Fan Boxes 2 or 3, viewers 2, a friend's daily gift 1. Count again with `node tools/balance_days.mjs 40 loot`.
 
 - **Nothing pays twice.** Beating a boss gives its Boss Box, so its achievement gives a joke. Everyday things (having snacks, resting, spending points) do too.
@@ -54,13 +55,13 @@ Fan Boxes 2 or 3, viewers 2, a friend's daily gift 1. Count again with `node too
 ## Which items are which tier
 | Tier | What belongs there | Items |
 |---|---|---|
-| **Bronze** | plain things, potions, biscuits | Kerbstone Maul, Railing Spear, Bin-Lid Discus, Goblin Club, Toad Cudgel, Fire Poker, Chain-Wrapped Knuckles, Slingshot, Wet Floor Broadsword, Trolley Wheel Flail · Traffic Cone Helm, Stop Sign Breastplate, Duvet Cape, Battle Oven Mitts, Colander Helm, Occupied Hat, Duct Tape Vest, Bin Bag Cape, Fingerless Gloves |
-| **Silver** | handy, explosive, or a little bit magic | Goblin Dynamite, Jug O’ Boom, Parking Meter Mace, Selfie Stick of Reach, Hob-Lobber · Tuskling Knight’s Helm, Bad Llama Gilet, Satellite Dish of Warding, Washing-Up Gloves of Might |
+| **Bronze** | plain things, potions, biscuits | Kerbstone Maul, Railing Spear, Bin-Lid Discus, Goblin Club, Toad Cudgel, Fire Poker, Chain-Wrapped Knuckles, Slingshot, Wet Floor Broadsword, Trolley Wheel Flail · Traffic Cone Helm, Stop Sign Breastplate, Duvet Cape, Battle Oven Mitts, Colander Helm, Occupied Hat, Duct Tape Vest, Bin Bag Cape, Fingerless Gloves, Rubber Boots, Hotel Slippers, Goalkeeper’s Kneepads, Ballroom Shoes, Ring of Somebody’s Keys, Swimming Medal, Hip Pouch, Mood Ring |
+| **Silver** | handy, explosive, or a little bit magic | Goblin Dynamite, Jug O’ Boom, Parking Meter Mace, Selfie Stick of Reach, Hob-Lobber · Tuskling Knight’s Helm, Bad Llama Gilet, Satellite Dish of Warding, Washing-Up Gloves of Might, Steel-Toe Boots, Belt With a Big Buckle |
 | **Gold** | the books' enchanted pieces, and ours that match | Shuriken of Bloodlust, War Gauntlet, Xistera · Lampshade Crown, Trollskin Shirt of Pummeling, Nightgaunt Cloak of Stoutness |
 | **Platinum** | what the books only gave in a Platinum box | Shade Gnoll Telescoping Baton, Shade Gnoll Crowd Control Shield |
 | **Legendary, Celestial** | nothing yet | |
 
-**Magic pieces** (docs/MAGIC-GEAR.md) sit beside this table. The named one of a kind ones are mostly Gold, a few lower or up to Legendary, and keep their own tier whatever box they're in, so how often they turn up is kept low: `uniques` in `content/rolls.js` (about 1 Bronze box in 250; a boss's own piece in about 1 of 7 of its boxes, for certain by the 7th). How often ordinary finds come with an enchantment is `tiers` there: 1 in 10 at Bronze, half at Gold. Leg pieces and extras without a `tier` are Bronze.
+**Magic pieces** (docs/MAGIC-GEAR.md) sit beside this table. The named one of a kind ones are mostly Gold, a few lower or up to Legendary, and keep their own tier whatever box they're in, so how often they turn up is kept low: `uniques` in `content/rolls.js` (about 1 Bronze box in 250; a boss's own piece in about 1 of 7 of its boxes, for certain by the 7th). How often ordinary finds come with an enchantment is `tiers` there: 1 in 10 at Bronze, half at Gold. A piece's own `effects` count: the War Gauntlet's and the Shuriken's moves hit a little softer to make up for theirs.
 
 An item can come out of any box of its tier or higher, and is then that better tier. New gear: pick its row, write the `tier`.
 
@@ -69,13 +70,15 @@ Platinum 30%, next to a plain one of the same colour and level. Weapons differ i
 
 | | Bronze | Silver | Gold | Platinum |
 |---|---|---|---|---|
-| `power` of a weapon | 4.75 to 5.5 | 5.5 to 5.75 | 6.25 to 6.5 | 7 |
+| `power` of a weapon | 4.75 to 5.5 | 5.5 to 5.75 | 6.25 | 7 |
 | `armour` for body | 5 | 5.5 | 5.75, and 2 of a stat | |
 | head, back | 3 | 3.5 | 3.25, and 2 of a stat | |
 | hands | 2.5 | 3 | | 4 |
+| legs | 2 | 2.4 | | |
+| extras | .8 | 1 | | |
 
 After adding or changing one: `node tools/balance_items.mjs` puts every weapon through thousands of pretend fights and says which is too good or too weak.
-Fix a weapon with `hurts` on its moves, not with `power`.
+Fix a weapon with `hurts` on its moves, not with `power`. One of a kind pieces are left out there: `node tools/check.mjs` fights with each.
 
 ## What the books say
 **[2]** two or more sources · **[1]** one source. Spoilers for later books.
