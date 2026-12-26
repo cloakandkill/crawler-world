@@ -47,9 +47,9 @@ def cuirass(hem=1.19, K=PLT, wide=(.2, .245, .262)):
 @piece
 def gear_breastplate():
     """a proper breastplate over a padded shirt"""
-    p = cuirass(); ab = lambda y: sum(.007 * ss(y, a + .004, a - .012) for a in (1.43, 1.345, 1.262)); wrap_base(p, lambda P, a, t: np.where(P[:, 2] > 0, -.016 * np.exp(-(P[:, 0] / .03) ** 2) * ss(P[:, 1], 1.2, 1.45) * ss(P[:, 1], 1.9, 1.75) + .008 * np.exp(-((P[:, 1] - 1.5 + .25 * np.abs(P[:, 0])) / .012) ** 2), .008 * np.exp(-(P[:, 0] / .012) ** 2)) - ab(P[:, 1]))
+    p = cuirass(); ab = lambda y: sum(.013 * (ss(y, a + .003, a - .009) - ss(y, a - .009, a - .075)) for a in (1.47, 1.385, 1.3)); pec = lambda P: np.sqrt(((np.abs(P[:, 0]) - .115) / .115) ** 2 + ((P[:, 1] - 1.66) / .12) ** 2); wrap_base(p, lambda P, a, t: np.where(P[:, 2] > 0, -.02 * np.exp(-(P[:, 0] / .022) ** 2) * ss(P[:, 1], 1.2, 1.4) * ss(P[:, 1], 1.9, 1.78) - .026 * ss(pec(P), 1.02, .82), .008 * np.exp(-(P[:, 0] / .012) ** 2)) - ab(P[:, 1]))
     o = under('gear_breastplate', keep=lambda P: p(P) > -.006, quilt=True); p.sew('', 'main', tris=2600, mat='metal', o=o, paint=[(rib(p, .017), 'trim', 0, 'metal'), (nearneck(p, .02), 'trim', 0, 'metal')])
-    [shoulder(o, s) for s in (1, -1)]; tassets(o); band(o, 1.2, 1.235, .006, 'trim', 'leather', -.25, .008); buckle(o, 0, 1.217, w=.022); return o
+    [shoulder(o, s, ((-.09, .07), (.045, .135), (.115, .19)), .152, flare=.016, rim=.012) for s in (1, -1)]; tassets(o, h=.2); band(o, 1.2, 1.235, .006, 'trim', 'leather', -.25, .008); buckle(o, 0, 1.217, w=.022); return o
 @piece
 def gear_stopplate():
     """road signs, front and back, with give-way signs on the shoulders"""
@@ -70,7 +70,7 @@ def gear_stopplate():
 def gear_hide():
     """a shirt made of somebody large and green: lumps, stitches, torn hems, two bone toggles"""
     tear = lambda P: .035 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 7) + .02 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 17 + 1); g = Cloth('over', 5, off=.026, folds=1.2, seed=5).trunk(grow(UND, .012), hem=1.02).sleeves(.33, .118, .124, .13).neck('v', -.03); wrap_base(g, lambda P, a, t: -.011 * np.maximum(0, noise(P, 17, 3)) ** 1.5 * 2 - .008 * noise(P, 7, 1)); lim = g.limits; g.limits = lambda P, a, t, aL: np.maximum(lim(P, a, t, aL), np.where(a < .5, g.hemy + .05 + tear(P) - P[:, 1], t - g.arm[0] + .02 + .02 * np.sin(np.arctan2(P[:, 2], np.abs(P[:, 0]) - .4) * 9)))
-    o = g.sew('gear_hide', tris=5000, mat='scales', paint=[(lambda P: noise(P, 8, 9) * .05 - .022 + 0 * P[:, 0], 'main', -.16, 'scales'), (nearneck(g, .02), 'trim', 0, 'leather')])
+    o = g.sew('gear_hide', tris=5000, mat='scales', paint=[(nearneck(g, .02), 'trim', 0, 'leather')])
     for L in ([(-.16, 1.62), (-.06, 1.5), (.03, 1.42)], [(.17, 1.74), (.15, 1.58)]):
         C = curve([(x, y, 0) for x, y in L], 9); stroke(o, [(x, y) for x, y, _ in C], .005, 'trim', 'leather', .002, shade=-.3)
         for i in range(1, 8): d = norm(C[i + 1] - C[i - 1]) if i < 8 else d; nx, ny = -d[1], d[0]; stroke(o, [(C[i][0] - nx * .022, C[i][1] - ny * .022), (C[i][0], C[i][1]), (C[i][0] + nx * .022, C[i][1] + ny * .022)], .0052, 'trim', 'leather', .006)
@@ -93,7 +93,7 @@ def gear_tape():
 def gear_fleece():
     """a gilet that used to be a llama and has not let it go"""
     g = Cloth('over', 5, off=.05, folds=0).trunk(grow(PLT, .02, .02), hem=1.12).neck('v', .05).front([(1.12, .035), (1.5, .03), (1.72, .04), (1.95, .11)]); lum = lambda P: noise(P, 21, 2); wrap_base(g, lambda P, a, t: -.02 * np.abs(np.sin(P[:, 1] * 34 + 1.4 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 13))) ** .7 - .012 * lum(P) + .012)
-    o = under('gear_fleece', keep=lambda P: g(P) > -.02); g.sew('', 'main', tris=6000, res=.0115, mat='fur', o=o, paint=[(lambda P: (lum(P) + .45) * .03, 'main', -.1, 'fur'), (lambda P: np.where(P[:, 2] > 0, np.abs(P[:, 0]) - np.interp(P[:, 1], [1.12, 1.72, 1.95], [.045, .05, .12]), 9.), 'trim', 0, 'leather')])
+    o = under('gear_fleece', keep=lambda P: g(P) > -.02); g.sew('', 'main', tris=6000, res=.0115, mat='fur', o=o, paint=[(lambda P: np.where(P[:, 2] > 0, np.abs(P[:, 0]) - np.interp(P[:, 1], [1.12, 1.72, 1.95], [.045, .05, .12]), 9.), 'trim', 0, 'leather')])
     c = Clay(.02); T = A(0, 1.98, -.02); [c.ball(T + A(math.sin(a) * .155, .012 * math.cos(a * 3) - .03 * math.cos(a), math.cos(a) * .15), .04 + .006 * math.sin(a * 5)) for a in np.linspace(.62, tau - .62, 17)]; lump(o, F(lambda P: c(P) - .008 * lum(P), *c.bounds()), 'main', 1500, .011, 'fur', W=lambda V: weights(V, np.zeros(len(V))), shade=.06)
     for y in (1.3, 1.46, 1.62): p, _ = on(o, 0, y, out=.012); rod(o, [p + A(-.042, 0, 0), p + A(0, 0, .008), p + A(.042, 0, 0)], [.007, .011, .007], 'trim', 'wood', 7, 7, W=W_at(o, p))
     return o
@@ -108,7 +108,7 @@ def gear_leather():
     p = Cloth('over', 5, off=.03, folds=.4).trunk(PLT, hem=1.08).neck('v', .02); p.cut(lambda P: 9. + 0 * P[:, 0]); lace = lambda P: np.where(P[:, 2] > 0, np.abs(P[:, 0]) - .012, 9.)
     o = under('gear_leather', keep=lambda P: p(P) > -.006, tris=2800); p.sew('', 'main', tris=3200, mat='leather', o=o, paint=[(rib(p, .014), 'main', -.3, 'leather'), (lace, 'main', -.45, 'leather'), (lambda P: np.where(P[:, 2] > 0, np.abs(np.abs(P[:, 0]) - .13 - .05 * np.sin((P[:, 1] - 1.1) * 4)) - .004, 9.), 'main', -.35, 'leather')])
     for y in np.linspace(1.26, 1.7, 7): stroke(o, [(-.026, y), (.0, y + .016), (.026, y + .032)], .0048, 'trim', 'cloth', .006); stroke(o, [(.026, y), (.0, y + .016), (-.026, y + .032)], .0048, 'trim', 'cloth', .009)
-    [shoulder(o, s, ((-.07, .06), (.04, .12)), .122, 'main', 'trim', 'leather', 105, .008, rim=.012) for s in (1, -1)]; band(o, 1.2, 1.26, .006, 'trim', 'leather', 0, .01); buckle(o, 0, 1.23, w=.028, src='detail')
+    [shoulder(o, s, ((-.085, .07), (.045, .14)), .146, 'main', 'trim', 'leather', 105, .012, rim=.012) for s in (1, -1)]; band(o, 1.2, 1.26, .006, 'trim', 'leather', 0, .01); buckle(o, 0, 1.23, w=.028, src='detail')
     for s in (1, -1): patch(o, s * .15, 1.2, .04, .045, 'trim', -.06, .02, 'leather', flap=.02)
     return o
 @piece
@@ -121,7 +121,7 @@ def gear_robe():
     o.add(fix(sheet(np.array(G), .014)), 'main', -.1, 'cloth', lambda V: weights(V, np.zeros(len(V))), ao=.8, paint=[(lambda P: P[:, 1] - 1.735 + .035 * np.abs(P[:, 2] + .02) / np.maximum(.01, np.hypot(P[:, 0], P[:, 2] + .02)), 'detail', 0, 'foil')])
     band(o, 1.29, 1.35, .004, 'trim', 'leather', -.2, .01); buckle(o, 0, 1.32, w=.028, src='detail')
     for i, (y, L) in enumerate(((1.12, [(-.022, .03), (.0, -.03), (.022, .03)]), (.96, [(0, .032), (0, -.032), (.022, -.01), (0, .01)]), (.8, [(-.02, -.03), (-.02, .03), (.02, -.03), (.02, .03)]), (.64, [(-.02, .02), (.02, .03), (-.01, -.01), (.02, -.03)]))): cord(o, [on(o, x, y + q, out=.006)[0] for x, q in L], .0055, 'detail', 'glow', 5, 9, lambda V: weights(V, np.zeros(len(V)), .85))
-    turn(o, [(0, .022), (.018, .016), (.026, 0)], (0, 1.93, .16), 'detail', 14, rx(pi / 2 - .3), 'gloss', W='chest'); return o
+    turn(o, [(0, .022), (.018, .016), (.026, 0)], (0, 1.93, .16), 'detail', 14, rx(pi / 2 - .3), 'gloss', W='chest'); b_ = o.info['bulk']; o.info['bulk'] = [max(b_[0], .1), max(b_[1], .1), b_[2], max(b_[3], .055)]; return o
 @piece
 def gear_quilt():
     """a gambeson: quilted, buttoned, warmer than it is brave"""
@@ -132,14 +132,14 @@ def gear_quilt():
 def gear_scale():
     """overlapping scales with a thick collar plate"""
     R_ = lambda P, a, t: np.where(a > .5, t * 15, (2.0 - P[:, 1]) * 15); C_ = lambda P, a, t: np.where(a > .5, np.arctan2(P[:, 2] + .01, P[:, 1] - 1.6) * 2.6, np.arctan2(P[:, 0], P[:, 2]) * 4.8)
-    def sc(P, a, t): r = R_(P, a, t); k = np.floor(r); c = C_(P, a, t) + .5 * (k % 2); u = (c - np.floor(c)) * 2 - 1; v = r - k; e = v - .55 - .45 * np.sqrt(np.maximum(0, 1 - u * u)); return -.013 * np.where(e < 0, v, v - .9)
-    g = Cloth('over', 5, off=.032, folds=0).trunk(grow(PLT, -.002), hem=1.0).sleeves(.27, .122, .124, .128).neck('crew', .014); g.skirt = .3; wrap_base(g, sc); o = under('gear_scale', keep=lambda P: g(P) > -.006); C = o.info['covers']; g.sew('', 'main', tris=6500, res=.0105, mat='metal', o=o, sharp=1, paint=[(rib(g, .02), 'trim', 0, 'leather')]); o.info['covers'] = C + g.cover()[:1]; band(o, 1.26, 1.31, .004, 'trim', 'leather', -.2, .01); buckle(o, 0, 1.285, w=.026, src='detail')
-    [shoulder(o, s, ((-.075, .055),), .132, 'trim', 'detail', 'metal', 110, .012) for s in (1, -1)]; return o
+    def sc(P, a, t): r = R_(P, a, t); k = np.floor(r); c = C_(P, a, t) + .5 * (k % 2); u = (c - np.floor(c)) * 2 - 1; v = r - k; e = v - .55 - .45 * np.sqrt(np.maximum(0, 1 - u * u)); return -.007 * np.where(e < 0, v, v - .9)
+    g = Cloth('over', 5, off=.032, folds=0).trunk(grow(PLT, -.002), hem=1.0).sleeves(.27, .122, .124, .128).neck('crew', .014); g.skirt = .3; wrap_base(g, sc); o = under('gear_scale', keep=lambda P: g(P) > -.006); C = o.info['covers']; g.sew('', 'main', tris=5200, res=.0115, mat='metal', o=o, sharp=1, paint=[(rib(g, .02), 'trim', 0, 'leather')]); o.info['covers'] = C + g.cover()[:1]; band(o, 1.26, 1.31, .004, 'trim', 'leather', -.2, .01); buckle(o, 0, 1.285, w=.026, src='detail')
+    [shoulder(o, s, ((-.09, .085),), .155, 'main', 'trim', 'metal', 110, .016) for s in (1, -1)]; return o
 @piece
 def gear_jacket():
     """a tough jacket with plates sewn to the shoulders and ribs"""
     g = Cloth('over', 5, off=.036, folds=1.1).trunk(OVER, hem=1.14).sleeves(.745, .124, .112, .098, .096, .074).neck('crew', .022).front([(1.14, .008), (1.5, .01), (1.72, .035), (1.95, .1)]); o = under('gear_jacket', end=.1, keep=lambda P: (g(P) > -.02) & (P[:, 1] > 1.1), tris=700); C = o.info['covers']; q = g.sew('gear_jacket', 'main', tris=4600, mat='leather', o=o, paint=[(rib(g, .032), 'main', -.25, 'leather')]); o.info['covers'] = g.cover()[:0] + [{'r': 1, 'v': [1.14, 2.045], 'neck': .12}, *[{'r': r, 'v': [-9, .745]} for r in (2, 3)]]; collar(o, .06, .06, .62, tip=.05, r=(.138, .134), mat='leather', shade=-.1)
-    [shoulder(o, s, ((-.075, .055), (.035, .1)), .128, 'trim', 'detail', 'metal', 100, .01) for s in (1, -1)]
+    [shoulder(o, s, ((-.09, .07), (.045, .13)), .152, 'trim', 'detail', 'metal', 100, .014) for s in (1, -1)]
     for s in (1, -1):
         for i, y in enumerate((1.6, 1.5, 1.4)): patch(o, s * (.135 - .006 * i), y, .07, .042, 'trim', 0, .02, 'metal'); 
         seam(o, [(s * .014, 1.16), (s * .016, 1.5), (s * .04, 1.72)], .005, 'detail', mat='metal')
@@ -147,7 +147,7 @@ def gear_jacket():
 @piece
 def gear_tunic():
     """a loose laced shirt, for enchantments that do not like metal"""
-    K = [(.92, .28, .215, 0), (1.1, .26, .198, 0), (1.3, .236, .176, 0), (1.55, .246, .182, .002), (1.74, .262, .19, .006), (1.86, .228, .155, -.006), (1.95, .13, .11, -.02), (2.02, .105, .105, -.02)]; g = Cloth('over', 5, folds=1.3); g.skirt = .55; g.trunk(K, hem=.94).sleeves(.72, .108, .112, .12, .126, .07).neck('v', .03); o = g.sew('gear_tunic', tris=4600, paint=[(lambda P: np.minimum(np.abs(g.cuts[0][0](P)), np.where(P[:, 1] < 0, 9., 9.)) - .02, 'trim'), (rib(g, .03), 'trim'), (lambda P: np.abs(g.edge(P) - .044) - .004, 'detail', 0, 'foil')])
+    K = [(.92, .28, .215, 0), (1.1, .26, .198, 0), (1.3, .236, .176, 0), (1.55, .246, .182, .002), (1.74, .262, .19, .006), (1.86, .228, .155, -.006), (1.95, .13, .11, -.02), (2.02, .105, .105, -.02)]; g = Cloth('over', 5, folds=1.3); g.skirt = .55; g.trunk(K, hem=.94).sleeves(.72, .108, .112, .12, .126, .07).neck('v', .03); o = g.sew('gear_tunic', tris=4600, paint=[(lambda P: np.minimum(np.abs(g.cuts[0][0](P)), 9.) - .02 + 9. * (P[:, 1] < 1.715), 'trim'), (rib(g, .03), 'trim'), (lambda P: np.abs(g.edge(P) - .044) - .004, 'detail', 0, 'foil')])
     for i, y in enumerate((1.75, 1.79, 1.83)): w = .02 + i * .017; stroke(o, [(-w, y), (0, y + .012), (w, y + .026)], .0045, 'detail', 'cloth', .008); stroke(o, [(w, y), (0, y + .012), (-w, y + .026)], .0045, 'detail', 'cloth', .011)
     band(o, 1.28, 1.335, .004, 'trim', 'leather', -.2, .01); buckle(o, 0, 1.307, w=.026, src='detail'); return o
 @piece
@@ -169,12 +169,12 @@ def limb_plate(o, y0, y1, r0, r1, span=105, yaw=0, src='main', edge='trim', mat=
         for i in range(n):
             ph = D(yaw * 1. + lerp(-span, span, i / (n - 1))); G.append([side(A(LEGX(y) + math.sin(ph) * R, y - .03 * (abs(ph) / D(span)) ** 2 * (1 if j < m / 2 else -1) * bow, LEGZ(y) + math.cos(ph) * R + ridge_ * math.exp(-(ph / .16) ** 2)), s) for j in range(m + 1) for y, R in [(lerp(y1, y0, j / m), lerp(r1, r0, j / m) + .004 * math.sin(pi * j / m))]])
         k = '.L' if s > 0 else '.R'; e = lambda P: np.minimum(y1 - P[:, 1], P[:, 1] - y0) - lip; o.add(fix(sheet(np.array(G), th)), src, 0, mat, (lambda V, k=k: rigid(len(V), (bone + k, 1.))) if bone else None, ao=.7, pat=True, paint=[(e, edge, 0, mat)] if edge else ())
-def knee(o, src='main', edge='trim', mat='metal', r=.075, z=.03):
+def knee(o, src='main', edge='trim', mat='metal', r=.092, z=.05):
     for s in (1, -1): k = '.L' if s > 0 else '.R'; c = side(KNEE + A(0, .0, z), s); W = lambda V, k=k: rigid(len(V), ('leg' + k, .5), ('shin' + k, .5)); lump(o, F(lambda P, c=c: smax(ell(P, c, (r, r * 1.05, r * 1.02)), -ell(P, c - A(0, 0, .03), (r * .96, r * 1.2, r * 1.05)), .006), c - .12, c + .12), src, 420, .008, mat, W=W, paint=[(lambda P, c=c: r * .72 - np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]), edge, 0, mat)] if edge else (), pat=True); wing = side(A(1, 0, .1), s); turn(o, [(0, .014), (.036, .01), (.045, 0)], c + A(s * r * .82, 0, -.02), edge or src, 12, frame(norm(wing), UP), mat, W=W)
 @piece
 def gear_greaves():
     """full leg plate over thick trousers"""
-    o = legs('gear_greaves'); waist(o, 'detail', -.2, 'leather'); limb_plate(o, .74, 1.08, .118, .138, 100, 8, bone='leg'); limb_plate(o, .14, .58, .082, .1, 112, 4, bone='shin'); knee(o); return o
+    o = legs('gear_greaves'); waist(o, 'detail', -.2, 'leather'); limb_plate(o, .72, 1.07, .13, .16, 100, 8, bone='leg'); limb_plate(o, .13, .6, .1, .118, 112, 4, bone='shin'); knee(o); return o
 @piece
 def gear_legleather():
     """laced leather trousers with padded knees"""
@@ -186,7 +186,7 @@ def gear_legleather():
 @piece
 def gear_legmail():
     """mail leggings with strapped shins"""
-    o = legs('gear_legmail', 'main', mat='metal', tris=3800); o.parts[0]['pat'] = True; waist(o, 'detail', 0, 'leather', belt='trim'); limb_plate(o, .16, .54, .084, .1, 80, 0, 'trim', 'detail', 'leather', 'shin'); return o
+    o = legs('gear_legmail', 'main', mat='metal', tris=3800); o.parts[0]['pat'] = True; waist(o, 'detail', 0, 'leather', belt='trim'); limb_plate(o, .15, .56, .1, .116, 95, 0, 'trim', 'detail', 'leather', 'shin'); return o
 @piece
 def gear_kilt():
     """a war kilt of leather strips with studs, over shorts"""
@@ -262,7 +262,7 @@ def cape_W(V): M = np.zeros((len(V), len(BONES))); y = V[:, 1]; a = ss(y, 1.78, 
 @piece
 def gear_duvet():
     """a duvet, worn with conviction"""
-    o = Thing('gear_duvet', 'back', 9, 'back', bone='back'); capeform(o, [(1.985, .15, .12), (1.9, .29, .185), (1.6, .34, .245), (1.1, .37, .3), (.62, .4, .35)], th=.045, fold=.02, waves=5, n=30, m=18, paint=[(lambda P: P[:, 1] - .66, 'trim')]); V = o.parts[-1]; q = np.abs(np.sin(V['V'][:, 1] * 21)) ** .5 * np.abs(np.sin(np.arctan2(V['V'][:, 0], -V['V'][:, 2]) * 6)) ** .5; V['V'] = V['V'] + V['N'] * ((q - .6) * .022 * ss(V['V'][:, 1], 1.95, 1.8))[:, None]; V['N'] = smooth_n(V['V'], V['F']); yoke(o, r=.036); [rod(o, [A(-.05, 1.945, .165), A(0, 1.95, .19), A(.05, 1.945, .165)], .008, 'detail', 'metal', 6, 9, W='chest')]; return o
+    o = Thing('gear_duvet', 'back', 9, 'back', bone='back'); capeform(o, [(1.985, .15, .12), (1.9, .29, .185), (1.6, .34, .245), (1.1, .37, .3), (.62, .4, .35)], th=.045, fold=.02, waves=5, n=30, m=18, paint=[(lambda P: P[:, 1] - .66, 'trim')]); V = o.parts[-1]; q = np.abs(np.sin(V['V'][:, 1] * 21)) ** .5 * np.abs(np.sin(np.arctan2(V['V'][:, 0], -V['V'][:, 2]) * 6)) ** .5; V['V'] = V['V'] + V['N'] * ((q - .5) * .05 * ss(V['V'][:, 1], 1.95, 1.8))[:, None]; V['N'] = smooth_n(V['V'], V['F']); yoke(o, r=.036); [rod(o, [A(-.05, 1.945, .165), A(0, 1.95, .19), A(.05, 1.945, .165)], .008, 'detail', 'metal', 6, 9, W='chest')]; return o
 @piece
 def gear_nightcloak():
     """a ragged night-coloured cloak with a spined collar"""
@@ -273,8 +273,8 @@ def gear_nightcloak():
 @piece
 def gear_binbag():
     """a bin bag with the drawstring done up"""
-    o = Thing('gear_binbag', 'back', 9, 'back', bone='back'); capeform(o, [(1.985, .14, .11), (1.9, .28, .18), (1.6, .33, .25), (1.1, .36, .3), (.72, .33, .29)], hem=lambda u: .03 * math.sin(u * 9), th=.016, fold=.034, waves=10, n=38, m=16, mat='gloss', paint=[(lambda P: np.abs(P[:, 1] - .8) - .012, 'main', .18, 'gloss')]); yoke(o, 'trim', 'gloss', .02, 0)
-    for s in (1, -1): rod(o, [A(0, 1.96, .17), A(s * .05, 1.995, .19), A(s * .075, 1.96, .185), A(s * .03, 1.94, .175), A(0, 1.955, .172)], .009, 'trim', 'gloss', 6, 16, W='chest'); rod(o, [A(0, 1.955, .172), A(s * .03, 1.88, .2), A(s * .045, 1.82, .205)], .008, 'trim', 'gloss', 6, 9, W='chest')
+    o = Thing('gear_binbag', 'back', 9, 'back', bone='back'); capeform(o, [(1.985, .14, .11), (1.9, .28, .18), (1.6, .33, .25), (1.1, .36, .3), (.72, .33, .29)], hem=lambda u: .03 * math.sin(u * 9), th=.016, fold=.034, waves=10, n=38, m=16, mat='rubber', paint=[(lambda P: np.abs(P[:, 1] - .8) - .012, 'main', .18, 'rubber')]); yoke(o, 'trim', 'rubber', .02, 0)
+    for s in (1, -1): rod(o, [A(0, 1.96, .17), A(s * .05, 1.995, .19), A(s * .075, 1.96, .185), A(s * .03, 1.94, .175), A(0, 1.955, .172)], .009, 'trim', 'rubber', 6, 16, W='chest'); rod(o, [A(0, 1.955, .172), A(s * .03, 1.88, .2), A(s * .045, 1.82, .205)], .008, 'trim', 'rubber', 6, 9, W='chest')
     return o
 @piece
 def gear_furcloak():

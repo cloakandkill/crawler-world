@@ -10,6 +10,7 @@
              tier's dark colour, glow = its bright one, main = the item's own
              `main`. Leave the list out to get the colours written below
    p, pc     a pattern (numbers: content/customize/screen.js) and its colour
+   hides     more of the player's own things to take off: ['neck', 'waist']
    print, backPrint    a drawing from content/customize/marks.js
    Only a shape? garment: 'gear_mail' is enough.
    ===================================================================== */
@@ -22,18 +23,18 @@ export default {
   shapes: {
     /* ---------- chest: replaces the shirt and the jacket ---------- */
     gear_breastplate: { slot: 'body', name: 'Breastplate, shoulder and hip plates', colours: ['tier', 'dark', '#3a3444'] },
-    gear_scale:       { slot: 'body', name: 'Scale armour with a leather hem', colours: ['tier', '#6a3a2a', '#3a3444'] },
+    gear_scale:       { slot: 'body', name: 'Scale armour with a leather hem', colours: ['tier', '#6a3a2a', '#3a3444'], p: 18, pc: '#2a2434' },
     gear_mail:        { slot: 'body', name: 'Chain mail to the thighs', colours: ['#9aa2b4', 'tier', '#5a3a2a'], p: 19, pc: '#4a5064' },
     gear_leather:     { slot: 'body', name: 'Laced leather jerkin', colours: ['#8a4f2c', '#4a2a1c', '#d8c8a0'] },
     gear_jacket:      { slot: 'body', name: 'Tough jacket with plates', colours: ['#5a3428', 'tier', '#c8b890'] },
-    gear_quilt:       { slot: 'body', name: 'Quilted, buttoned coat', colours: ['#a8432e', '#4a2a1c', 'tier'] },
-    gear_robe:        { slot: 'body', name: 'Floor-length robe with runes', colours: ['#3a2a7a', '#1f1740', 'glow'] },
+    gear_quilt:       { slot: 'body', name: 'Quilted, buttoned coat', colours: ['#a8432e', '#4a2a1c', 'tier'], p: 20, pc: '#5a1f1a' },
+    gear_robe:        { slot: 'body', name: 'Floor-length robe with runes', colours: ['#3a2a7a', '#1f1740', 'glow'], hides: ['neck'] },
     gear_tunic:       { slot: 'body', name: 'Loose laced shirt', colours: ['#e8dcc0', '#7a4a2a', 'tier'] },
     gear_hide:        { slot: 'body', name: 'Monster hide with bone spikes', colours: ['#5f9a4a', '#3a2a1c', '#f1e2c0'], p: 18, pc: '#4a7a3a' },
     gear_fleece:      { slot: 'body', name: 'Woolly gilet over a shirt', colours: ['#fff2dc', '#7a4a2a', '#c8437a'] },
     gear_tape:        { slot: 'body', name: 'Wrapped in tape', colours: ['#aab4c8', '#ff2b84', '#4a4458'] },
-    gear_stopplate:   { slot: 'body', name: 'Road signs, front and back', colours: ['#d8323c', '#fff6ea', '#f0b43a'] },
-    gear_box:         { slot: 'body', name: 'A cardboard box', colours: ['#c89a62', '#e8d8b0', '#3a2a24'] },
+    gear_stopplate:   { slot: 'body', name: 'Road signs, front and back', colours: ['#d8323c', '#fff6ea', '#f0b43a'], hides: ['neck'] },
+    gear_box:         { slot: 'body', name: 'A cardboard box', colours: ['#c89a62', '#e8d8b0', '#3a2a24'], hides: ['neck', 'waist'] },
     /* ---------- legs: replaces the trousers ---------- */
     gear_greaves:     { slot: 'legs', name: 'Leg plates and knee caps', colours: ['tier', 'dark', '#3a3444'] },
     gear_legmail:     { slot: 'legs', name: 'Mail leggings', colours: ['#9aa2b4', '#6a3a2a', 'tier'], p: 19, pc: '#4a5064' },
@@ -52,7 +53,7 @@ export default {
     /* ---------- back: replaces bags and capes ---------- */
     gear_furcloak:    { slot: 'back', name: 'Heavy cloak, fur collar', colours: ['#7a1f2e', 'tier', '#d8cbb8'] },
     gear_nightcloak:  { slot: 'back', name: 'Ragged cloak, spined collar', colours: ['#2c2350', '#8a86a0', 'glow'] },
-    gear_duvet:       { slot: 'back', name: 'A duvet', colours: ['#7a8fe0', '#fff6ea', 'tier'], p: 2, pc: '#a8b8f4' },
+    gear_duvet:       { slot: 'back', name: 'A duvet', colours: ['#7a8fe0', '#fff6ea', 'tier'], p: 20, pc: '#4a5cb0' },
     gear_binbag:      { slot: 'back', name: 'A bin bag', colours: ['#2a2638', '#ffc21a', '#ffffff'] },
   },
 };

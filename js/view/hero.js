@@ -5,16 +5,17 @@
      setLook(h, look)      dress it anew in place
      wear(h, worn)         gear only.   mood(h, 'fight')  its face
    detail: 'near' (menus, fights), 'map' (you on the map), 'far' (others)
+   only: true = just the gear, with nobody in it (pictures of items)
    ===================================================================== */
 import * as THREE from 'three'; import { sculpt, playAnim } from './models.js'; import { heroMat, heroOutline } from './hero-mat.js'; import { clips, BONES, GRIP } from './moves.js'; import { paintSkin, MOODS } from '../customize/skinart.js'; import { clean, patternOf, patternColour } from '../customize/look.js'; import { loadLook, buildHero, shapeOf, PAT_SLOT } from '../customize/compose.js';
 import { geared, garmentOf, gearOf, dressKey, SLOTS as GEAR_SLOTS } from '../customize/gear.js'; import LOOT from '../../content/loot-boxes.js';
 export { playAnim }; export const lookOf = (id) => clean(id), preloadHero = (look) => loadLook(clean(look), {}).catch(() => {});
 const LOD = { near: 0, map: 1, far: 2 }, TEX = { near: 1024, map: 512, far: 256 }, HINV = new THREE.Matrix4();
 let plain = false; export const simpleHeroes = () => { plain = true; };      // for the flat view: one step coarser everywhere
-export function makeHero(look, worn = {}, { detail = 'near', shadow = true } = {}) {
+export function makeHero(look, worn = {}, { detail = 'near', shadow = true, only = false } = {}) {
   if (plain) detail = detail === 'near' ? 'map' : 'far';
   const holder = new THREE.Group(), u = holder.userData, root = new THREE.Group(); root.name = 'hero'; const bones = BONES.map(([n]) => { const b = new THREE.Bone(); b.name = n; return b; }); BONES.forEach(([, p], i) => (p < 0 ? root : bones[p]).add(bones[i])); holder.add(root);
-  Object.assign(u, { detail, shadow, bones: Object.fromEntries(bones.map((b) => [b.name, b])), worn: {}, wantWorn: worn, mood: 'calm' }); u.skeleton = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); const mixer = new THREE.AnimationMixer(root), actions = {}; for (const c of clips()) { actions[c.name] = mixer.clipAction(c); }
+  Object.assign(u, { detail, shadow, bones: Object.fromEntries(bones.map((b) => [b.name, b])), worn: {}, wantWorn: worn, mood: 'calm', hide: only ? { body: true, hair: true } : null }); u.skeleton = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); const mixer = new THREE.AnimationMixer(root), actions = {}; for (const c of clips()) { actions[c.name] = mixer.clipAction(c); }
   const gl = u.gl = { mixer, actions, current: null, root, onceDone: null }; mixer.addEventListener('finished', (ev) => { if (gl.onceDone && ev.action === actions[gl.current]) { const b = gl.onceDone; gl.onceDone = null; playAnim(holder, b); } }); u.info = { height: 2.6 };
   u.mat = heroMat(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)); const mk = (m) => { const s = new THREE.SkinnedMesh(g, m); s.bind(u.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.visible = false; root.add(s); return s; }; u.mesh = mk(u.mat); u.mesh.castShadow = shadow; u.ink = mk(heroOutline()); u.ink.userData.ink = true; u.mesh.onBeforeRender = () => tick(u);
   playAnim(holder, 'Idle'); mixer.update(Math.random() * 2); u.ready = setLook(holder, look).then(() => holder); u.dressed = u.ready; return holder;
@@ -48,4 +49,5 @@ export function wear(holder, worn = {}, done = false) {
     const [bone, ...sit] = SPOT[slot], [p, r, z] = d.wear || sit, out = slot === 'back' ? -(u.bulk?.[1] || 0) : 0; put(bone, [p[0], p[1], p[2] + out], r, z);
   }
 }
-export function itemModel(it) { const d = gearOf(it); return sculpt(`models/props/${d.model}.glb`, { main: d.main || '#ffffff', ...(LOOT.tiers[it.tier]?.colours || {}) }); }
+/* an item by itself, for menus: the garment it's worn as, or its model */
+export function itemModel(it) { const d = gearOf(it); if (garmentOf(it)) return makeHero({ v: 2, hair: null, grime: 0, wear: {} }, { [d.slot]: it }, { detail: 'map', only: true, shadow: false }); return sculpt(`models/props/${d.model}.glb`, { main: d.main || '#ffffff', ...(LOOT.tiers[it.tier]?.colours || {}) }); }

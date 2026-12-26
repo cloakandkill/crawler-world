@@ -15,6 +15,8 @@
 A weapon with `ammo: 'pebble'` throws that model instead of itself; `boom: true` makes it land with a bang.
 
 **Armour:** copy one in `armour`; `slot` is `head`, `body`, `back` or `hands`. `arm: 'L'` puts it on one arm (a shield).
+**What it looks like when worn:** `garment: 'gear_mail'`, or with colours: it replaces the player's own shirt, gloves or cape.
+Left out, it gets something that suits it. The list and pictures: [Gear as clothes](HEROES.md#gear-as-clothes).
 **Stats:** `stats: { strength: 1 }` on a weapon or armour adds to the wearer's stats, more at higher tiers ([STATS.md](STATS.md)).
 **Snack:** copy one in `snacks`; `heals: .4` gives back 40% (`stamina`, `mana` and a timed `boost` work too, see [STATS.md](STATS.md)), `chance` is how often it's in a box of each tier.
 Food and drink that keepers sell is in `content/food.js`: [Food and drink](ADD-FOOD.md).
@@ -25,10 +27,10 @@ Food and drink that keepers sell is in `content/food.js`: [Food and drink](ADD-F
 from a Gold box is one of these, so they feel special).
 
 **If it sits badly on the hero:** `hold: [[x, y, z], [turn, turn, turn], size]` for a weapon, `wear:` with the same
-three for armour ([where they're measured from](HEROES.md#gear-hold-and-wear-in-contentitemsjs)). See it without starting the game:
+three for a helmet or shield ([where they're measured from](HEROES.md#things-in-the-hand-or-on-the-head-hold-and-wear-in-contentitemsjs)). See it without starting the game:
 `node tools/hero/shot.mjs --gear goblin_club+cone_helm` writes `hero.png`.
 
-`model` is a file in `models/props`. No model yet? Use an existing one with another `main` colour.
+`model` is a file in `models/props`: needed for weapons, shields and helmets. Clothes and armour with a `garment` don't need one. No model yet? Use an existing one with another `main` colour.
 New ones are recipes in `tools/models/gear.py`: one short function of boxes, balls, rods and rings per item,
 explained at the top of the file. Metal parts take the colour of the tier. Build and look:
 ```
