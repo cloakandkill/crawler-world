@@ -28,26 +28,52 @@ node tools/hero/shot.mjs --look gig --clip Swing
 ```
 Which move goes with a weapon's `swing`, and when the blow lands, is `HITS` at the top of `js/view/arena.js`.
 
-## Gear: `hold` and `wear` in `content/items.js`
-Three lists: where, how it's turned, how big. `[[x, y, z], [turn, turn, turn], size]`. Leave it out if the usual place is fine.
+## Gear as clothes
+Worn armour **replaces the player's own clothes**: chest gear takes off the shirt and jacket, boots the shoes, a belt the belt.
+Their own things come back when the gear comes off. It shows in fights, on the map, in Safe Rooms, on friends' screens and as the
+item's picture in the Bag.
+
+**Every item says what kind of clothing it is, and that's enough:** `garment: 'plate'` in `content/items.js` or `content/uniques.js`.
+The list `kinds` in `content/customize/gear.js` says which part of the person that covers and which shape it gets, in the item's `main` colour.
+To choose yourself, add `look`:
+```js
+stop_plate: { name: 'Stop Sign Breastplate', slot: 'body', garment: 'plate', look: 'gear_stopplate', ... },
+king_mail:  { name: 'The King\'s Mail',      slot: 'body', garment: 'plate', look: { shape: 'gear_mail', colours: ['#e8d8a0', 'tier', '#7a1f2e'] }, ... },
+```
+| In `look` | |
+|---|---|
+| `shape` | a name from `shapes` in `content/customize/gear.js` (38 of them), or any `part` of the wardrobe (`'shoes_slippers'`) |
+| `colours` | armour, edges, what's under it. `'#rrggbb'`, or `tier`, `dark`, `glow` (the tier's own colours), or `main` (the item's `main`) |
+| `p`, `pc` | a pattern and its colour: 6 dots, 18 scales, 19 chain mail, 20 quilting, the rest in `screen.js` |
+| `print`, `backPrint` | a drawing from `marks.js` on the chest or the back |
+| `hides` | more of the player's things to take off, like `['neck']` |
+
+- **Its own model instead:** `look: 'model'`, or a kind with no shape (hats, shields, bags, bibs). A `ring`, `anklet` or `charm` takes nothing off.
+- **`legs` gear** can be boots, trousers, kneepads or a kilt: `garment` decides. Kneepads go over whatever trousers there are.
+- **A new kind of clothing** is one line in `kinds`. **A new shape** is a short recipe in `tools/hero/gear.py`: copy the closest one, build it, add its line
+  to `shapes`, look at it.
+
+**Look at it:** open [`gear.html`](../gear.html): every item and shape on a hero, in every tier, moving. Or make pictures:
+```
+python3 tools/hero/make_hero.py gear_mine
+node tools/hero/shot.mjs --garment gear_mine --bodies       on all 14 bodies
+node tools/hero/shot.mjs --gear railing_spear+stop_plate,duvet_cape
+```
+
+## Things in the hand or on the head: `hold` and `wear` in `content/items.js`
+Weapons, shields, hats and small charms are models of their own. Three lists: where, how it's turned, how big.
+`[[x, y, z], [turn, turn, turn], size]`. Leave it out if the usual place is fine.
 
 | Slot | Measured from |
 |---|---|
 | weapon (`hold`) | the middle of the right fist |
 | head | the crown of the head |
-| body | the breastbone |
 | back | between the shoulder blades |
-| hands | each hand, or one forearm with `arm: 'L'` (shields) |
-| legs | each foot, or each shin with `on: 'shin'` (pads) |
+| hands | one forearm with `arm: 'L'` (shields) |
 | extra | the bone it names: `bone: 'belt'`, `chest`, `neck`, `handL`, `shinR` … |
 
-`garment` says what kind of clothing a piece is (`plate`, `jacket`, `boots` …; the list is at the top of `content/items.js`), for deciding what it replaces.
-
 `hides: ['hair']` or `['hair', 'glasses']` on a helmet hides those. `twoHands: true` closes the left fist too.
-Thick clothes push body and back gear outwards by themselves. Look at it:
-```
-node tools/hero/shot.mjs --gear railing_spear+cone_helm,duvet_cape
-```
+Thick clothes push these things outwards by themselves.
 
 ## How the shapes are made (`tools/hero/`)
 | File | What |
@@ -58,6 +84,7 @@ node tools/hero/shot.mjs --gear railing_spear+cone_helm,duvet_cape
 | `tailor.py`, `garments.py` | cloth that lies on the body: sleeves, seams, pockets · the clothes |
 | `hair.py` | the hairstyles |
 | `bits.py`, `hats.py`, `hats2.py`, `beards.py`, `extras.py` | helpers (lumps, turned things, straps, plates) · hats · beards · glasses, bags, belts |
+| `gear.py` | armour: breastplates, mail, robes, greaves, boots, gauntlets, belts, cloaks |
 | `make_hero.py` | builds them: all, or just the names you give it |
 | `gear.mjs` | gear and magic looks on a hero, drawn without a graphics card |
 | `pics.mjs`, `shot.mjs` | the little pictures for the screen · pictures for you |

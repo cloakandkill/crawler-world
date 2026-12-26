@@ -8,7 +8,7 @@
 import SET from '../../content/backstage.js'; import { el, icon, sheet, add, toast, eyeAvatar } from './ui.js'; import { choice } from './screens.js'; import { snap, into } from '../view/snap.js'; import { makeHero } from '../view/hero.js'; import { sfx } from '../audio.js'; import { LINK, trip, text, mayVisit } from '../systems/trip.js'; import { pick, wait, hash32 } from '../util.js';
 let G = null; export const useGame = (g) => { G = g; };
 const why = (m) => m.state === 'shut' ? text('shut') : m.state === 'visiting' ? text('visiting', { at: m.at }) : { deeper: text('deeper', { n: m.floor }), other: text('otherFloor', { n: m.floor }) }[mayVisit(m.floor)] || (m.state === 'noroom' ? text('noroom') : '');
-const face = (m) => into(el('img', { alt: '', width: 52, height: 52 }), snap('mate:' + hash32(JSON.stringify(m.look || 0)), () => makeHero(LINK.look ? LINK.look(m.look) : m.look), { yaw: .25, face: true, zoom: .8 }));
+const face = (m) => into(el('img', { alt: '', width: 52, height: 52 }), snap('mate:' + hash32(JSON.stringify(m.look || 0)), () => makeHero(LINK.look ? LINK.look(m.look) : m.look, LINK.worn ? LINK.worn(m.look) : {}), { yaw: .25, face: true, zoom: .8 }));
 export function open() {
   const T = trip(), rows = el('div.rows', { style: 'gap:10px' }); let shown = '', timer = 0;
   const go = async (m, b) => { if (b.disabled) return; b.disabled = true; const now = await LINK.door(m.uid); if (!now || !['yes', 'visit'].includes(mayVisit(now.floor))) { b.disabled = false; toast(text('gone', { name: m.name }), 3); return draw(); } s.close(); G.jump(now); };

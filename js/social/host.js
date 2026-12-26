@@ -16,7 +16,7 @@ const wearOut = (l) => { const L = lookOut(l); if (!L) return null; const w = Ob
 /* and back again: only things and effects this game knows get through */
 export const wornIn = (l) => Object.fromEntries(['weapon', ...Object.keys(ITEMS.slots)].map((k) => { const [item, tier] = String(l?.w?.[k] || '').split('|'), d = k === 'weapon' ? Object.hasOwn(ITEMS.weapons, item) && ITEMS.weapons[item] : Object.hasOwn(ITEMS.armour, item) && ITEMS.armour[item].slot === k; return [k, d && Object.hasOwn(LOOT.tiers, tier) ? { item, tier } : null]; }));
 export const oddIn = (l) => (typeof l?.odd === 'string' ? l.odd.split(' ').filter((id) => Object.hasOwn(EFFECTS, id)).slice(0, 4) : []);
-const face = (look, size, uid) => { const L = lookIn(look), id = hash32(JSON.stringify(L)).toString(36); return `<span class="cwFace" style="width:${size}px;height:${size}px;background:var(--ink-${CARDS[hash32(String(uid || id)) % CARDS.length]})">${pic('face-' + id, () => snap('f:' + id, () => makeHero(L, {}, { detail: 'map' }), { yaw: .35, face: true, pitch: .04 }), size)}</span>`; };
+const face = (look, size, uid) => { const L = lookIn(look), G = wornIn(look), id = hash32(JSON.stringify([L, look?.w])).toString(36); return `<span class="cwFace" style="width:${size}px;height:${size}px;background:var(--ink-${CARDS[hash32(String(uid || id)) % CARDS.length]})">${pic('face-' + id, () => snap('f:' + id, () => makeHero(L, G, { detail: 'map' }), { yaw: .35, face: true, pitch: .04 }), size)}</span>`; };
 /* ---------- things ---------- */
 const raw = (it) => MG.travels(it);
 const known = (r) => !!(r && typeof r.item === 'string' && ST.defOf(r) && Object.hasOwn(LOOT.tiers, r.tier));

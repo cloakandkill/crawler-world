@@ -14,7 +14,7 @@ export function clean(L) {
   for (const k of ['hair', 'beard']) if (o[k] && !ITEM[o[k]]) o[k] = k === 'hair' ? (WARD.items.find((i) => i.slot === 'hair')?.id || null) : null; const w = {}; for (const s of SLOTS) { const it = o.wear?.[s.id]; if (s.own || !it || !ITEM[it.id] || ITEM[it.id].slot !== s.id) continue; w[s.id] = { id: it.id, ...(Array.isArray(it.c) && it.c.some(isC) ? { c: it.c.map((c) => (isC(c) ? c : null)) } : {}), ...(Number.isFinite(it.p) ? { p: it.p | 0, ...(isC(it.pc) ? { pc: it.pc } : {}) } : {}) }; } o.wear = w; o.age = Math.max(0, Math.min(1, +o.age || 0)); o.grime = Math.max(0, Math.min(1, +o.grime || 0)); return o;
 }
 export const coloursOf = (w) => { const it = ITEM[w.id], d = it?.colours || ['#888888']; return [0, 1, 2].map((i) => w.c?.[i] || d[i] || d[0]); };
-export const patternOf = (w) => (w.p ?? ITEM[w.id]?.p ?? 0), patternColour = (w) => w.pc || ITEM[w.id]?.pc || coloursOf(w)[1];
+export const patternOf = (w) => (w.gear ? w.p : w.p ?? ITEM[w.id]?.p ?? 0), patternColour = (w) => w.pc || ITEM[w.id]?.pc || coloursOf(w)[1];
 /* the drawings on the clothes: the player's own choice, or what the piece comes with */
 export function printsOf(L) { const t = ITEM[L.wear.top?.id] || {}, o = ITEM[L.wear.over?.id] || {}, back = L.wear.over ? o : t; return { print: L.print !== undefined ? L.print : t.print || null, backPrint: L.backPrint !== undefined ? L.backPrint : back.backPrint || null, front: L.printColours || t.printColours || o.printColours, back: L.printColours || back.printColours }; }
 /* only what differs from the plain hero: short enough to send to friends */
