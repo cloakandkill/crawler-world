@@ -13,7 +13,7 @@
      Fan Box in 40. In the books it happened once (docs/LOOT-ODDS.md).
    ===================================================================== */
 export default {
-  earn: { 'floor.cleared': 1, 'boss.beaten': 3, 'level.up': 5 },
+  earn: { 'floor.cleared': 1, 'boss.beaten': 4, 'level.up': 6 },
   tiers: { bronze: 60, silver: 30, gold: 9, platinum: 1 },
   youPick: { bronze: 0, silver: .03, gold: .12, platinum: .5 },
   mostWaiting: 3,                 // more than this many unopened Fan Boxes don't pile up
