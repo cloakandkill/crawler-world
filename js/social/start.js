@@ -53,7 +53,7 @@ export async function join(game) {
   const reload = () => { try { sessionStorage.setItem('crawler-world-loaded', '1'); } catch (e) { } location.reload(); };
   async function goLive(u) {
     if (goLive.done) return; goLive.done = true; user = u; let askFirst = false; try { askFirst = sessionStorage.getItem(AUTH.ASK_SAVE) === '1'; sessionStorage.removeItem(AUTH.ASK_SAVE); } catch (e) { }
-    const got = testing() ? 'test' : await CLOUD.start(net.db, u.uid, { read: () => JSON.stringify(S), load: replaceSave, started: (t) => { try { const s = JSON.parse(t); return !!(s.sceneDone || s.hero.level > 1 || s.bag.length); } catch (e) { return false; } }, about: summary, ask, reload }, askFirst);
+    const got = testing() ? 'test' : await CLOUD.start(net.db, u.uid, { read: () => JSON.stringify(S), load: replaceSave, started: (t) => { try { const s = JSON.parse(t); return !!(s.sceneDone || s.hero.level > 1 || s.bag.length); } catch (e) { return false; } }, about: summary, ask, reload, calm: () => !g.fighting && !UI.cutting() && game.view() === 'map' }, askFirst);
     if (got === 'loaded') { reload(); await new Promise(() => { }); }
     /* the save was used by another account before: that account's friends, trades and code don't come along, the gold does */
     const s = store(); if (s.uid && s.uid !== u.uid) for (const k of Object.keys(s)) delete s[k]; s.uid = u.uid; save();

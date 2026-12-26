@@ -1,7 +1,7 @@
 # Add loot
 
 ## An item: `content/items.js`
-**Weapon:** copy one in `weapons`. `power` is for level 1, Bronze. Three `moves` each:
+**Weapon:** copy one in `weapons`. `power` is for level 1, Bronze: 5 for a plain one ([the list](LOOT-ODDS.md#which-items-are-which-tier)), then `node tools/balance_items.mjs`. Three `moves` each:
 
 | Word | Meaning |
 |---|---|
