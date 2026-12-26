@@ -36,6 +36,15 @@ SYSTEM_ROWS.push(() => ['star', 'Pets', 'Two, both asleep', openPets]);   // ico
 **No announcements at all:** `news.on: false`. The number on the button stays.
 **Which remarks are remembered:** `said.keep` and `said.skip` (event names from [EVENTS.md](EVENTS.md)).
 
+## A new version
+While somebody plays, the game looks for a newer version every few minutes. When there is one:
+- the System AI button gets a small **New** mark, which covers nothing and stays until they reload
+- its menu has **New version** at the top, with **Reload**
+- a short note comes up now and then. Never in a fight, box, banner, lesson, conversation, chase or menu, and it goes at once when one begins
+
+Words and times are `update` in `content/system-ai.js`: `note: null` leaves only the mark, `againMinutes: 0` says it once.
+**Try it:** Devmode > Replay > Announcements > New version. The code is `js/update.js`.
+
 ## When the announcement comes
 It waits until nothing else is going on: no fight, chase, lesson, banner, speech, menu, opening, floor card or vehicle pause, on the map or in a
 Safe Room, and a few seconds after you start. While it's up, nothing on the map can be tapped, and banners and remarks wait their turn.
