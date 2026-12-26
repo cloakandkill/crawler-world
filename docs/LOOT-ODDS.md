@@ -51,6 +51,8 @@ Weaker gear made late days too hard, so ordinary monsters' extra strength on lat
 | **Platinum** | what the books only gave in a Platinum box | Shade Gnoll Telescoping Baton, Shade Gnoll Crowd Control Shield |
 | **Legendary, Celestial** | nothing yet | |
 
+**Magic pieces** (docs/MAGIC-GEAR.md) sit beside this table. The named one of a kind ones are mostly Gold, a few lower or up to Legendary, and keep their own tier whatever box they're in, so how often they turn up is kept low: `uniques` in `content/rolls.js` (about 1 Bronze box in 250; a boss's own piece in about 1 of 7 of its boxes, for certain by the 7th). How often ordinary finds come with an enchantment is `tiers` there: 1 in 10 at Bronze, half at Gold. Leg pieces and extras without a `tier` are Bronze.
+
 An item can come out of any box of its tier or higher, and is then that better tier. New gear: pick its row, write the `tier`.
 
 ## What the books say

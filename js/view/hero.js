@@ -34,17 +34,21 @@ const FACE_OF = { Hurt: 'hurt', Hit: 'hurt', Down: 'hurt', Punch: 'fight', Swing
 function tick(u) { const t = performance.now(); if (u.moodFor && t > u.moodFor) { u.mood = 'calm'; u.moodFor = 0; } let m = u.mood === 'calm' ? FACE_OF[u.gl.current] || 'calm' : u.mood; if (m === 'calm') { if (!u.nextBlink || t > u.nextBlink + 130) u.nextBlink = t + 1600 + Math.random() * 3600; else if (t > u.nextBlink) m = 'blink'; } if (u.fixFace) m = u.fixFace; const i = MOODS.indexOf(m); u.mat.uniformsHero.uTile.value.set(i % 2 * .5, 1 - ((i / 2 | 0) + 1) / 3, .5, 1 / 3);
   if (u.worn.weapon?.list?.length) for (const [n, r] of Object.entries(GRIP)) if (/R$/.test(n) || (u.two && /L$/.test(n))) u.bones[n]?.rotation.set(r[0] / 57.3, r[1] / 57.3, r[2] / 57.3); }
 export function dropHero(holder) { const u = holder?.userData; if (!u?.mesh) return; u.gone = true; u.mesh.geometry.dispose(); u.mat.dispose(); u.gl.mixer.stopAllAction(); u.skeleton.dispose(); }
-/* ---------- gear: worn = { weapon, head, body, back, hands } as items ({ item, tier }) or null ---------- */
+/* ---------- gear: worn = { weapon, head, body, back, hands, legs, extra } as items ({ item, tier }) or null ---------- */
 /* where a thing sits when it says nothing itself: [x, y, z] from the bone, [turns], size. `hold` and `wear` in content/items.js are the same three */
 const HOLD = [[0, 0, 0], [.95, 0, .3], .78], GLOVE = [[.03, -.06, .02], [0, 0, .5], .62], SHIELD = [[.09, -.2, .02], [0, 1.3, .4], .8];
 const SPOT = { head: ['hat', [0, .1, 0], [0, 0, 0], .43], body: ['chest', [0, .1, .185], [0, 0, 0], .72], back: ['back', [0, .06, 0], [0, 0, 0], .8] };
+/* boots on the foot, pads on the shin: `on` on the item */
+const FEET = { foot: [[0, .05, 0], [0, 0, 0], .68], shin: [[0, -.1, 0], [0, 0, 0], .62] };
 const gearOf = (it) => it && (ITEMS.weapons[it.item] || ITEMS.armour[it.item]);
 function hidden(worn = {}) { const h = {}, d = gearOf(worn.head); if (d?.model) { h.hat = true; if (d.hides?.includes('hair')) h.hair = true; if (d.hides?.includes('glasses')) h.eyewear = true; } if (gearOf(worn.back)?.model) h.back = true; if (gearOf(worn.hands)?.model) h.hands = true; return h; }
 export function wear(holder, worn = {}, done = false) {
   const u = holder.userData, was = JSON.stringify(hidden(u.wantWorn)); u.wantWorn = worn; if (!done && u.look && was !== JSON.stringify(hidden(worn))) { u.dressed = setLook(holder, u.look); return; } if (!u.shape) return;
-  for (const slot of ['weapon', 'head', 'body', 'back', 'hands']) { const it = worn[slot], key = it ? it.item + it.tier : ''; if (u.worn[slot]?.key === key) continue; for (const o of u.worn[slot]?.list || []) o.parent?.remove(o); u.worn[slot] = { key, list: [] }; const d = gearOf(it); if (!d?.model) continue; const put = (bone, at, turnBy, size, flip) => { const m = itemModel(it); m.position.set(...at); m.rotation.set(...turnBy); m.scale.setScalar(size); if (flip) m.scale.x *= -1; u.bones[bone].add(m); u.worn[slot].list.push(m); };
+  for (const slot of ['weapon', ...Object.keys(ITEMS.slots)]) { const it = worn[slot], key = it ? it.item + it.tier : ''; if (u.worn[slot]?.key === key) continue; for (const o of u.worn[slot]?.list || []) o.parent?.remove(o); u.worn[slot] = { key, list: [] }; const d = gearOf(it); if (!d?.model) continue; const put = (bone, at, turnBy, size, flip) => { const m = itemModel(it); m.position.set(...at); m.rotation.set(...turnBy); m.scale.setScalar(size); if (flip) m.scale.x *= -1; u.bones[bone].add(m); u.worn[slot].list.push(m); };
     if (slot === 'weapon') { put('gripR', ...(d.hold || HOLD)); u.two = !!d.twoHands; continue; }
     if (slot === 'hands') { for (const k of d.arm ? [d.arm] : ['L', 'R']) { const [p, r, z] = d.wear || (d.arm ? SHIELD : GLOVE), m = k === 'R' ? -1 : 1; put(d.arm ? 'fore' + k : 'hand' + k, [p[0] * m, p[1], p[2]], [r[0], r[1] * m, r[2] * m], z, m < 0); } continue; }
+    if (slot === 'legs') { const [p, r, z] = d.wear || FEET[d.on || 'foot']; for (const k of ['L', 'R']) { const m = k === 'R' ? -1 : 1; put((d.on || 'foot') + k, [p[0] * m, p[1], p[2]], [r[0], r[1] * m, r[2] * m], z); } continue; }
+    if (slot === 'extra') { const [p, r, z] = d.wear || [[0, 0, 0], [0, 0, 0], .5], b = d.bone || 'hips'; put(u.bones[b] ? b : 'hips', [p[0], p[1], p[2] + (/hips|belly|chest|neck/.test(b) ? Math.max(0, (u.bulk?.[0] || 0) - .035) : 0)], r, z); continue; }
     const [bone, ...sit] = SPOT[slot], [p, r, z] = d.wear || sit, out = slot === 'body' ? Math.max(0, (u.bulk?.[0] || 0) - .035) : slot === 'back' ? -(u.bulk?.[1] || 0) : 0; put(bone, [p[0], p[1], p[2] + out], r, z);
   }
 }
