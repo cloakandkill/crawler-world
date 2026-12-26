@@ -22,7 +22,7 @@ const SHARE = {
   duels: { duels: true },
 };
 /* what cheats must never reach, even from the real save */
-const LATER = new Set(['scores', 'guilds', 'items', 'trades', 'votes', 'duels']);
+const LATER = new Set(['scores', 'guilds', 'items', 'trades', 'votes', 'duels', 'raids']);
 const kind = (path) => String(path).split('/').filter((_, i) => i % 2 === 0).join('/');   // 'parties/abc/msgs/def' -> 'parties/msgs'
 export function allowed(path, data) {
   const k = kind(path); if (testing()) return Object.entries(D.online.share).some(([part, on]) => { const rule = on && SHARE[part]?.[k]; return typeof rule === 'function' ? rule(data) : !!rule; });
