@@ -23,7 +23,7 @@ Cheats like "Nothing hurts you", game speed and tried-out numbers are gone after
 |---|---|
 | **Saves** | test copy and back · ready-made situations · keep a moment and return to it · reset one part (lessons, achievements, bag…) · change any value |
 | **Travel** | any floor, Safe Room, Stairwell, boss or place on earth · tap to jump · boss maps and fog · pretend GPS, for testing real walking on the sofa |
-| **Hero** | nothing hurts you · one hit wins · never tired · level, XP, points, stats, health, gold, species, class, spells, skills, looks, viewers |
+| **Hero** | nothing hurts you · one hit wins · never tired · level, XP, points, stats, health, gold, species, class, spells, skills, pets, looks, viewers |
 | **Give** | any item, food, box or achievement · dress me · one of everything |
 | **Spawn** | any monster or boss at any level · empty the street · nobody new · bosses come back · be hunted, or never noticed |
 | **Fight** | start one, ambushed or ambushing · win, lose or leave at once · perfect timing · what are my chances |
