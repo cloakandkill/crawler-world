@@ -158,4 +158,11 @@ export default [
     say: 'Ten skills! None of them any good! That’s called being well rounded. So is a boulder.' },
   { id: 'black_belt', name: 'Frighteningly Good at One Thing', about: 'Get a skill to level 10.', when: 'skill.up', if: { to: 10 }, box: ['adventurer', 'silver'], icon: 'crown',
     say: 'Level ten. You must be great fun at parties. You’d be the only one still standing.' },
+  /* ---------- pets (docs/PETS.md) ---------- */
+  { id: 'good_boy', name: 'It Followed Me Home', about: 'Win over a pet.', when: 'pet.won', box: ['adventurer', 'bronze'], icon: 'paw',
+    say: 'Something in this dungeon likes you. We checked. We checked again.' },
+  { id: 'growth_spurt', name: 'It Used to Fit in the Carrier', about: 'Raise a pet until it’s fully grown.', when: 'pet.grown', box: ['adventurer', 'silver'], icon: 'paw',
+    say: 'Look how big it is! You did that. With snacks, mostly.' },
+  { id: 'best_friends', name: 'Better Than People', about: 'Reach five hearts with a pet.', when: 'pet.heart', if: { hearts: 5 }, box: ['adventurer', 'silver'], icon: 'heart',
+    say: 'Five hearts! It would die for you. It won’t, it’ll have a lie down. But it would.' },
 ];

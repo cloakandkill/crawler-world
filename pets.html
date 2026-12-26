@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crawler World: pets</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/pets.css"><style>html, body { background: #4a4a63; } #bar { position: fixed; z-index: 99; left: 8px; right: 8px; top: 6px; display: flex; gap: 6px; } #bar select, #bar button { font-size: 15px; padding: 5px; flex: 1; min-width: 0; background: #fff; color: #000; border-radius: 3px; } #ui { position: fixed; inset: 46px 0 0; max-width: 460px; margin: auto; overflow: hidden; transform: translateZ(0); }</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script></head><body>
+<!-- Every pet at any level, the cages, the counter and a fight, without playing. Nothing here is saved. Words and numbers: content/pets.js · guide: docs/PETS.md -->
+<canvas id="view"></canvas><div id="bar"></div><div id="ui"></div><style>#view { position: fixed; inset: 46px 0 0; width: 100%; height: calc(100% - 46px); }</style>
+<script type="module">
+/* a pretend save, so your own isn't touched */
+Storage.prototype.setItem = () => {};
+const { S } = await import('./js/core/save.js'); Object.assign(S, { sceneDone: true, snacks: { crawler_biscuit: 3, flat_cola: 2, pickled_egg: 1 }, ext: { pets: {} } }); S.hero.level = 20; S.floor.number = 3;
+const { applyTheme, applyPair } = await import('./js/ui/theme.js'); applyTheme(); applyPair('stone_labyrinth');
+const THREE = await import('three'), UI = await import('./js/ui/ui.js'), P = await import('./js/systems/pets.js'), D = (await import('./content/pets.js')).default, HEROES = (await import('./content/heroes.js')).default, MON = (await import('./content/monsters.js')).default, { el } = UI, Q = new URLSearchParams(location.search);
+const { useRenderer } = await import('./js/view/snap.js'), { tickAnims } = await import('./js/view/models.js'), { petModel, Follower } = await import('./js/view/petview.js'), { Arena } = await import('./js/view/arena.js'), V = await import('./js/ui/pets.js'), { addGold } = await import('./js/systems/gold.js'), { SHOP_TABS } = await import('./js/ui/shop.js'), { sheet } = UI;
+const cv = document.getElementById('view'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.shadowMap.enabled = true; useRenderer(R); UI.makeGrit(); addGold(500 - (S.gold?.n || 0));
+const pick = (o) => el('select', { onchange: () => look() }, o.map(([v, t]) => el('option', { value: v }, t)));
+const kind = pick(P.IDS.map((k) => [k, D.kinds[k].name])), level = pick([1, 8, 15, 20].map((n) => [n, `Level ${n}`])), collar = pick(Object.entries(D.things).filter(([, t]) => t.slot === 'collar').map(([k, t]) => [k, t.name])), what = pick([['screen', 'The screen'], ['wild', 'Still wild'], ['cages', 'The Cage Room'], ['shop', 'The counter'], ['fight', 'In a fight'], ['bite', 'It bites'], ['walk', 'Following']]);
+document.getElementById('bar').append(kind, level, collar, what); for (const [k, s] of Object.entries({ kind, level, collar, show: what })) if (Q.get(k)) s.value = Q.get(k);
+const stage = new Arena(); let mode = '', walkT = 0, F = null, dummy = null;
+function look() {
+  document.querySelectorAll('.sheet, #banner, #toast').forEach((n) => n.remove()); const p = { id: 'p1', kind: kind.value, name: D.kinds[kind.value].short, tame: what.value !== 'wild', trust: 3, level: +level.value, xp: 60, bond: D.bond.hearts[2], hp: .8, collar: collar.value, meals: 1, mealAt: Date.now() }, other = P.IDS.find((k) => k !== p.kind);
+  S.ext.pets = { list: [p, { ...p, id: 'p2', kind: other, name: D.kinds[other].short, level: 4, collar: 'string' }], out: 'p1', keys: what.value === 'cages' ? [{ floor: 2, order: P.IDS.filter((k) => k !== p.kind) }] : [], given: {}, things: { pet_biscuit: 2 }, collars: ['string', 'red_collar', collar.value] }; if (what.value === 'cages') S.ext.pets.list = [];
+  mode = what.value; stage.close(); F?.drop(); if (dummy) stage.scene.remove(dummy); dummy = F = null;
+  if (mode === 'screen' || mode === 'wild') V.petsScreen(); else if (mode === 'cages') V.cageRoom(); else if (mode === 'shop') sheet({ title: 'Pets', body: SHOP_TABS.find((t) => t.id === 'pets').draw({}, { say: UI.toast, purse() { }, redraw: look }) });
+  else { stage.open({ look: Object.values(HEROES)[0].look || S.hero.look, worn: {}, foe: Q.get('foe') || 'danger_dingo', pet: { model: petModel(p), size: P.sizeOf(p) } }); if (mode === 'walk') { F = new Follower({ add: (o) => stage.scene.add(o), remove: (o) => stage.scene.remove(o), near: 1.75 }); } }
+}
+let last = 0; function frame(t) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (document.hidden || !stage.hero) return; const w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * R.getPixelRatio()) || cv.height !== Math.round(h * R.getPixelRatio())) R.setSize(w, h, false);
+  if (mode === 'walk' && F) { walkT += dt; stage.foe.visible = false; stage.pet.visible = false; const a = Math.floor(walkT / 4) % 2 ? walkT * .9 : Math.floor(walkT / 8) * 7.2, x = Math.sin(a) * 2.2, z = Math.cos(a) * 2.2, H = stage.hero.position; const d = Math.atan2(x - H.x, z - H.z); H.set(x, 0, z); F.frame(dt, P.current(), x, z, d); }
+  if (mode === 'bite' && stage.t - stage.t0 > 1.2 && !stage.busy) { stage.busy = true; stage.petStrike(() => stage.foeHurt(false, -1)).then(() => setTimeout(() => (stage.busy = false), 900)); } stage.frame(dt, w, h); tickAnims(dt); R.render(stage.scene, stage.cam);
+}
+look(); requestAnimationFrame(frame);
+</script></body></html>

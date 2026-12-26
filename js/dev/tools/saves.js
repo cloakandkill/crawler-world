@@ -5,7 +5,7 @@ const when = (t) => new Date(t).toLocaleString([], { weekday: 'short', hour: 'nu
 const PARTS = {
   guide: ['Guides and lessons', ['guide']], achievements: ['Achievements', ['achievements'], [], [], (S) => { for (const k of Object.keys(S.counts)) if (k.startsWith('a:')) delete S.counts[k]; }],
   bag: ['Bag, food and boxes', ['bag', 'worn', 'snacks', 'boxes', 'quick', 'bagView', 'opened', 'luck']], gold: ['Gold', [], [], ['gold']], level: ['Level, XP and points', [], ['level', 'xp', 'points', 'extraPoints', 'health', 'stamina', 'mana']],
-  skills: ['Skills', [], [], ['skills']], career: ['Species and class', [], ['species', 'class']], floor: ['This floor’s progress', ['beaten', 'lairs', 'roamed', 'moved', 'asked', 'patrons', 'slept'], [], [], (S) => Object.assign(S.floor, { playDays: [], asks: {}, key: null, told: 0, goal: 0, walked: 0, patron: 0, room: null, stairs: null, found: false })],
+  skills: ['Skills', [], [], ['skills']], pets: ['Pets', [], [], ['pets']], career: ['Species and class', [], ['species', 'class']], floor: ['This floor’s progress', ['beaten', 'lairs', 'roamed', 'moved', 'asked', 'patrons', 'slept'], [], [], (S) => Object.assign(S.floor, { playDays: [], asks: {}, key: null, told: 0, goal: 0, walked: 0, patron: 0, room: null, stairs: null, found: false })],
   show: ['Viewers and Patron Boxes', ['viewers'], [], [], (S) => { S.floor.patron = 0; }], seen: ['Everything counted: fights, rooms, places seen', ['stats', 'counts', 'beatenKinds', 'lastBeat', 'rooms', 'settlements']], hints: ['First-time hints and other small notes', [], [], ['aggro', 'maps', 'notes']],
   waits: ['Everything on a wait', [], ['healAt', 'boosts'], [], (S) => { S.lairs = {}; S.roamed = {}; S.shop = undefined; }],
 };

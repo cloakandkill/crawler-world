@@ -63,7 +63,7 @@ export default {
 
   bond: {
     hearts: [15, 45, 100, 200, 360],    // points for each heart
-    each: { power: .05, health: .05 },  // what one heart adds
+    each: { power: .04, health: .05 },  // what one heart adds
     win: 2, snack: 3, favourite: 6, biscuit: 6, per100Metres: { gps: 2, tap: .25 },
     meals: 3,                 // it's full after this many
     hungryAfterHours: 3,      // and has room for one more after this long
@@ -92,46 +92,46 @@ export default {
 
   kinds: {
     raptor_chick: {
-      name: 'Mongoliensis Chick', short: 'Biscuit', from: 'books', model: 'raptor_chick', size: 1, ink: 'orange', job: 'biter', power: 1.2, health: .75, takes: .1,
+      name: 'Mongoliensis Chick', short: 'Biscuit', from: 'books', model: 'raptor_chick', size: 1, ink: 'orange', job: 'biter', power: .43, health: .75, takes: .08,
       colours: { body_c: '#e88a3a', belly: '#ffe6b8', accent: '#23a8b8', eye: '#2a1a10' }, likes: ['lane_dog', 'scratchings', 'strike_wings', 'school_dinner'],
       about: 'A feathered dinosaur the size of a goose. It has bitten the cage, the key, and the man who sold the cage.',
       power1: { name: 'Bites first', about: 'Its first bite in a fight is twice as hard.', does: { bite: { times: 2, first: true } } },
       power2: { name: 'Pounce', about: 'Jumps on things. One bite in four makes them lose their turn.', does: { bite: { stun: .25 } } },
     },
     bin_raccoon: {
-      name: 'Bin Raccoon', short: 'Lids', from: 'ours', model: 'bin_raccoon', size: .92, ink: 'green', job: 'helper', power: .7, health: .85, takes: .1,
+      name: 'Bin Raccoon', short: 'Lids', from: 'ours', model: 'bin_raccoon', size: .92, ink: 'green', job: 'helper', power: .26, health: .85, takes: .07,
       colours: { body_c: '#8a8898', belly: '#f2ecf4', accent: '#2e2838', eye: '#1a1420' }, likes: ['old_sandwich', 'tin_no_label', 'platform_pasty', 'popcorn'],
       about: 'It has been through your bag already. It left a note about the sandwiches.',
-      power1: { name: 'Light fingers', about: '15% more gold, and now and then a snack from somebody who won’t miss it.', does: { gold: 1.15, snackChance: .08 } },
-      power2: { name: 'Look over there', about: 'One time in eight the monster is busy watching the raccoon and forgets its turn.', does: { daydream: .12 } },
+      power1: { name: 'Light fingers', about: '15% more gold, and now and then a snack from somebody who won’t miss it.', does: { gold: 1.15, snackChance: .06 } },
+      power2: { name: 'Look over there', about: 'One time in twelve the monster is busy watching the raccoon and forgets its turn.', does: { daydream: .08 } },
     },
     manhole_tortoise: {
-      name: 'Manhole Tortoise', short: 'Lid', from: 'ours', model: 'manhole_tortoise', size: .85, ink: 'acid', job: 'guard', power: .55, health: 1.7, takes: .28,
+      name: 'Manhole Tortoise', short: 'Lid', from: 'ours', model: 'manhole_tortoise', size: .85, ink: 'acid', job: 'guard', power: .18, health: 1.7, takes: .16,
       colours: { body_c: '#7a9a5a', belly: '#e8dca8', accent: '#5a6070', eye: '#2a2a1a' }, likes: ['pickled_egg', 'dandelion_pint', 'ploughmans', 'barley_water'],
       about: 'It was asleep under the street when they put the cover on. That was 1911. It’s still composing the complaint.',
-      power1: { name: 'In the way', about: 'About one attack in four hits the tortoise and not you. It hardly notices.', does: {} },
+      power1: { name: 'In the way', about: 'About one attack in six hits the tortoise and not you. It hardly notices.', does: {} },
       power2: { name: 'Lid down', about: 'Once in a fight, the hit that would finish you hits a manhole cover.', does: { saves: 1 } },
     },
     lamp_moth: {
-      name: 'Lamp Moth', short: 'Watt', from: 'ours', model: 'lamp_moth', size: .95, ink: 'violet', job: 'helper', power: .5, health: .6, takes: .05,
+      name: 'Lamp Moth', short: 'Watt', from: 'ours', model: 'lamp_moth', size: .95, ink: 'violet', job: 'helper', power: .16, health: .6, takes: .04,
       colours: { body_c: '#e8dcc8', belly: '#fff6e0', accent: '#a86ad0', eye: '#1a1428' }, likes: ['flat_cola', 'neon_float', 'blue_slush', 'express_fizz'],
       about: 'Used to go round and round a streetlamp. You’re the streetlamp now. Try to deserve it.',
-      power1: { name: 'Warm dust', about: 'Every third turn it shakes some light on you: 5% of your health back.', does: { heals: { share: .05, every: 3 } } },
+      power1: { name: 'Warm dust', about: 'Every third turn it shakes some light on you: 4% of your health back.', does: { heals: { share: .04, every: 3 } } },
       power2: { name: 'Bright side', about: 'In its light, nothing can fake you out. The fog on your Map clears further too.', does: { noFakes: true, mapSees: 1.3 } },
     },
     post_pigeon: {
-      name: 'Post Pigeon', short: 'Second Class', from: 'ours', model: 'post_pigeon', size: .85, ink: 'cyan', job: 'helper', power: .75, health: .65, takes: .07,
+      name: 'Post Pigeon', short: 'Second Class', from: 'ours', model: 'post_pigeon', size: .85, ink: 'cyan', job: 'helper', power: .26, health: .65, takes: .05,
       colours: { body_c: '#9aa4bc', belly: '#d8deea', accent: '#5a6484', eye: '#ff7a2a' }, likes: ['cone_of_chips', 'one_flavour_crisps', 'crawler_biscuit', 'buffet_roll'],
       about: 'Delivers. Nobody asked it to and nobody knows for whom. The hat is real.',
       power1: { name: 'Something came for you', about: 'Twice a day it brings you food. Don’t ask who it was addressed to.', does: { brings: { every: 12, list: ['crawler_biscuit', 'flat_cola', 'cone_of_chips', 'pickled_egg', 'pocket_mints', 'healing_potion'] } } },
       power2: { name: 'From up there', about: 'You read names 40% further away, and dodging is a little easier.', does: { sees: 1.4 }, effects: { dodge: .08 } },
     },
     mop_dog: {
-      name: 'Mop Dog', short: 'Bucket', from: 'ours', model: 'mop_dog', size: 1, ink: 'pink', job: 'biter', power: .95, health: 1.1, takes: .15,
+      name: 'Mop Dog', short: 'Bucket', from: 'ours', model: 'mop_dog', size: 1, ink: 'pink', job: 'biter', power: .38, health: 1.1, takes: .09,
       colours: { body_c: '#efe4cc', belly: '#fffaf0', accent: '#d8c6a0', eye: '#1a1420' }, likes: ['crawler_biscuit', 'full_supper', 'any_day_roast', 'lane_dog'],
       about: 'It’s a dog, or it’s a mop. It loved you before you opened the cage, and that’s the whole of its plan.',
       power1: { name: 'Look at it, though', about: 'The viewers love it: 10% more of them.', does: { viewers: 1.1 } },
-      power2: { name: 'Wouldn’t leave you', about: 'The worse you’re doing, the harder you both hit: up to 30% more.', does: { lastStand: .3 } },
+      power2: { name: 'Wouldn’t leave you', about: 'The worse you’re doing, the harder you both hit: up to 20% more.', does: { lastStand: .2 } },
     },
   },
 

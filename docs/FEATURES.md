@@ -81,7 +81,7 @@ Without one, your map is fog except where you've walked; Safe Rooms show through
 ### Pets  ·  Floor 2
 - **Books:** a reward room behind a boss: several cages, one key, one choice [2]. The pet starts wild and must be won over with a biscuit [1]. Its own level: 1 → 13 on Floor 3, 15 and full grown on Floor 4, 33 on Floor 6, 40 by Floor 8 [1]. Learns a skill when grown (a stomp that shakes the ground) [1]. A carrier keeps it safe (15,000) [1]; it wears a collar, claws, a saddle [1]; it's healed by its own spell or potion [2]. Later: familiars, mercenaries, clockwork copies [1].
 - **Here:** beat a Floor 2 boss, open the cage room, pick one of our own creatures. It walks beside you, lands a hit each turn, has levels, a mood and a bed in your space. Knocked out, it's back after a rest: *a pet never dies for good (ours; nobody wants to bury the dog)*.
-- **Files:** `content/pets.js`. Models: our own.
+- **Files:** `content/pets.js`. Models: our own. **Live**, see [PETS.md](PETS.md). Still to come: a bed (with your own space), a saddle and claws (with gear), and showing beside friends.
 
 ### Crafting tables  ·  bombs on Floor 1, tables from Floor 3 and 4
 You need materials (from monsters), a table, and a safe place [2]. A table's level decides what it can make [1]. Levels come from coupons and gold [1].
@@ -156,7 +156,7 @@ Each piece goes live by itself, and old saves keep working. **Alone / together**
 | **1** (live) | **Boss maps**, and neighborhoods with their own monsters | | `content/maps.js` | same / each fighter gets a copy | same map; "Point me there" works for both |
 | **2** (live) | **Skills that grow by doing** | | `content/skills.js` | same / same | real steps teach six times as much as tapping |
 | **3** | **More loot**: kinds of box, unique gear with enchantments *and silly drawbacks you can see*, accessories, upgrade scrolls. **Being built now**, in the creatures and gear task | | `content/effects.js` | same / trade what you don't use | same |
-| **4** | **Pets**: Floor 2's cage room, bond, levels, carrier | 3 | `content/pets.js` | company when alone / pets show beside friends | walking for real raises the bond faster |
+| **4** (live) | **Pets**: Floor 2's cage room, bond, levels, carrier | 3 | `content/pets.js` | company when alone / pets show beside friends | walking for real raises the bond faster |
 | **5** | **Personal space**, sizes 1 to 3, furniture, bed, shower | Floor 3 | `content/spaces.js` | yours / friends may visit | through any Safe Room |
 | **6** | **Crafting 1**: materials, Alchemy, Sapper's | 5 | `content/materials.js`, `recipes.js`, `tables.js` | same / share materials | same |
 | **7** | **Magic**: tomes, spell levels, scrolls, ten more spells | 2 | `content/scrolls.js` | same / heal each other in shared fights | same |
