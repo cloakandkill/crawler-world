@@ -10,7 +10,7 @@ Every colour, line, sign and piece of furniture is in the room's entry. Useful o
 | Line | What it does |
 |---|---|
 | `floors`, `weight` | which floors it can appear on, and how often |
-| `first: true` | the first door on a floor leads here (that's where the guide is met). `first: 2` = only on Floor 2 |
+| `first: 2` | Floor 2's own room: behind three times as many doors there. `first: true` = for every floor that has none of its own |
 | `settlement: true` | only behind a settlement's gate (Floor 3) |
 | `size: [10, 13]` | width and depth, in steps |
 | `floor`, `walls`, `sign`, `light`, `glow` | the look |
@@ -45,5 +45,6 @@ Something square and simple: copy `trolley` in `js/view/stall.js`. Anything else
 `js/view/room.js`, so nobody walks through it.
 
 ## Which door leads where
-A door always leads to the same room, for everyone, except the first one, which is placed just for you.
-Adding a room to a floor can change what is behind some doors.
+A door is always in the same place and always leads to the same room, for everyone. Every floor has doors of its own.
+The guide is in all of them, so whichever you find first will do. Adding a room to a floor can change what is behind some doors.
+To add, remove or fix a single door for everybody: [Stairwells and fixed places](STAIRWELLS.md#safe-rooms).

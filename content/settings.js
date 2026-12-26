@@ -92,6 +92,17 @@ export default {
     bareHands: { power: 0 },
   },
 
+  /* ---------- the monsters on the street ----------
+     The same for every player, near enough: each small square of the world has a monster or hasn't, and they change places by the clock.
+     How many at once, and how near, is in each floor's file (`spawns`). Guide: docs/STAIRWELLS.md */
+  crowd: {
+    squareMetres: 74,           // smaller = more of them
+    filled: .64,                // how many of the squares have somebody in them. 1 = all
+    stayMinutes: 4,             // how long each one stays before the square gets its next
+    slipAwayMetres: 55,         // one whose time is up leaves, but never this close to you, and never in the middle of a chase
+    perSecond: 2,               // how many can turn up at once
+  },
+
   /* ---------- fights ---------- */
   fights: {
     /* the rings you tap (guide: docs/TIMING.md). The rings are drawn exactly this thick, so what you see is what counts:
