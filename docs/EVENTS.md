@@ -22,6 +22,10 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `hit.landed` | a move of yours: `swing` (`punch`, `overhead`, `thrust`, `throw`, or a class move's own), `grade` (`perfect`, `good`, `ok`, `miss`: [the rings](TIMING.md)), `boom` (it goes off), `monster`, `levelGap`, `easy` |
 | `hit.dodged`, `hit.taken` | `grade`, `monster`, `levelGap`, `easy` · `share` (percent of your health), the same |
 | `skill.learned`, `skill.up`, `skill.gift` | `skill`, `name`, `to` (its new level) · the same · and `gift` ([SKILLS.md](SKILLS.md)) |
+| `pet.key`, `pet.found`, `pet.won` | `keys` · `pet` (its kind), `name`, `pets` (how many you have) · the same, once it's yours ([PETS.md](PETS.md)) |
+| `pet.level`, `pet.grown`, `pet.heart` | `pet`, `name`, `to` · `power` (what it learned) · `hearts` |
+| `pet.fed`, `pet.bought`, `pet.brought` | `pet`, `name`, `food`, `loves` · `thing` · `pet`, `name`, `food` |
+| `pet.down`, `pet.out` | `pet`, `name` · `out` (false: into the carrier) |
 | `fight.won`, `fight.lost`, `fight.fled` | `monster`, `levelGap`, `turns`, `hitsTaken`, `perfects`, `weapon`, `ownsWeapon`, `boss`, `easy`, `myHealth`, `spells` (how many you cast), `tired` (no stamina left) |
 | `monster.noticed`, `monster.warned` | `monster`, `levelGap`, `temper`, `boss`, `onFoot` (walking with GPS), `does` (`chase`, `warn`, `run`) · without `does` |
 | `chase.started`, `chase.caught` | the same (once for a whole pack) |
