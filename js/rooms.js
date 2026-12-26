@@ -33,7 +33,7 @@ const DO = {
 };
 export const use = (job) => RM.def && DO[job]?.();
 /* a tap in the room */
-export function tap(px, py, W, H) { const h = RM.view.hit(px, py, W, H); if (!h) return; if (h.at) { sfx('tap'); return RM.view.walkTo(...h.at); } sfx('tap'); RM.view.goTo(h.spot.job, () => use(h.spot.job)); }
+export function tap(px, py, W, H) { const tag = UI.tagAt(px, py), named = tag && RM.view.spots.find((s) => 'r:' + s.job === tag), h = named ? { spot: named } : RM.view.hit(px, py, W, H); if (!h) return; if (h.at) { sfx('tap'); return RM.view.walkTo(...h.at); } sfx('tap'); RM.view.goTo(h.spot.job, () => use(h.spot.job)); }
 export const walkAnd = (job) => RM.view.goTo(job, () => use(job));
 /* once a second: what's on the televisions */
 export function screens(day) { RM.view?.show([{ top: 'Watching', big: fmt(viewers()), colour: ink('pink') }, { top: day ? 'Day' : 'Floor', big: day || String(S.floor.number), colour: ink('acid') }, { top: 'Tonight', big: RM.def?.special || 'YOU', colour: ink('cyan') }]); }

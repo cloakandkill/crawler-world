@@ -1,6 +1,6 @@
 /* The System AI on screen: its menu, the patch notes, what it said before, and the announcement after an update.
    Words and numbers: content/system-ai.js · which updates are new: js/systems/system-ai.js · guide: docs/SYSTEM-AI.md */
-import SYS from '../../content/system-ai.js'; import { BUILD } from '../build.js'; import * as A from '../systems/system-ai.js'; import { el, add, icon, eyeAvatar, sheet, dockBadge, holdBanners, HEARD } from './ui.js'; import { sfx } from '../audio.js';
+import SYS from '../../content/system-ai.js'; import { BUILD } from '../build.js'; import * as A from '../systems/system-ai.js'; import { el, add, icon, eyeAvatar, sheet, dockBadge, holdBanners, HEARD } from './ui.js'; import { newVersion, reload } from '../update.js'; import { sfx } from '../audio.js';
 let G = null; const N = SYS.notes, KIND = Object.keys(N.kinds);
 /* another row for the menu: SYSTEM_ROWS.push(() => ['star', 'Name', 'About', open]) */
 export const SYSTEM_ROWS = [];
@@ -13,7 +13,7 @@ export function when(d, now = new Date()) { const day = (x) => new Date(x.getFul
 export function open() {
   const M = SYS.menu, R = M.rows, w = G.where(), n = A.unread().length, left = w.days ? w.days - w.day : null, facts = { floor: w.number, level: w.level, health: w.health, unread: n, left }, go = (fn) => () => { s.close(); fn(); };
   const notesRow = () => row('bell', ...R.notes, () => patchNotes(() => { const fresh = notesRow(); nr.replaceWith(fresh); nr = fresh; }), A.unread().length ? A.fill(M.unread, { n: A.unread().length }) : null); let nr = R.notes && notesRow();
-  const s = sheet({ title: M.title, cls: '.sys', body: el('div.rows', {}, face(A.line(M.hello, facts)),
+  const s = sheet({ title: M.title, cls: '.sys', body: el('div.rows', {}, newVersion() ? row('up', ...SYS.update.row, reload, SYS.update.button) : null, face(A.line(M.hello, facts)),
     el('div.label.dim', { style: 'margin-top:4px' }, M.where), el('div.panel.syswhere', {}, el('div', {}, el('div.label', {}, `Floor ${w.number}`), el('div.head', {}, w.name)), w.days ? el('div.r', {}, icon('clock'), A.fill(M.day, w)) : null),
     R.goal ? row('arrow', R.goal[0], w.goal || M.noGoal, go(G.lookAtGoal)) : null, el('div.syssp'), nr, R.said ? row('eye', ...R.said, past) : null, R.show ? row('star', ...R.show, go(G.show)) : null, SYSTEM_ROWS.map((r) => { const [ic, a, b, fn] = r(); return row(ic, a, b, go(fn)); }), R.settings ? row('gear', ...R.settings, go(G.settings)) : null) });
   if (!A.notes().length) A.load().then((l) => l.length && nr?.isConnected && (() => { const fresh = notesRow(); nr.replaceWith(fresh); nr = fresh; })()); return s;

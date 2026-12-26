@@ -14,6 +14,8 @@ export function makeHud(act) {
   H.bag = dock('bag', 'bag', 'Bag'); H.boxes = dock('boxes', 'box', 'Boxes'); H.menu = dock('menu', 'menu', 'Menu'); H.system = el('button.dock', { id: 'd-system', onclick: () => { sfx('open'); act('system'); } }, eyeAvatar(), el('span', {}, SYS.button)); H.leave = dock('leave', 'stairs', 'Outside'); H.dock = el('div', { id: 'dock' }, H.bag, H.boxes, H.system, el('div.sp'), H.leave, H.menu); H.gps = el('button.btn.small.off', { id: 'gpsback', onclick: () => act('gps') }, icon('walk'), 'Back to me'); H.tags = el('div', { id: 'tags' });
   H.credit = el('div', { id: 'credit' }, SET.map.credit.flatMap(([t, u], i) => [i ? ' · ' : '', el('a', { href: u, target: '_blank', rel: 'noopener' }, t)])); H.box = add(el('div.off', { id: 'hud' }, H.tags, H.me, H.liveBox, H.goal, H.day, H.dock, H.gps, H.credit)); return H;
 }
+/* the small mark on the System AI button that says a new version is ready (js/update.js) */
+export const systemMark = (text) => { let n = H?.system.querySelector('.newer'); if (!text) return n?.remove(); if (!H) return; if (!n) H.system.append(n = el('i.newer')); n.textContent = text; };
 /* one more button at the bottom, left of Menu: addDock('map', 'map', 'Map', open). Gives { badge(n) } */
 export function addDock(id, ic, name, act) { const b = el('button.dock', { id: 'd-' + id, onclick: () => { sfx('open'); act(); } }, icon(ic), el('span', {}, name)); H.leave.before(b); return { node: b, badge: (n) => badge(b, n) }; }
 export const hudOn = (v) => H.box.classList.toggle('off', !v); export const hudParts = (o) => { for (const [k, v] of Object.entries(o)) H[k]?.classList.toggle('off', !v); };
@@ -33,8 +35,8 @@ export const inRoom = (v) => root.classList.toggle('inroom', !!v);
 export const gpsButton = (v, words = 'Back to me') => { H.gps.classList.toggle('off', !v); if (H.gps.lastChild.textContent !== words) H.gps.lastChild.textContent = words; };
 /* ---------- tags over things ---------- */
 const TAG = new Map();
-/* the name tag under a finger: gives the id of its thing */
-export function tagAt(x, y) { for (const [id, n] of TAG) { const r = n.getBoundingClientRect(); if (x > r.left - 4 && x < r.right + 4 && y > r.top - 6 && y < r.bottom + 6) return id; } return null; }
+/* the name tag under a finger: gives the id of its thing. Where two overlap it's the one you see, the last drawn. slack: this many pixels beside it still count */
+export function tagAt(x, y, slack = 0) { let at = null; for (const [id, n] of TAG) { const r = n.getBoundingClientRect(); if (x >= r.left - slack && x <= r.right + slack && y >= r.top - slack && y <= r.bottom + slack) at = id; } return at; }
 export function tags(list) { const seen = new Set(); for (const t of list) { seen.add(t.id); let n = TAG.get(t.id); if (!n) { n = el('div.tag'); TAG.set(t.id, n); H.tags.append(n); } const k = t.html + t.cls + t.colour; if (n._k !== k) { n._k = k; n.className = 'tag ' + (t.cls || ''); n.replaceChildren(...t.html); if (t.colour) n.style.setProperty('--tc', t.colour); } n.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`; } for (const [id, n] of TAG) if (!seen.has(id)) { n.remove(); TAG.delete(id); } }
 /* ---------- speech: the Showrunner and the guide share one box, one at a time ---------- */
 let sp = null, line = Promise.resolve(), spToken = 0;
@@ -54,7 +56,8 @@ export const guideUp = () => !!sp?.classList.contains('guide');
 const BQ = []; let busy = false, holds = [], hold = () => holds.some((f) => f()); export const holdBanners = (fn) => { holds.push(fn); };
 export function banner(b) { told(b.level ? 'level' : 'award', `${b.name}${/[.!?]$/.test(b.name) ? '' : '.'} ${b.say || b.about || ''}`); BQ.push(b); pump(); }
 export async function pump() { if (busy || !BQ.length) return; if (hold()) { setTimeout(pump, 400); return; } busy = true; const b = BQ.shift(); sfx(b.level ? 'level' : 'achievement'); const prize = b.box ? el('div.prize', { style: `--pc:${LOOT.tiers[b.box[1]].colour}` }, into(el('img', { alt: '' }), boxPic(b.box[1])), el('span', {}, `${LOOT.tiers[b.box[1]].name} ${LOOT.boxes[b.box[0]].name}`, el('small', {}, root.classList.contains('inroom') ? 'Open it on the bench' : 'Opens in a Safe Room'))) : b.reward ? el('p.noprize', {}, b.reward) : null, n = add(el('div' + (b.level ? '.level' : ''), { id: 'banner', role: 'status' }, el('div.burst'), el('div.in', {}, el('div.kick', {}, b.kick || 'New achievement!'), el('div.title', {}, b.name), el('p', {}, b.say || b.about || ''), prize))); await new Promise((ok) => { n.onclick = ok; setTimeout(ok, T.bannerSeconds * 1000); }); n.classList.add('out'); setTimeout(() => n.remove(), 260); busy = false; setTimeout(pump, 300); }
-let tn = null, tt = 0; export function toast(text, s = 2.4) { tn?.remove(); clearTimeout(tt); tn = add(el('div', { id: 'toast', role: 'status' }, text)); tt = setTimeout(() => { tn?.remove(); tn = null; }, s * 1000); }
+/* a short note that goes by itself. Gives a function that takes it away sooner */
+let tn = null, tt = 0; export function toast(text, s = 2.4) { tn?.remove(); clearTimeout(tt); const n = tn = add(el('div', { id: 'toast', role: 'status' }, text)), end = () => { if (tn !== n) return; clearTimeout(tt); n.remove(); tn = null; }; tt = setTimeout(end, s * 1000); return end; }
 /* the poster wipe between screens. await cut(() => switch things) */
 export const cutting = () => !!document.querySelector('.cut.in, #boxshow, #fight, #corridor');
 export async function cut(fn) { sfx('cut'); const c = add(el('div.cut')); c.offsetWidth; c.classList.add('in'); await new Promise((r) => setTimeout(r, 270)); await fn(); c.classList.remove('in'); c.classList.add('out'); setTimeout(() => c.remove(), 320); }

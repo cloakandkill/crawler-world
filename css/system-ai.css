@@ -2,6 +2,8 @@
 /* the buttons at the bottom share the width, so one more still fits a small phone */
 #dock { gap: clamp(8px, 3vw, 12px); } #dock .dock { flex: 0 1 66px; min-width: 46px; } #dock .dock span { white-space: nowrap; }
 #d-system { box-shadow: 0 0 0 2px var(--ink-pink), 4px 5px 0 2px rgba(12, 8, 13, .6); } #d-system .showeye { width: 38px; height: 38px; margin: -6px 0; } #d-system .showeye .ray { animation: none; } #d-system > span { color: var(--ink-pink); } @media (max-width: 380px) { #d-system > span { font-size: 10px; letter-spacing: .02em; } }
+/* a newer version is ready: the mark on the button and the row that reloads */
+.dock .newer { position: absolute; left: -8px; top: -9px; padding: 5px 6px 4px; background: var(--ink-acid); color: var(--ink-black); font: 800 12px/1 var(--font-label); text-transform: uppercase; letter-spacing: .04em; border-radius: 3px; transform: rotate(-6deg); }
 /* a line from the eye */
 .sysface { display: flex; gap: 14px; align-items: center; background: var(--ink-night); border-radius: var(--corner); padding: 12px 14px 12px 10px; box-shadow: inset 4px 0 0 var(--ink-pink); } .sysface .showeye { width: 68px; height: 68px; flex: none; } .sysface p { font: 500 17px/1.32 var(--font-text); }
 .sheet.sys .title { color: var(--ink-pink); }

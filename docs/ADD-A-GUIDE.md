@@ -35,6 +35,10 @@ On the lesson itself, `needs: 'players'` keeps it off until other players are li
 Every lesson can be skipped, and asked for again by tapping the guide in any Safe Room on their floor. If
 you walk out halfway, the guide waits; the to-do line says so. New lessons show up by themselves.
 
+**A reload halfway** carries on from the same step, by itself. A fight you won stays won, a box from `do: { give }` comes once, and a step out on
+the street goes on out there. Only a fight you were in the middle of starts over. The place is kept in `S.guide.at` as the lesson's `id` and the
+step's number. Put a new step in front of others, and a player who was halfway through hears one line again.
+
 ## A new guide for a later floor
 1. Copy `maude`, give it a new key, and set `floor`.
 2. Change `name`, `about`, `colours` and the lines. `heckle` is what the Showrunner says when you
