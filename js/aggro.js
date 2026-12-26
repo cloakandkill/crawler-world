@@ -36,14 +36,14 @@ const room = (pack) => coming() < (onFoot() ? Math.min(D.street.most, STREET.mos
 export function sneak(v = !AG.sneaking) { if (AG.sneaking === v) return; AG.sneaking = v; emit(v ? 'sneak.on' : 'sneak.off', { onFoot: onFoot() }); }
 export function noticeable() {
   const K = D.sneak; let seen = D.looks[FL.def?.look] || 1, heard = 1; const add = (o) => { if (o) { seen *= o.seen ?? 1; heard *= o.heard ?? 1; } };
-  for (const slot of ['head', 'body', 'back', 'hands']) add(D.gear[ST.byId(S.worn[slot])?.item]); add(D.people[S.hero.class]); add(D.people[S.hero.species]);
+  for (const slot of Object.keys(S.worn)) add(D.gear[ST.byId(S.worn[slot])?.item]); add(D.people[S.hero.class]); add(D.people[S.hero.species]); add(fx());
   if (AG.sneaking) { const k = ST.tired() ? .5 : 1; add({ seen: 1 + (K.seen - 1) * k, heard: 1 + (K.heard - 1) * k }); }
   if (ME.still > K.still.after) seen *= K.still.seen; if (ME.still > K.idle.after) seen *= K.idle.seen; const quiet = 1 - ST.effect('quiet');
   return { seen: seen * quiet, heard: ME.moving ? heard * quiet : 0 };   // moving or not. Never how fast
 }
 /* can one spot be seen from another? Walls block it; in a town, houses do */
-const clearAt = (x, z) => (WM.maze ? WM.clearance(x, z) < 2.5 || WM.isOpen(x, z) : WM.free(x, z));
-export function inSight(ax, az, bx, bz) { const d = dist(ax, az, bx, bz), n = Math.min(18, Math.ceil(d / 5)); for (let i = 1; i < n; i++) if (!clearAt(ax + (bx - ax) * i / n, az + (bz - az) * i / n)) return false; return true; }
+const clearAt = (x, z) => (WM.maze ? !WM.solidAt(x, z) : WM.free(x, z));
+export function inSight(ax, az, bx, bz) { const d = dist(ax, az, bx, bz), n = Math.min(45, Math.ceil(d / 2)); for (let i = 1; i < n; i++) if (!clearAt(ax + (bx - ax) * i / n, az + (bz - az) * i / n)) return false; return true; }
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /* 0 = nothing, 1 = sees you clearly, in between = hears you */
 function perceive(m, T, d, me) {

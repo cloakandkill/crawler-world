@@ -1,5 +1,5 @@
 /* Pictures of models for menus (portraits, gear, boxes): drawn once with the game's own renderer, then kept. */
-import * as THREE from 'three'; import { sculpt, uniMat } from './models.js'; import { itemModel, dropHero } from './hero.js'; import { garmentOf, gearOf } from '../customize/gear.js'; import MONSTERS from '../../content/monsters.js'; import GUIDES from '../../content/guides.js'; import LOOT from '../../content/loot-boxes.js';
+import * as THREE from 'three'; import { sculpt, uniMat } from './models.js'; import { itemModel, dropHero } from './hero.js'; import { garmentOf, partOf } from '../customize/gear.js'; import MONSTERS from '../../content/monsters.js'; import GUIDES from '../../content/guides.js'; import LOOT from '../../content/loot-boxes.js';
 let R = null; const done = new Map(); export const useRenderer = (r) => { R = r; };
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 60), sun = new THREE.DirectionalLight('#fff4dc', 2.4); sun.position.set(-3, 6, 5); scene.add(new THREE.HemisphereLight('#d8c8ff', '#5a3a5a', 1.9), sun); const N = 256;
 export function snap(key, make, { yaw = .5, pitch = .12, zoom = 1, face = false, lift = 0, on = '', size = .3 } = {}) {
@@ -11,8 +11,8 @@ export function snap(key, make, { yaw = .5, pitch = .12, zoom = 1, face = false,
   })().catch((e) => { console.warn('[snap]', key, e); return ''; }); done.set(key, p); return p;
 }
 /* how a garment is shown when it lies in the Bag: turned, and close to what matters */
-const SHOW = { back: { yaw: 2.7, pitch: .08 }, body: { yaw: .35, pitch: .08, zoom: 1.35 }, legs: { yaw: .4, pitch: .08 }, feet: { yaw: .8, pitch: .35 }, hands: { yaw: .9, pitch: .1, on: 'handL', size: .24 }, head: { yaw: .45, pitch: .15 }, face: { yaw: .4 }, neck: { yaw: .3 }, waist: { yaw: .4 } };
-export const itemPic = (it) => { const g = garmentOf(it); return snap(`i:${it.item}:${it.tier}:${JSON.stringify(it.garment || '')}`, () => itemModel(it), g ? SHOW[gearOf(it).slot] : { yaw: -.5, pitch: .2 }); };
+const SHOW = { back: { yaw: 2.7, pitch: .08 }, body: { yaw: .35, pitch: .08, zoom: 1.35 }, legs: { yaw: .4, pitch: .08 }, feet: { yaw: .8, pitch: .35, zoom: .84 }, hands: { yaw: .9, pitch: .1, on: 'handL', size: .24 }, head: { yaw: .45, pitch: .15 }, face: { yaw: .4 }, neck: { yaw: .3, pitch: .1 }, waist: { yaw: .4, pitch: .15 }, knees: { yaw: .5, pitch: .1 } };
+export const itemPic = (it) => { const g = garmentOf(it); return snap(`i:${it.item}:${it.tier}:${JSON.stringify(it.look || '')}`, () => itemModel(it), g ? SHOW[partOf(it)] : { yaw: -.5, pitch: .2 }); };
 export const monsterPic = (id) => snap('m:' + id, () => sculpt(`models/monsters/${MONSTERS[id].model}.glb`, MONSTERS[id].colours), { yaw: .45 });
 export const guidePic = (id) => snap('g:' + id, () => sculpt(`models/guides/${GUIDES[id].model}.glb`, GUIDES[id].colours), { yaw: .25, face: true, zoom: .92 });
 export const boxPic = (tier) => snap('b:' + tier, () => sculpt('models/props/loot_box.glb', LOOT.tiers[tier].colours), { yaw: .55, pitch: .3 });

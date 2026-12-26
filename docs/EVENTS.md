@@ -39,7 +39,11 @@ Every event also carries `floor`, `level`, `myHealth` (0 to 100) and `at`.
 | `achievement.earned` | `id`, `name` |
 | `loot.earned` | `box`, `tier`, `why` |
 | `loot.opened` | `box`, `tier`, `items` (how many) |
-| `gear.equipped` | `item`, `id`, `tier`, `slot` |
+| `gear.equipped` | `item`, `id`, `tier`, `slot`, `magic` (`rolled`, `you`, `ours`, `books` or empty), `cursed`, `catches` (how many drawbacks you wear now) |
+| `magic.found` | an enchanted thing came out of a box: `item`, `id`, `tier`, `kind` (`rolled`, `you`, `ours` or `books`), `wild`, `catches` ([MAGIC-GEAR.md](MAGIC-GEAR.md)) |
+| `curse.lifted`, `gear.dust` | `item`, `id` (a keeper took a curse off · a piece that doesn't survive being taken off) |
+| `mark.left` | `mark`, `name` (something that follows you for good) |
+| `fight.saved` | `monster` (an effect kept you standing) |
 | `gear.gained` | `item`, `id`, `tier` (an item given by something other than a box) |
 | `gear.removed`, `gear.tossed`, `gear.sold` | `slot` · `item`, `tier`, `count` · the same and `gold` |
 | `stats.spent`, `stats.reset` | `points`, `highest` (your highest stat) · `points` |

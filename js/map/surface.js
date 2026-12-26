@@ -9,7 +9,6 @@
    wave, stretch, slam flat, bounce. The wave starts `from` away and closes
    in on uCtr; hitAt() says when it reaches a spot. FLAT below drives it.
    ===================================================================== */
-import SET from '../../content/settings.js';
 import * as THREE from 'three';
 import { DOTS, DOTS_HEAD } from '../view/dots.js';
 
@@ -51,13 +50,9 @@ function textures() { if (T.uNoise.value) return; T.uNoise.value = noiseTexture(
 const FLAT_HEAD = `uniform vec3 uCtr; uniform float uClock, uSpan, uFrom, uHeave, uCalm, uTime;
 float hitAt(float d) { return uSpan * (1. - pow(clamp(d / uFrom, 0., 1.), .625)); }
 `;
-const FLAT_VERT = FLAT_HEAD + `uniform vec3 uP; uniform float uSink; attribute vec4 aC; varying float vFlat; varying float vSince;
+const FLAT_VERT = FLAT_HEAD + `attribute vec4 aC; varying float vFlat; varying float vSince;
 vec3 collapse(vec3 p) {
-  vFlat = 0.; vSince = -9.;
-  if (uClock < -50.) {   // a low stone wall (seed 1 or more) drops into the floor when you come up to it, and rises again behind you
-    if (aC.z >= 1. && uSink > 0.) { float a = distance((modelMatrix * vec4(aC.x, 0., aC.y, 1.)).xz, uP.xz), b = distance((modelMatrix * vec4(p.x, 0., p.z, 1.)).xz, uP.xz); p.y *= mix(.04, 1., smoothstep(uSink * .5, uSink, min(a, b))); }
-    return p;
-  }
+  vFlat = 0.; vSince = -9.; if (uClock < -50.) return p;
   vec3 mid = (modelMatrix * vec4(aC.x, 0., aC.y, 1.)).xyz; float d = distance(mid.xz, uCtr.xz), t = uClock - hitAt(d) - aC.z * .28; vSince = t;
   vec2 q = p.xz - aC.xy; float k = 1., up = 0.;
   if (uCalm > .5) k = mix(1., .035, smoothstep(0., 2.6, t));
@@ -76,7 +71,7 @@ vec3 collapse(vec3 p) {
   vFlat = 1. - k; p.xz = aC.xy + q; p.y = p.y * k + up; return p;
 }
 `;
-const flatUniforms = (sh) => Object.assign(sh.uniforms, FLAT, { uTime: T.uTime, uP: PEEK.uP, uSink: { value: SET.walk.wallsSinkMetres * .2 } });
+const flatUniforms = (sh) => Object.assign(sh.uniforms, FLAT, { uTime: T.uTime });
 
 /* ---------- see-through walls between the camera and you ---------- */
 export const PEEK = { uP: { value: new THREE.Vector3() }, uE: { value: new THREE.Vector3() }, uRad: { value: 3.2 } };

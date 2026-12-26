@@ -11,10 +11,10 @@ export const fresh = () => ({
   v: 1, id: Math.random().toString(36).slice(2, 10), started: Date.now(),
   hero: { look: null, name: '', level: 1, xp: 0, health: null, points: {}, stamina: null, mana: null, healAt: 0, boosts: [] },   // points: put into each stat. null = full
   quick: null, bagView: { tab: 'all', sorts: {} },
-  bag: [], worn: { weapon: null, head: null, body: null, back: null, hands: null },
+  bag: [], worn: { weapon: null, head: null, body: null, back: null, hands: null, legs: null, extra: null },
   snacks: { flat_cola: 1 }, boxes: [],
   floor: { number: 0, seed: Math.floor(Math.random() * 1e9), playDays: [], entered: 0, cleared: [], goal: 0, walked: 0, patron: 0 },
-  sceneDone: false, entrance: null, moved: {}, beaten: {},
+  sceneDone: false, entrance: null, moved: {}, beaten: {}, marks: {}, swings: {},
   achievements: {}, counts: {}, luck: {}, opened: 0,
   asked: {}, patrons: {}, slept: null,          // for each floor: Crowd Requests that have paid, Patron Boxes that have come (js/systems/days.js)
   viewers: { hype: 0, best: 0, recent: {} },

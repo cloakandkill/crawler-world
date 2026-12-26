@@ -7,6 +7,7 @@
    Something else to sell or do here? Add a tab from anywhere:
      import { SHOP_TABS } from './ui/shop.js';
      SHOP_TABS.push({ id: 'sell', label: 'Sell', draw: (room, tools) => node });
+       when: () => true or false says whether the tab is there (left out = always).
    room = { room, place, def }. tools = { redraw(), say(text), purse() }.
    ===================================================================== */
 import { el, add, sheet, icon, hudTick } from './ui.js';
@@ -47,7 +48,7 @@ export function open(where) {
       el('span.pay', {}, el('s', {}, fmt(FOOD.price(room, id, { full: true }))), coins(FOOD.price(room, id))));
   }
   function draw() {
-    money(); const M = FOOD.menu(room), other = SHOP_TABS.find((t) => t.id === tab), b = FOOD.boostNow(), all = [{ id: 'food', label: 'Food and drink' }, ...SHOP_TABS];
+    money(); const M = FOOD.menu(room), other = SHOP_TABS.find((t) => t.id === tab), b = FOOD.boostNow(), all = [{ id: 'food', label: 'Food and drink' }, ...SHOP_TABS.filter((t) => !t.when || t.when() || t.id === tab)];
     tabs.replaceChildren(...(all.length > 1 ? all.map((t) => el('button' + (t.id === tab ? '.on' : ''), { onclick: () => { sfx('tap'); tab = t.id; close(); draw(); } }, t.label)) : []));
     if (other) return body.replaceChildren(other.draw({ room, place: where.place, def }, { redraw: draw, say, purse: () => money(true) }));
     body.replaceChildren(...[b ? el('div.boost', {}, icon('bolt'), `${b.name}: ${b.left} min left. Another boost takes its place`) : null, M.special ? today(M.special) : null, el('div.label.dim', { style: 'margin-top:6px' }, M.title), ...M.list.map(row)].filter(Boolean));

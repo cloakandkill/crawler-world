@@ -55,6 +55,7 @@ At the top of `content/settings.js`, one line each:
 - [`careers.html`](../careers.html): the species and class screens, without playing to Floor 3
 - [`backstage.html`](../backstage.html): the Backstage screen with made-up party members, and the corridor
 - [`food.html`](../food.html): every dish, every menu, the specials for the next two weeks
+- [`magic.html`](../magic.html): every enchantment, drawback and one of a kind piece, on a walking hero, with the Bag beside it
 - [`system.html`](../system.html): the System AI's menu, patch notes and update announcements
 - [`maps.html`](../maps.html): every boss map, anywhere on earth
 - [`gear.html`](../gear.html): every piece of armour on a hero, in every tier, moving.
@@ -78,8 +79,8 @@ reach and events that never happen, opens each Loot Box 10,000 times and plays t
 
 ## New versions
 Every update a player would notice gets a patch note: `node tools/new_note.mjs name-of-the-update`, fill in the file it
-makes ([Patch notes](PATCH-NOTES.md)). Then run `node tools/stamp_build.mjs` before a push. Phones with the game open then show a small
-**Reload** bar within a few minutes (never during a fight). For about ten minutes after a push the site can still hand out old files
+makes ([Patch notes](PATCH-NOTES.md)). Then run `node tools/stamp_build.mjs` before a push. Phones with the game open then get a
+**New** mark on the System AI button within a few minutes, and reload from its menu when the player likes ([System AI](SYSTEM-AI.md#a-new-version)). For about ten minutes after a push the site can still hand out old files
 next to new ones: `sw.js` asks for the newest by its build number, and `index.html` tries again by itself if a mix still gets through. Edited on GitHub without it? Fine:
 reloading the page brings the newest files anyway. Saves stay: they are kept apart from the
 game's files, and new fields get their starting value.
