@@ -41,5 +41,5 @@ export function crossed() { const M = mine(); if (!P.on || M.told === M.days || 
 export function restart() { const M = mine(); M.from = S.hero.level > lineAt(M.days, deepest()) + 1 ? [S.hero.level, M.days] : null; M.told = 0; }
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 /* for the screens: { name, line, about, slow } */
-export function say() { if (!P.on || !S.floor.number) return null; const w = worth(), n = Math.floor(line() + .05), W = P.words; return { name: W.name, line: fill(W.line, { n }), about: w > 1.05 ? fill(W.behind, { times: (Math.round(w * 10) / 10) }) : w < .95 ? W.ahead : W.onIt, n, w }; }
+export function say() { if (!P.on || !S.floor.number) return null; const w = worth(), n = Math.floor(line() + .05), W = P.words; return { name: W.name, line: fill(W.line, { n }), about: line() - at(S.hero.level, S.hero.xp) >= .8 ? fill(W.behind, { times: (Math.round(w * 10) / 10) }) : w < .95 ? W.ahead : W.onIt, n, w }; }
 export const words = P.words;

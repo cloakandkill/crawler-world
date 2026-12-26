@@ -20,7 +20,7 @@ export default {
      days       how many days that takes. Leave it out where the floor has its own timerDays
      shape      1 = evenly spread · smaller = quick at first, slower later · bigger = the other way round */
   floors: {
-    tutorial:  { from: 1, to: 10, shape: .62 },           // books: 1 to 10
+    tutorial:  { from: 1, to: 10, shape: .45 },           // books: 1 to 10
     deep_maze: { from: 10, to: 13, shape: 1 },            // books: 10 to 13. Few levels, new toys instead
     over_city: { from: 13, to: 27, shape: 1, days: 14 },  // books: 13 to about 20, and 27 after its finale
   },
